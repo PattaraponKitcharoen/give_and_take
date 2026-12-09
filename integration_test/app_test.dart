@@ -115,7 +115,20 @@ void main() {
 
     await tester.enterText(find.byKey(const Key('delete-password')), password);
     await tester.enterText(find.byKey(const Key('delete-confirm')), 'ลบบัญชี');
-    await tester.pump();
+    // On CI the on-screen keyboard covers the bottom of the page, so the
+    // button below the fields isn't built yet: close it and scroll down,
+    // as a person would.
+    FocusManager.instance.primaryFocus?.unfocus();
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('delete-submit')),
+      200,
+      scrollable: find
+          .ancestor(
+              of: find.byKey(const Key('delete-confirm')),
+              matching: find.byType(Scrollable))
+          .first,
+    );
     await tapAndWait(tester, find.byKey(const Key('delete-submit')),
         find.byKey(const Key('login-email')));
     // Shown on both scaffolds while the delete screen pops away.
