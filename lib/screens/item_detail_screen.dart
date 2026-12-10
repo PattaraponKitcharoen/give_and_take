@@ -761,14 +761,27 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     String ownerName =
         listing.ownerName.trim().isEmpty ? 'ผู้ใช้งาน' : listing.ownerName;
 
+    void openProfile() => Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => UserProfileScreen(userId: listing.ownerId)));
+
+    // The whole card opens the owner's profile, same as View Profile.
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
         border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
         boxShadow: AppShadows.raised,
       ),
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          key: const Key('owner-card'),
+          onTap: openProfile,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          child: Padding(
+      padding: const EdgeInsets.all(14),
       child: Column(
         children: [
           StreamBuilder<PublicProfile?>(
@@ -862,11 +875,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           SizedBox(
             width: double.infinity,
             child: OutlinedButton.icon(
-              onPressed: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) =>
-                          UserProfileScreen(userId: listing.ownerId))),
+              onPressed: openProfile,
               icon: const Icon(Icons.person_outline_rounded,
                   size: 17, color: AppColors.ink),
               label: Text('View Profile',
@@ -878,6 +887,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             ),
           )
         ],
+      ),
+          ),
+        ),
       ),
     );
   }
