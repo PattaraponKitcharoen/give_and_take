@@ -19,7 +19,10 @@ class UserRepository {
   Future<String> uploadProfileImage(File imageFile, String uid) async {
     final fileName = '${uid}_${DateTime.now().millisecondsSinceEpoch}.jpg';
     final ref = _storage.ref().child('profile_images/$fileName');
-    final uploadTask = await ref.putFile(imageFile);
+    final uploadTask = await ref.putFile(
+        imageFile,
+        // storage.rules only accepts uploads typed as images.
+        SettableMetadata(contentType: 'image/jpeg'));
     return uploadTask.ref.getDownloadURL();
   }
 

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/public_profile.dart';
 import '../repositories/report_repository.dart';
+import '../widgets/full_screen_image_viewer.dart';
 import '../widgets/report_sheet.dart';
 import '../cubits/location/location_cubit.dart';
 import '../models/place_location.dart';
@@ -76,6 +77,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   void dispose() {
     _pageController.dispose();
     super.dispose();
+  }
+
+  // Full-screen, zoomable view of the listing photos. The carousel follows
+  // to whichever photo the user ended on.
+  Future<void> _openViewer(List<ListingImage> images, int index) async {
+    final last = await FullScreenImageViewer.show(
+      context,
+      images: [for (final image in images) NetworkImage(image.url)],
+      initialIndex: index,
+    );
+    if (!mounted || last == _currentImageIndex) return;
+    if (_pageController.hasClients) _pageController.jumpToPage(last);
   }
 
   @override
@@ -183,7 +196,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       size: 80, color: Colors.black12),
                                 );
                               }
-                              return Image.network(
+                              return GestureDetector(
+                                key: Key('listing-image-$index'),
+                                onTap: () => _openViewer(galleryImages, index),
+                                child: Image.network(
                                 galleryImages[index].url,
                                 fit: BoxFit.cover,
                                 loadingBuilder: (context, child, progress) {
@@ -201,6 +217,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                   child: const Icon(Icons.broken_image_outlined,
                                       size: 60, color: Colors.black12),
                                 ),
+                              ),
                               );
                             },
                           ),

@@ -1,3 +1,4 @@
+import 'full_screen_image_viewer.dart';
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
@@ -297,7 +298,21 @@ class MultiImagePickerWidget extends StatelessWidget {
         child: Stack(
           clipBehavior: Clip.none,
           children: [
-            ClipRRect(borderRadius: BorderRadius.circular(14), child: _buildThumbImage(entry)),
+            GestureDetector(
+              key: Key('picked-image-$index'),
+              onTap: () => FullScreenImageViewer.show(
+                context,
+                images: [
+                  for (final image in images)
+                    switch (image) {
+                      LocalPickedImage(:final file) => FileImage(file),
+                      NetworkPickedImage(:final url) => NetworkImage(url),
+                    } as ImageProvider,
+                ],
+                initialIndex: index,
+              ),
+              child: ClipRRect(borderRadius: BorderRadius.circular(14), child: _buildThumbImage(entry)),
+            ),
             if (isFromCamera)
               Positioned(top: 6, left: 6, child: _buildBadge(Icons.camera_alt, 'Camera', Colors.black.withOpacity(0.6))),
             if (index == 0)

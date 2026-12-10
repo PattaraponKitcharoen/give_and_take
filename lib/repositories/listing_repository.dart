@@ -39,7 +39,10 @@ class ListingRepository {
     final fileName =
         '${ownerId}_${DateTime.now().millisecondsSinceEpoch}_${imageFile.hashCode}.jpg';
     final ref = _storage.ref().child('listing_images/$fileName');
-    final uploadTask = await ref.putFile(imageFile);
+    final uploadTask = await ref.putFile(
+        imageFile,
+        // storage.rules only accepts uploads typed as images.
+        SettableMetadata(contentType: 'image/jpeg'));
     return uploadTask.ref.getDownloadURL();
   }
 

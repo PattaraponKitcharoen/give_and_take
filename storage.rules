@@ -1,0 +1,35 @@
+rules_version = '2';
+
+// Cloud Storage holds only the photos the app uploads:
+//   listing_images/{uid}_{time}_{n}.jpg   (ListingRepository)
+//   profile_images/{uid}_{time}.jpg       (UserRepository)
+// Clients may only add new images under their own uid prefix. Nothing is
+// overwritten or deleted from the app; account deletion removes files with
+// the Admin SDK, which bypasses these rules.
+service firebase.storage {
+  match /b/{bucket}/o {
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    // The file name starts with the uploader's uid.
+    function ownName(fileName) {
+      return signedIn() && fileName.matches(request.auth.uid + '_[^/]+');
+    }
+
+    function isImageUnder10MB() {
+      return request.resource.size < 10 * 1024 * 1024
+        && request.resource.contentType.matches('image/.*');
+    }
+
+    match /listing_images/{fileName} {
+      allow get: if signedIn();
+      allow create: if ownName(fileName) && isImageUnder10MB();
+    }
+
+    match /profile_images/{fileName} {
+      allow get: if signedIn();
+      allow create: if ownName(fileName) && isImageUnder10MB();
+    }
+  }
+}
