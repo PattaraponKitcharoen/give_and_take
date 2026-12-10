@@ -61,6 +61,12 @@ const adminMock = {
   }),
 };
 let authUsers = {};
+let deleted = [];
+let activeTrades = {};
+const accountMock = {
+  activeTradeCount: async (uid) => activeTrades[uid] || 0,
+  deleteAccountCompletely: async (uid) => { deleted.push(uid); },
+};
 const orig = Module._load;
 Module._load = function (req, ...a) {
   if (req === "firebase-admin") return adminMock;
@@ -68,6 +74,8 @@ Module._load = function (req, ...a) {
   if (req === "firebase-functions/v2/firestore") return { onDocumentCreated: (_p, f) => f };
   if (req === "firebase-functions/v2/https") return { onCall: (a, b) => b || a, HttpsError };
   if (req === "firebase-functions/logger") return { error() {}, warn() {}, info() {} };
+  // delete_account calls into account.js; its own tests cover what it deletes.
+  if (req === "./account") return { _internal: accountMock };
   return orig.call(this, req, ...a);
 };
 const m = require(path.join(__dirname, "..", "reports.js"));
@@ -169,6 +177,20 @@ const check = (name, ok, detail) => { if (!ok) fail++; console.log((ok ? "PASS" 
     JSON.stringify(out));
   check("REP-21 verify_email for an unknown account fails", (await moderate("ADMIN", { action: "verify_email", userId: "NOPE" })).code === "not-found", "");
   check("REP-22 only admins can verify emails", (await moderate("A", { action: "verify_email", userId: "C" })).code === "permission-denied", "");
+
+  seed();
+  deleted = []; activeTrades = { C: 2 };
+  out = await moderate("ADMIN", { action: "delete_account", userId: "C", note: "ขอทางอีเมล" });
+  check("REP-23 delete_account refuses while a trade is in progress", out.code === "failed-precondition" && deleted.length === 0, JSON.stringify(out));
+  activeTrades = {};
+  out = await moderate("ADMIN", { action: "delete_account", userId: "C", note: "ขอทางอีเมล" });
+  const dlog = Object.values(store).find((v) => v.action === "delete_account");
+  check("REP-24 delete_account deletes the user and logs who asked",
+    out.ok && deleted.join() === "C" && dlog && dlog.target_user_id === "C" && dlog.note === "ขอทางอีเมล", JSON.stringify(out));
+  check("REP-25 only admins can delete accounts", (await moderate("A", { action: "delete_account", userId: "C" })).code === "permission-denied" && deleted.length === 1, "");
+  check("REP-26 an admin can't delete itself here", (await moderate("ADMIN", { action: "delete_account", userId: "ADMIN" })).code === "invalid-argument", "");
+  store["users/C"] = { ...store["users/C"], status: "deleted" };
+  check("REP-27 an already deleted account is refused", (await moderate("ADMIN", { action: "delete_account", userId: "C" })).code === "failed-precondition" && deleted.length === 1, "");
 
   console.log(fail ? fail + " FAILED" : "ALL PASSED");
   process.exit(fail ? 1 : 0);

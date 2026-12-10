@@ -132,7 +132,7 @@ async function openReportsFor({ reportType, reportTargetId, userId }) {
   return [...found.values()];
 }
 
-const ACTIONS = ["dismiss", "ban_listing", "unban_listing", "ban_user", "unban_user", "verify_email"];
+const ACTIONS = ["dismiss", "ban_listing", "unban_listing", "ban_user", "unban_user", "verify_email", "delete_account"];
 
 exports.adminModerate = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบ");
@@ -227,6 +227,26 @@ exports.adminModerate = onCall(async (request) => {
       await admin.auth().updateUser(userId, { emailVerified: true });
     }
     await db().collection("users").doc(userId).update({ is_email_verified: true });
+  }
+
+  // Delete an account on the user's request (e.g. by email, when they can't
+  // open the app): exactly what the in-app delete does, without the fresh
+  // sign-in, which only the user could give.
+  if (action === "delete_account") {
+    if (!userId) throw new HttpsError("invalid-argument", "ต้องระบุ userId");
+    if (userId === adminId) throw new HttpsError("invalid-argument", "ลบบัญชีตัวเองจากหน้าแอดมินไม่ได้");
+    const snap = await db().collection("users").doc(userId).get();
+    if (!snap.exists) throw new HttpsError("not-found", "ไม่พบผู้ใช้");
+    if (snap.data().role === "admin") throw new HttpsError("failed-precondition", "ลบบัญชีผู้ดูแลระบบไม่ได้");
+    if (snap.data().status === "deleted") throw new HttpsError("failed-precondition", "บัญชีนี้ถูกลบไปแล้ว");
+    // Loaded here: account.js isn't needed by any other action.
+    const account = require("./account")._internal;
+    const active = await account.activeTradeCount(userId);
+    if (active > 0) {
+      throw new HttpsError("failed-precondition",
+        `ผู้ใช้ยังมีการแลกที่ตกลงแล้วแต่ยังไม่ส่งมอบ ${active} รายการ ต้องส่งมอบหรือยกเลิกก่อน`);
+    }
+    await account.deleteAccountCompletely(userId);
   }
 
   // Close the reports this action answers: the report's own target, plus

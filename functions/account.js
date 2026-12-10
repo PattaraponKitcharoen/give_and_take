@@ -149,6 +149,24 @@ async function deleteAccountData(uid) {
   return { listingsDeleted: remove.length, offersCancelled: sent.size + received.size };
 }
 
+/** Trades this user agreed to but hasn't handed over yet (coins in escrow). */
+async function activeTradeCount(uid) {
+  const deals = await db().collection("transactions").where("members", "array-contains", uid).get();
+  return deals.docs.filter((d) => d.data().status === "in_progress").length;
+}
+
+/** Data, then the Auth account (last, so a failed run can be retried). */
+async function deleteAccountCompletely(uid) {
+  const result = await deleteAccountData(uid);
+  try {
+    await admin.auth().deleteUser(uid);
+  } catch (e) {
+    if (e.code !== "auth/user-not-found") throw e;
+  }
+  logger.info(`account: deleted ${uid}`, result);
+  return result;
+}
+
 exports.deleteAccount = onCall(async (request) => {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบ");
@@ -157,19 +175,12 @@ exports.deleteAccount = onCall(async (request) => {
     throw new HttpsError("failed-precondition", "requires-recent-login");
   }
 
-  const deals = await db().collection("transactions").where("members", "array-contains", uid).get();
-  const active = deals.docs.filter((d) => d.data().status === "in_progress").length;
+  const active = await activeTradeCount(uid);
   if (active > 0) {
     throw new HttpsError("failed-precondition", "active-trades", { count: active });
   }
 
-  const result = await deleteAccountData(uid);
-  try {
-    await admin.auth().deleteUser(uid);
-  } catch (e) {
-    if (e.code !== "auth/user-not-found") throw e;
-  }
-  logger.info(`account: deleted ${uid}`, result);
+  await deleteAccountCompletely(uid);
   return { ok: true };
 });
 
@@ -199,4 +210,7 @@ exports.onUserProfileCreated = onDocumentCreated("users/{uid}", async (event) =>
   logger.info(`account: ${uid} signed up with a deleted email; coins reset${update.status ? ", ban restored" : ""}`);
 });
 
-exports._internal = { emailHash, storagePathOf, deleteAccountData, RECENT_LOGIN_SECONDS, DELETED_NAME };
+exports._internal = {
+  emailHash, storagePathOf, deleteAccountData, activeTradeCount, deleteAccountCompletely,
+  RECENT_LOGIN_SECONDS, DELETED_NAME,
+};
