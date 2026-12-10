@@ -79,99 +79,104 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
             title: const Text('ลบบัญชี', style: AppText.title),
             backgroundColor: AppColors.background,
           ),
+          // A short form, so build all of it: a lazy ListView dropped the
+          // fields below the on-screen keyboard while it was open.
           body: SafeArea(
-            child: ListView(
+            child: SingleChildScrollView(
               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
-              children: [
-                _card(
-                  color: AppColors.danger.withValues(alpha: 0.08),
-                  children: const [
-                    Row(children: [
-                      Icon(Icons.warning_amber_rounded,
-                          color: AppColors.danger),
-                      SizedBox(width: 8),
-                      Expanded(
-                          child: Text('การลบบัญชีย้อนกลับไม่ได้',
-                              style: TextStyle(
-                                  color: AppColors.danger,
-                                  fontWeight: FontWeight.w600))),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _card(
+                    color: AppColors.danger.withValues(alpha: 0.08),
+                    children: const [
+                      Row(children: [
+                        Icon(Icons.warning_amber_rounded,
+                            color: AppColors.danger),
+                        SizedBox(width: 8),
+                        Expanded(
+                            child: Text('การลบบัญชีย้อนกลับไม่ได้',
+                                style: TextStyle(
+                                    color: AppColors.danger,
+                                    fontWeight: FontWeight.w600))),
+                      ]),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  _card(children: [
+                    const Text('สิ่งที่จะถูกลบ', style: AppText.overline),
+                    const SizedBox(height: 8),
+                    ..._bullets(const [
+                      'ข้อมูลส่วนตัว: ชื่อ อีเมล เบอร์โทร รูปโปรไฟล์ และข้อมูลแนะนำตัว',
+                      'ประกาศที่ยังไม่ได้แลก พร้อมรูปภาพ',
+                      'สิ่งที่อยากได้ และคู่แลกที่ระบบจับให้',
+                      'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)',
+                      'เหรียญคงเหลือทั้งหมด',
                     ]),
-                  ],
-                ),
-                const SizedBox(height: 16),
-                _card(children: [
-                  const Text('สิ่งที่จะถูกลบ', style: AppText.overline),
-                  const SizedBox(height: 8),
-                  ..._bullets(const [
-                    'ข้อมูลส่วนตัว: ชื่อ อีเมล เบอร์โทร รูปโปรไฟล์ และข้อมูลแนะนำตัว',
-                    'ประกาศที่ยังไม่ได้แลก พร้อมรูปภาพ',
-                    'สิ่งที่อยากได้ และคู่แลกที่ระบบจับให้',
-                    'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)',
-                    'เหรียญคงเหลือทั้งหมด',
                   ]),
-                ]),
-                const SizedBox(height: 12),
-                _card(children: [
-                  const Text('สิ่งที่ยังเก็บไว้', style: AppText.overline),
-                  const SizedBox(height: 8),
-                  ..._bullets(const [
-                    'แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น "ผู้ใช้ที่ลบบัญชีแล้ว"',
-                  ]),
-                ]),
-                const SizedBox(height: 12),
-                const Text(
-                  'ถ้ามีการแลกที่ตกลงแล้วแต่ยังไม่ส่งมอบ ต้องส่งมอบหรือยกเลิกให้เรียบร้อยก่อน\nหากสมัครใหม่ด้วยอีเมลเดิม จะไม่ได้รับเหรียญเริ่มต้นอีก',
-                  style: AppText.caption,
-                ),
-                const SizedBox(height: 24),
-                if (usesPassword) ...[
-                  TextField(
-                    key: const Key('delete-password'),
-                    controller: _password,
-                    obscureText: true,
-                    enabled: !working,
-                    decoration:
-                        const InputDecoration(labelText: 'รหัสผ่านปัจจุบัน'),
-                  ),
                   const SizedBox(height: 12),
-                ],
-                TextField(
-                  key: const Key('delete-confirm'),
-                  controller: _confirm,
-                  enabled: !working,
-                  decoration: const InputDecoration(
-                      labelText: 'พิมพ์ "$_confirmWord" เพื่อยืนยัน'),
-                ),
-                const SizedBox(height: 24),
-                FilledButton(
-                  key: const Key('delete-submit'),
-                  onPressed: ready
-                      ? () {
-                          FocusScope.of(context).unfocus();
-                          cubit.delete(
-                              password: usesPassword ? _password.text : null);
-                        }
-                      : null,
-                  style: FilledButton.styleFrom(
-                    backgroundColor: AppColors.danger,
-                    foregroundColor: Colors.white,
-                    minimumSize: const Size.fromHeight(52),
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md)),
+                  _card(children: [
+                    const Text('สิ่งที่ยังเก็บไว้', style: AppText.overline),
+                    const SizedBox(height: 8),
+                    ..._bullets(const [
+                      'แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น "ผู้ใช้ที่ลบบัญชีแล้ว"',
+                    ]),
+                  ]),
+                  const SizedBox(height: 12),
+                  const Text(
+                    'ถ้ามีการแลกที่ตกลงแล้วแต่ยังไม่ส่งมอบ ต้องส่งมอบหรือยกเลิกให้เรียบร้อยก่อน\nหากสมัครใหม่ด้วยอีเมลเดิม จะไม่ได้รับเหรียญเริ่มต้นอีก',
+                    style: AppText.caption,
                   ),
-                  child: working
-                      ? const SizedBox(
-                          width: 22,
-                          height: 22,
-                          child: CircularProgressIndicator(
-                              strokeWidth: 2.5, color: Colors.white))
-                      : Text(switch (cubit.provider) {
-                          'password' => 'ลบบัญชีถาวร',
-                          'apple.com' => 'ยืนยันด้วย Apple และลบบัญชี',
-                          _ => 'ยืนยันด้วย Google และลบบัญชี',
-                        }),
-                ),
-              ],
+                  const SizedBox(height: 24),
+                  if (usesPassword) ...[
+                    TextField(
+                      key: const Key('delete-password'),
+                      controller: _password,
+                      obscureText: true,
+                      enabled: !working,
+                      decoration:
+                          const InputDecoration(labelText: 'รหัสผ่านปัจจุบัน'),
+                    ),
+                    const SizedBox(height: 12),
+                  ],
+                  TextField(
+                    key: const Key('delete-confirm'),
+                    controller: _confirm,
+                    enabled: !working,
+                    decoration: const InputDecoration(
+                        labelText: 'พิมพ์ "$_confirmWord" เพื่อยืนยัน'),
+                  ),
+                  const SizedBox(height: 24),
+                  FilledButton(
+                    key: const Key('delete-submit'),
+                    onPressed: ready
+                        ? () {
+                            FocusScope.of(context).unfocus();
+                            cubit.delete(
+                                password: usesPassword ? _password.text : null);
+                          }
+                        : null,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: AppColors.danger,
+                      foregroundColor: Colors.white,
+                      minimumSize: const Size.fromHeight(52),
+                      shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(AppRadius.md)),
+                    ),
+                    child: working
+                        ? const SizedBox(
+                            width: 22,
+                            height: 22,
+                            child: CircularProgressIndicator(
+                                strokeWidth: 2.5, color: Colors.white))
+                        : Text(switch (cubit.provider) {
+                            'password' => 'ลบบัญชีถาวร',
+                            'apple.com' => 'ยืนยันด้วย Apple และลบบัญชี',
+                            _ => 'ยืนยันด้วย Google และลบบัญชี',
+                          }),
+                  ),
+                ],
+              ),
             ),
           ),
         );
