@@ -13,6 +13,13 @@ class AuthCubit extends Cubit<AuthState> {
   final UserRepository _userRepository;
   StreamSubscription<User?>? _authSubscription;
 
+  // True while a Google/Apple sign-in is being finished. Firebase reports the
+  // user as signed in before the profile exists (and before a new user has
+  // accepted the terms), so the listener holds Authenticated back and
+  // [_signInWithProvider] emits it once the account is ready.
+  bool _finishingProviderSignIn = false;
+  Completer<bool>? _termsDecision;
+
   AuthCubit({
     required AuthRepository authRepository,
     required UserRepository userRepository,
@@ -27,6 +34,7 @@ class AuthCubit extends Cubit<AuthState> {
     _authSubscription = _authRepository.user.listen(
       (User? user) {
         if (user != null) {
+          if (_finishingProviderSignIn) return;
           emit(Authenticated(user));
           // Fires on every transition into "logged in" — login, register
           // (which signs the user in automatically), and a persisted
@@ -62,27 +70,43 @@ class AuthCubit extends Cubit<AuthState> {
   /// user gets the same starting profile as email sign-up (1,000 coins,
   /// role user); name and photo come from the Google account, and the email
   /// already counts as verified.
-  Future<void> signInWithGoogle() => _signInWithProvider(
+  /// [termsAccepted]: the user already accepted the terms on the sign-up
+  /// screen. From the login screen it's false, and a brand-new account then
+  /// stops at [AuthTermsRequired] until [respondToTerms] is called.
+  Future<void> signInWithGoogle({bool termsAccepted = false}) =>
+      _signInWithProvider(
         _authRepository.signInWithGoogle,
         label: 'Google',
         fallbackName: null,
+        termsAccepted: termsAccepted,
       );
 
   /// Sign in with Apple (iOS), same as Google. Apple gives the name only on
   /// the very first sign-in, and the email may be a private relay address,
   /// so the fallback name isn't taken from it.
-  Future<void> signInWithApple() => _signInWithProvider(
+  Future<void> signInWithApple({bool termsAccepted = false}) =>
+      _signInWithProvider(
         _authRepository.signInWithApple,
         label: 'Apple',
         fallbackName: 'ผู้ใช้ Apple',
+        termsAccepted: termsAccepted,
       );
+
+  /// The answer to [AuthTermsRequired].
+  void respondToTerms(bool accepted) {
+    final decision = _termsDecision;
+    _termsDecision = null;
+    if (decision != null && !decision.isCompleted) decision.complete(accepted);
+  }
 
   Future<void> _signInWithProvider(
     Future<UserCredential?> Function() signIn, {
     required String label,
     required String? fallbackName,
+    required bool termsAccepted,
   }) async {
     final previous = state;
+    _finishingProviderSignIn = true;
     try {
       emit(AuthLoading());
       final credential = await signIn();
@@ -93,6 +117,22 @@ class AuthCubit extends Cubit<AuthState> {
         return;
       }
       if (!await _userRepository.userExists(user.uid)) {
+        if (!termsAccepted) {
+          final decision = _termsDecision = Completer<bool>();
+          emit(AuthTermsRequired());
+          if (!await decision.future) {
+            // Declined: nothing is kept. The Firebase Auth record the
+            // sign-in just created goes too (the sign-in is seconds old, so
+            // no re-login is needed to delete it).
+            try {
+              await user.delete();
+            } catch (_) {}
+            await _authRepository.signOut();
+            emit(Unauthenticated());
+            return;
+          }
+          emit(AuthLoading());
+        }
         final now = DateTime.now();
         final displayName = user.displayName?.trim() ?? '';
         // Signed in to Firebase but no profile yet: if creating it fails,
@@ -123,7 +163,8 @@ class AuthCubit extends Cubit<AuthState> {
           throw e;
         });
       }
-      // Authenticated is emitted by the authStateChanges listener.
+      _finishingProviderSignIn = false;
+      emit(Authenticated(user));
     } on FirebaseAuthException catch (e) {
       emit(AuthError(switch (e.code) {
         'account-exists-with-different-credential' =>
@@ -141,6 +182,9 @@ class AuthCubit extends Cubit<AuthState> {
     } catch (e) {
       emit(AuthError(e.toString().replaceAll('Exception: ', '')));
       emit(Unauthenticated());
+    } finally {
+      _finishingProviderSignIn = false;
+      _termsDecision = null;
     }
   }
 
@@ -153,8 +197,16 @@ class AuthCubit extends Cubit<AuthState> {
     }
   }
 
+  // close() answers a pending terms question with "no", and the sign-in
+  // still finishing after that must not emit into a closed cubit.
+  @override
+  void emit(AuthState state) {
+    if (!isClosed) super.emit(state);
+  }
+
   @override
   Future<void> close() {
+    respondToTerms(false);
     _authSubscription?.cancel();
     return super.close();
   }

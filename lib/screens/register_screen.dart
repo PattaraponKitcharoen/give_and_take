@@ -289,11 +289,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
   // Same terms gate as email sign-up: a first Google/Apple sign-in creates
   // the account, so the user has to accept the terms first.
   Future<void> _signUpWithGoogle() => _signUpWith(
-      (cubit) => cubit.signInWithGoogle(),
+      (cubit) => cubit.signInWithGoogle(termsAccepted: true),
       (loading) => _isGoogleLoading = loading);
 
   Future<void> _signUpWithApple() => _signUpWith(
-      (cubit) => cubit.signInWithApple(),
+      (cubit) => cubit.signInWithApple(termsAccepted: true),
       (loading) => _isAppleLoading = loading);
 
   Future<void> _signUpWith(Future<void> Function(AuthCubit cubit) signIn,

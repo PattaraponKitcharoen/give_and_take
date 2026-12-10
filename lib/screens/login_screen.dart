@@ -9,6 +9,7 @@ import '../widgets/google_sign_in_button.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/primary_button.dart';
 import 'register_screen.dart';
+import 'terms_acceptance_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -178,8 +179,31 @@ class _LoginScreenState extends State<LoginScreen> {
     }
   }
 
+  // A first Google/Apple sign-in from here: the account is only created
+  // after the terms and privacy policy are read and accepted.
+  Future<void> _askForTerms(BuildContext context) async {
+    final authCubit = context.read<AuthCubit>();
+    final messenger = ScaffoldMessenger.of(context);
+    final accepted = await TermsAcceptanceScreen.show(context);
+    authCubit.respondToTerms(accepted);
+    if (!accepted) {
+      messenger.showSnackBar(const SnackBar(
+        content: Text('ยังไม่ได้สร้างบัญชี ต้องยอมรับข้อตกลงก่อนจึงจะใช้งานได้'),
+        behavior: SnackBarBehavior.floating,
+      ));
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
+    return BlocListener<AuthCubit, AuthState>(
+      listenWhen: (_, current) => current is AuthTermsRequired,
+      listener: (context, _) => _askForTerms(context),
+      child: _buildScaffold(context),
+    );
+  }
+
+  Widget _buildScaffold(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(

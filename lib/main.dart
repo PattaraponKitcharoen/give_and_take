@@ -117,8 +117,10 @@ class GiveAndTakeApp extends StatelessWidget {
             // Spinner only for the first auth check. Later AuthLoading
             // (Google sign-in, sign-out) keeps the current screen, so
             // LoginScreen stays mounted and can show its own error.
+            // AuthTermsRequired is answered on top of the current screen.
             buildWhen: (previous, current) =>
-                current is! AuthLoading || previous is AuthInitial,
+                (current is! AuthLoading || previous is AuthInitial) &&
+                current is! AuthTermsRequired,
             builder: (context, state) {
               if (state is AuthLoading || state is AuthInitial) {
                 return const Scaffold(

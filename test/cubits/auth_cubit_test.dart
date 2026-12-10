@@ -56,7 +56,7 @@ void main() {
     setUp: () =>
         when(() => auth.signInWithApple()).thenAnswer((_) async => signedIn()),
     build: build,
-    act: (cubit) => cubit.signInWithApple(),
+    act: (cubit) => cubit.signInWithApple(termsAccepted: true),
     verify: (_) {
       final u = created();
       expect(u.name, 'ผู้ใช้ Apple');
@@ -71,7 +71,7 @@ void main() {
     setUp: () => when(() => auth.signInWithApple())
         .thenAnswer((_) async => signedIn(name: 'Somchai Jaidee')),
     build: build,
-    act: (cubit) => cubit.signInWithApple(),
+    act: (cubit) => cubit.signInWithApple(termsAccepted: true),
     verify: (_) => expect(created().name, 'Somchai Jaidee'),
   );
 
@@ -82,7 +82,7 @@ void main() {
       when(() => users.userExists('u1')).thenAnswer((_) async => true);
     },
     build: build,
-    act: (cubit) => cubit.signInWithApple(),
+    act: (cubit) => cubit.signInWithApple(termsAccepted: true),
     verify: (_) => verifyNever(() => users.createUser(any())),
   );
 
@@ -91,7 +91,7 @@ void main() {
     setUp: () =>
         when(() => auth.signInWithApple()).thenAnswer((_) async => null),
     build: build,
-    act: (cubit) => cubit.signInWithApple(),
+    act: (cubit) => cubit.signInWithApple(termsAccepted: true),
     // Starts in AuthLoading (waiting for the first auth event).
     expect: () => [isA<Unauthenticated>()],
   );
@@ -101,7 +101,7 @@ void main() {
     setUp: () => when(() => auth.signInWithApple()).thenAnswer(
         (_) async => throw FirebaseAuthException(code: 'invalid-credential')),
     build: build,
-    act: (cubit) => cubit.signInWithApple(),
+    act: (cubit) => cubit.signInWithApple(termsAccepted: true),
     expect: () => [
       isA<AuthError>().having((s) => s.message, 'message',
           'เข้าสู่ระบบด้วย Apple ไม่สำเร็จ (invalid-credential)'),
@@ -114,7 +114,65 @@ void main() {
     setUp: () => when(() => auth.signInWithGoogle())
         .thenAnswer((_) async => signedIn(email: 'somchai@gmail.com')),
     build: build,
-    act: (cubit) => cubit.signInWithGoogle(),
+    act: (cubit) => cubit.signInWithGoogle(termsAccepted: true),
     verify: (_) => expect(created().name, 'somchai'),
   );
+
+  group('first sign-in from the login screen asks for the terms', () {
+    blocTest<AuthCubit, AuthState>(
+      'accepting creates the profile, then Authenticated',
+      setUp: () => when(() => auth.signInWithGoogle())
+          .thenAnswer((_) async => signedIn(email: 'new@gmail.com')),
+      build: build,
+      act: (cubit) async {
+        final done = cubit.signInWithGoogle();
+        await cubit.stream.firstWhere((s) => s is AuthTermsRequired);
+        verifyNever(() => users.createUser(any()));
+        cubit.respondToTerms(true);
+        await done;
+      },
+      expect: () => [
+        isA<AuthTermsRequired>(),
+        isA<AuthLoading>(),
+        isA<Authenticated>(),
+      ],
+      verify: (_) => expect(created().email, 'new@gmail.com'),
+    );
+
+    late MockUser declined;
+    blocTest<AuthCubit, AuthState>(
+      'declining deletes the sign-in and creates nothing',
+      setUp: () {
+        final credential = signedIn();
+        declined = credential.user! as MockUser;
+        when(() => declined.delete()).thenAnswer((_) async {});
+        when(() => auth.signOut()).thenAnswer((_) async {});
+        when(() => auth.signInWithGoogle()).thenAnswer((_) async => credential);
+      },
+      build: build,
+      act: (cubit) async {
+        final done = cubit.signInWithGoogle();
+        await cubit.stream.firstWhere((s) => s is AuthTermsRequired);
+        cubit.respondToTerms(false);
+        await done;
+      },
+      expect: () => [isA<AuthTermsRequired>(), isA<Unauthenticated>()],
+      verify: (_) {
+        verifyNever(() => users.createUser(any()));
+        verify(() => declined.delete()).called(1);
+        verify(() => auth.signOut()).called(1);
+      },
+    );
+
+    blocTest<AuthCubit, AuthState>(
+      'a returning user is not asked again',
+      setUp: () {
+        when(() => auth.signInWithGoogle()).thenAnswer((_) async => signedIn());
+        when(() => users.userExists('u1')).thenAnswer((_) async => true);
+      },
+      build: build,
+      act: (cubit) => cubit.signInWithGoogle(),
+      expect: () => [isA<Authenticated>()],
+    );
+  });
 }

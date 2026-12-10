@@ -23,6 +23,11 @@ class Authenticated extends AuthState {
 
 class Unauthenticated extends AuthState {}
 
+/// A Google/Apple sign-in from the login screen reached a brand-new account:
+/// the profile isn't created until the user has read and accepted the terms
+/// and privacy policy. Answer with [AuthCubit.respondToTerms].
+class AuthTermsRequired extends AuthState {}
+
 class AuthError extends AuthState {
   final String message;
 

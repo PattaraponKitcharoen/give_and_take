@@ -37,13 +37,19 @@ class UserRepository {
 
   /// Your own full user doc. users/{uid} is private: reading someone else's
   /// is refused by the rules, use [getPublicProfileStream] for them.
+  ///
+  /// Snapshots where the doc doesn't exist yet are skipped rather than
+  /// turned into an error: on a first sign-in (Google, Apple, register) the
+  /// auth listener routes into MainLayout as soon as Firebase signs in,
+  /// before AuthCubit has finished creating users/{uid}. Throwing there left
+  /// the profile tab stuck on "User not found" until the app was restarted.
   Stream<UserModel> getUserStream(String uid) {
-    return _firestore.collection('users').doc(uid).snapshots().map((snapshot) {
-      if (snapshot.exists && snapshot.data() != null) {
-        return UserModel.fromJson(snapshot.data()!, snapshot.id);
-      }
-      throw Exception('User not found');
-    });
+    return _firestore
+        .collection('users')
+        .doc(uid)
+        .snapshots()
+        .where((snapshot) => snapshot.exists && snapshot.data() != null)
+        .map((snapshot) => UserModel.fromJson(snapshot.data()!, snapshot.id));
   }
 
   // Not denormalized onto listings (unlike ownerName/ownerProfileImg) — a
