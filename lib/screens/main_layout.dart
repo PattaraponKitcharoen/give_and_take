@@ -211,7 +211,9 @@ class _MainLayoutState extends State<MainLayout>
     );
   }
 
-  Widget _buildAddButton() {
+  // [context] must sit under the DraftsCubit provider in build(), not be
+  // this State's own context, which is above it.
+  Widget _buildAddButton(BuildContext context) {
     return GestureDetector(
       onTap: () {
         AddPostScreen.open(context);
@@ -410,7 +412,7 @@ class _MainLayoutState extends State<MainLayout>
                     top: 0,
                     left: 0,
                     right: 0,
-                    child: Center(child: _buildAddButton()),
+                    child: Center(child: _buildAddButton(context)),
                   ),
                 ],
               ),
