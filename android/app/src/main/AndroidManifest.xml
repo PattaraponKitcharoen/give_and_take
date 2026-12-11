@@ -1,5 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-<uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+<!-- Approximate location only: the app rounds every position to a ~1 km
+     grid (PlaceLocation.coarse), so precise GPS is never needed. -->
 <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
     <application
         android:label="Give &amp; Take"

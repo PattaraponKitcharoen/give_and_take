@@ -12,10 +12,11 @@ class LocationException implements Exception {
 /// GPS + reverse geocoding. Everything it returns is already rounded to
 /// ~1 km (see [PlaceLocation.coarse]).
 class LocationRepository {
-  // Medium accuracy is plenty once rounded to 1 km, and much lighter on
-  // the battery than high.
+  // Low accuracy (cell/Wi-Fi, ~1–3 km) is all approximate location gives
+  // and plenty once rounded to 1 km; the app only asks for approximate
+  // location (ACCESS_COARSE_LOCATION, reduced accuracy on iOS).
   static const _settings = LocationSettings(
-    accuracy: LocationAccuracy.medium,
+    accuracy: LocationAccuracy.low,
     distanceFilter: 500, // metres moved before the stream reports again
   );
 
@@ -46,7 +47,7 @@ class LocationRepository {
       // (indoors, GPS warming up), leaving the location bar spinning.
       return await Geolocator.getCurrentPosition(
           locationSettings: const LocationSettings(
-        accuracy: LocationAccuracy.medium,
+        accuracy: LocationAccuracy.low,
         timeLimit: Duration(seconds: 15),
       ));
     } catch (_) {
