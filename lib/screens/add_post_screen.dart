@@ -13,13 +13,33 @@ import '../repositories/ai_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/user_repository.dart';
 import '../repositories/listing_repository.dart';
+import '../cubits/drafts/drafts_cubit.dart';
+import '../models/listing_draft.dart';
 import '../widgets/multi_image_picker.dart';
 import '../widgets/email_verification_dialog.dart';
 import '../widgets/ui/primary_button.dart';
 import '../theme/app_theme.dart';
 
 class AddPostScreen extends StatelessWidget {
-  const AddPostScreen({super.key});
+  /// The draft to continue, or null for a new listing.
+  final ListingDraft? draft;
+
+  const AddPostScreen({super.key, this.draft});
+
+  /// Pushes the page, handing over the [DraftsCubit] from [context] (the
+  /// pushed route sits outside MainLayout, where that cubit lives).
+  static Future<void> open(BuildContext context, {ListingDraft? draft}) {
+    final drafts = context.read<DraftsCubit>();
+    return Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BlocProvider.value(
+          value: drafts,
+          child: AddPostScreen(draft: draft),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,13 +57,14 @@ class AddPostScreen extends StatelessWidget {
           ),
         ),
       ],
-      child: const _AddPostView(),
+      child: _AddPostView(draft: draft),
     );
   }
 }
 
 class _AddPostView extends StatefulWidget {
-  const _AddPostView();
+  final ListingDraft? draft;
+  const _AddPostView({this.draft});
 
   @override
   State<_AddPostView> createState() => _AddPostViewState();
@@ -81,6 +102,142 @@ class _AddPostViewState extends State<_AddPostView> {
   ];
 
   List<PickedImageEntry> _pickedImages = [];
+
+  /// The form as it was when the page opened; leaving with anything
+  /// different asks whether to keep it as a draft.
+  late String _initialSignature;
+
+  @override
+  void initState() {
+    super.initState();
+    final draft = widget.draft;
+    if (draft != null) {
+      _titleController.text = draft.title;
+      _descriptionController.text = draft.description;
+      _coinsController.text = draft.coins;
+      if (_categories.any((cat) => cat['name'] == draft.category)) {
+        _selectedCategory = draft.category;
+      }
+      if (_conditions.contains(draft.condition)) {
+        _selectedCondition = draft.condition;
+      }
+      _pickedImages = [
+        for (final image in draft.images)
+          LocalPickedImage(File(image.path), isFromCamera: image.isFromCamera),
+      ];
+    }
+    _initialSignature = _signature();
+  }
+
+  String _signature() => [
+        _titleController.text.trim(),
+        _descriptionController.text.trim(),
+        _coinsController.text.trim(),
+        _selectedCategory,
+        _selectedCondition,
+        ..._localImageFiles.map((f) => f.path),
+      ].join('\u0000');
+
+  bool get _isDirty => _signature() != _initialSignature;
+
+  ListingDraft _currentDraft() => ListingDraft(
+        id: widget.draft?.id ??
+            DateTime.now().microsecondsSinceEpoch.toString(),
+        title: _titleController.text.trim(),
+        description: _descriptionController.text.trim(),
+        category: _selectedCategory,
+        condition: _selectedCondition,
+        coins: _coinsController.text.trim(),
+        images: [
+          for (final entry in _pickedImages.whereType<LocalPickedImage>())
+            DraftImage(entry.file.path, isFromCamera: entry.isFromCamera),
+        ],
+        updatedAt: DateTime.now(),
+      );
+
+  /// Saves the form as a draft and leaves the page.
+  Future<void> _saveDraftAndLeave() async {
+    FocusScope.of(context).unfocus();
+    if (!_isDirty) {
+      // Nothing new: an untouched draft is already saved as it is.
+      if (widget.draft != null) {
+        Navigator.pop(context);
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: const Text('ยังไม่มีข้อมูลให้บันทึก'),
+            backgroundColor: AppColors.inkSecondary,
+            behavior: SnackBarBehavior.floating));
+      }
+      return;
+    }
+    final ok = await context.read<DraftsCubit>().save(_currentDraft());
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(ok
+            ? 'บันทึกแบบร่างแล้ว ดูได้ที่ My Listings > Draft'
+            : 'บันทึกแบบร่างไม่สำเร็จ ลองใหม่อีกครั้ง'),
+        backgroundColor: ok ? primaryTeal : AppColors.danger,
+        behavior: SnackBarBehavior.floating));
+    if (ok) Navigator.pop(context);
+  }
+
+  /// Back pressed with unsaved changes: keep as a draft, throw away, or stay.
+  Future<void> _confirmLeave() async {
+    FocusScope.of(context).unfocus();
+    final editingDraft = widget.draft != null;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Text(editingDraft
+            ? 'บันทึกการแก้ไขแบบร่างไหม?'
+            : 'เก็บเป็นแบบร่างไว้ไหม?'),
+        content: Text(editingDraft
+            ? 'ถ้าไม่บันทึก แบบร่างจะกลับไปเป็นเหมือนก่อนแก้'
+            : 'ของชิ้นนี้ยังไม่ได้โพสต์ เก็บเป็นแบบร่างไว้แล้วกลับมาโพสต์ทีหลังได้ หรือจะลบทิ้งก็ได้'),
+        actions: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              ElevatedButton(
+                key: const Key('draft-save'),
+                onPressed: () => Navigator.pop(dialogContext, 'save'),
+                child:
+                    Text(editingDraft ? 'บันทึกการแก้ไข' : 'บันทึกแบบร่าง'),
+              ),
+              const SizedBox(height: 4),
+              TextButton(
+                key: const Key('draft-discard'),
+                onPressed: () => Navigator.pop(dialogContext, 'discard'),
+                child: Text(editingDraft ? 'ไม่บันทึกการแก้ไข' : 'ลบทิ้ง',
+                    style: const TextStyle(color: AppColors.danger)),
+              ),
+              TextButton(
+                key: const Key('draft-keep-editing'),
+                onPressed: () => Navigator.pop(dialogContext),
+                child: const Text('แก้ต่อ',
+                    style: TextStyle(color: AppColors.inkSecondary)),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'save') {
+      await _saveDraftAndLeave();
+    } else if (choice == 'discard') {
+      Navigator.pop(context);
+    }
+  }
+
+  void _onBack() {
+    if (context.read<AddPostCubit>().state is AddPostSubmitting) return;
+    if (_isDirty) {
+      _confirmLeave();
+    } else {
+      Navigator.pop(context);
+    }
+  }
 
   @override
   void dispose() {
@@ -426,6 +583,18 @@ class _AddPostViewState extends State<_AddPostView> {
 
   @override
   Widget build(BuildContext context) {
+    // System back and swipe-back go through _onBack as well, so nothing
+    // typed is lost without asking.
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _onBack();
+      },
+      child: _buildPage(context),
+    );
+  }
+
+  Widget _buildPage(BuildContext context) {
     // 🟢 3. ครอบ Scaffold ด้วย GestureDetector เพื่อดักจับการแตะพื้นที่ว่าง
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -448,10 +617,20 @@ class _AddPostViewState extends State<_AddPostView> {
               child: IconButton(
                   icon: const Icon(Icons.arrow_back_ios_new_rounded,
                       size: 16, color: AppColors.ink),
-                  onPressed: () => Navigator.pop(context)),
+                  onPressed: _onBack),
             ),
           ),
-          title: const Text('Add Item', style: AppText.subtitle),
+          title: Text(widget.draft != null ? 'แบบร่าง' : 'Add Item',
+              style: AppText.subtitle),
+          actions: [
+            TextButton(
+              key: const Key('draft-save-action'),
+              onPressed: _saveDraftAndLeave,
+              child: Text('บันทึกร่าง',
+                  style: AppText.label.copyWith(color: primaryTeal)),
+            ),
+            const SizedBox(width: 8),
+          ],
         ),
         body: SingleChildScrollView(
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
@@ -593,6 +772,10 @@ class _AddPostViewState extends State<_AddPostView> {
             child: BlocConsumer<AddPostCubit, AddPostState>(
               listener: (context, state) {
                 if (state is AddPostSuccess) {
+                  final draft = widget.draft;
+                  if (draft != null) {
+                    context.read<DraftsCubit>().delete(draft.id);
+                  }
                   _resetForm();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
                       content: const Text('โพสต์สิ่งของสำเร็จ!'),

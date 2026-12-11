@@ -6,6 +6,8 @@ import '../repositories/auth_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../repositories/user_repository.dart';
 import '../repositories/listing_repository.dart';
+import '../repositories/draft_repository.dart';
+import '../cubits/drafts/drafts_cubit.dart';
 import '../cubits/location/location_cubit.dart';
 import '../cubits/notification/notification_tap_cubit.dart';
 import '../models/notification_target.dart';
@@ -212,10 +214,7 @@ class _MainLayoutState extends State<MainLayout>
   Widget _buildAddButton() {
     return GestureDetector(
       onTap: () {
-        Navigator.push(
-          context,
-          MaterialPageRoute(builder: (context) => const AddPostScreen()),
-        );
+        AddPostScreen.open(context);
       },
       child: Container(
         height: 62,
@@ -253,16 +252,28 @@ class _MainLayoutState extends State<MainLayout>
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) {
-        final authRepo = context.read<AuthRepository>();
-        return ProfileCubit(
-          userRepository: context.read<UserRepository>(),
-          listingRepository: context.read<ListingRepository>(),
-          authRepository: authRepo,
-          userId: authRepo.currentUser?.uid ?? '',
-        );
-      },
+    return MultiBlocProvider(
+      providers: [
+        // Unposted listings on this device. The add-post page is pushed
+        // outside this subtree, so AddPostScreen.open hands it over.
+        BlocProvider(
+          create: (context) => DraftsCubit(
+            draftRepository: context.read<DraftRepository>(),
+            userId: context.read<AuthRepository>().currentUser?.uid ?? '',
+          )..load(),
+        ),
+        BlocProvider(
+          create: (context) {
+            final authRepo = context.read<AuthRepository>();
+            return ProfileCubit(
+              userRepository: context.read<UserRepository>(),
+              listingRepository: context.read<ListingRepository>(),
+              authRepository: authRepo,
+              userId: authRepo.currentUser?.uid ?? '',
+            );
+          },
+        ),
+      ],
       // A banned account sees only the ban notice; the live user stream
       // switches back to the app as soon as the ban is lifted.
       child: BlocBuilder<ProfileCubit, ProfileState>(

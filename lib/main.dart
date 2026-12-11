@@ -7,6 +7,7 @@ import 'services/notification_service.dart';
 
 // Repositories
 import 'repositories/report_repository.dart';
+import 'repositories/draft_repository.dart';
 import 'repositories/location_repository.dart';
 import 'cubits/location/location_cubit.dart';
 import 'repositories/match_repository.dart';
@@ -58,6 +59,7 @@ class GiveAndTakeApp extends StatelessWidget {
         RepositoryProvider(create: (context) => MatchRepository()),
         RepositoryProvider(create: (context) => LocationRepository()),
         RepositoryProvider(create: (context) => ReportRepository()),
+        RepositoryProvider(create: (context) => DraftRepository()),
       ],
       child: MultiBlocProvider(
         providers: [

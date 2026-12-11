@@ -3,6 +3,11 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/listing_repository.dart';
 import '../models/listing_model.dart';
+import 'dart:io';
+import '../cubits/drafts/drafts_cubit.dart';
+import '../cubits/drafts/drafts_state.dart';
+import '../models/listing_draft.dart';
+import 'add_post_screen.dart';
 import 'edit_listing_screen.dart';
 import '../theme/app_theme.dart';
 
@@ -114,6 +119,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
             children: [
               _buildSummaryRow(total, activeCount, inDealCount),
               _buildFilterTabs(),
+              if (_selectedFilter == 'Draft')
+                Expanded(child: _buildDraftList())
+              else
               Expanded(
                 child: filteredDocs.isEmpty
                     ? Center(
@@ -193,8 +201,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
 
   // 🟢 2. แถบแท็บฟิลเตอร์ (Filter Tabs)
   Widget _buildFilterTabs() {
-    // 🟢 เอา 'Draft' ออกจากลิสต์
-    final filters = ['All', 'Active', 'In Progress'];
+    final filters = ['All', 'Active', 'In Progress', 'Draft'];
+    final draftCount = context.watch<DraftsCubit>().state.drafts.length;
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       padding:
@@ -203,6 +211,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
         children: filters.map((filter) {
           bool isSelected = _selectedFilter == filter;
           return GestureDetector(
+            key: Key('my-listings-filter-$filter'),
             onTap: () => setState(() => _selectedFilter = filter),
             child: Container(
               margin: const EdgeInsets.only(right: 8),
@@ -216,17 +225,20 @@ class _MyListingScreenState extends State<MyListingScreen> {
               child: Row(
                 children: [
                   Icon(
-                      // 🟢 เอาเงื่อนไขไอคอน Draft ออก
-                      filter == 'All'
-                          ? Icons.grid_view_rounded
-                          : filter == 'Active'
-                              ? Icons.check_circle
-                              : Icons.handshake,
+                      switch (filter) {
+                        'All' => Icons.grid_view_rounded,
+                        'Active' => Icons.check_circle,
+                        'Draft' => Icons.edit_note_rounded,
+                        _ => Icons.handshake,
+                      },
                       size: 14,
                       color:
                           isSelected ? Colors.white : AppColors.inkSecondary),
                   const SizedBox(width: 6),
-                  Text(filter,
+                  Text(
+                      filter == 'Draft' && draftCount > 0
+                          ? 'Draft ($draftCount)'
+                          : filter,
                       style: TextStyle(
                           color: isSelected
                               ? Colors.white
@@ -240,6 +252,176 @@ class _MyListingScreenState extends State<MyListingScreen> {
         }).toList(),
       ),
     );
+  }
+
+  /// Unposted listings kept on this device; tap one to carry on with it.
+  Widget _buildDraftList() {
+    return BlocBuilder<DraftsCubit, DraftsState>(
+      builder: (context, state) {
+        if (!state.loaded) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final drafts = state.drafts
+            .where((d) =>
+                _query.isEmpty || d.title.toLowerCase().contains(_query))
+            .toList();
+        if (drafts.isEmpty) {
+          return Center(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 32),
+              child: Text(
+                  _query.isNotEmpty
+                      ? 'ไม่พบแบบร่างที่ชื่อตรงกับ "${_searchController.text.trim()}"'
+                      : 'ยังไม่มีแบบร่าง\nตอนลงของแล้วกดย้อนกลับ เลือก "บันทึกแบบร่าง" ไว้ได้',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: AppColors.inkTertiary)),
+            ),
+          );
+        }
+        return ListView.builder(
+          padding: EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page,
+              16 + MediaQuery.paddingOf(context).bottom),
+          itemCount: drafts.length,
+          itemBuilder: (context, index) =>
+              _buildDraftCard(context, drafts[index]),
+        );
+      },
+    );
+  }
+
+  Widget _buildDraftCard(BuildContext context, ListingDraft draft) {
+    final cover = draft.coverPath;
+    final t = draft.updatedAt;
+    String two(int n) => n.toString().padLeft(2, '0');
+    final edited =
+        'แก้ไขล่าสุด ${t.day}/${t.month}/${t.year} ${two(t.hour)}:${two(t.minute)}';
+    return GestureDetector(
+      key: Key('draft-card-${draft.id}'),
+      onTap: () => AddPostScreen.open(context, draft: draft),
+      child: Container(
+        margin: const EdgeInsets.only(bottom: 12),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.lg),
+          border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+          boxShadow: AppShadows.raised,
+        ),
+        child: Row(
+          children: [
+            Container(
+              width: 80,
+              height: 80,
+              decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: BorderRadius.circular(AppRadius.md)),
+              child: cover != null
+                  ? ClipRRect(
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      child: Image.file(File(cover), fit: BoxFit.cover))
+                  : const Center(
+                      child: Icon(Icons.image,
+                          color: AppColors.inkTertiary, size: 30)),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(draft.title.isEmpty ? 'ยังไม่ได้ตั้งชื่อ' : draft.title,
+                      style: AppText.subtitle.copyWith(
+                          fontSize: 15,
+                          color: draft.title.isEmpty
+                              ? AppColors.inkTertiary
+                              : null),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                    decoration: BoxDecoration(
+                        color: AppColors.warningSoft,
+                        borderRadius: BorderRadius.circular(AppRadius.pill)),
+                    child: const Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.edit_note_rounded,
+                            size: 12, color: AppColors.warning),
+                        SizedBox(width: 4),
+                        Text('Draft',
+                            style: TextStyle(
+                                color: AppColors.warning,
+                                fontSize: 11,
+                                fontWeight: FontWeight.w600)),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(edited,
+                      style: AppText.caption.copyWith(fontSize: 11.5)),
+                ],
+              ),
+            ),
+            Column(
+              children: [
+                GestureDetector(
+                  onTap: () => AddPostScreen.open(context, draft: draft),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: const BoxDecoration(
+                        color: AppColors.surfaceMuted, shape: BoxShape.circle),
+                    child: const Icon(Icons.edit_outlined,
+                        color: AppColors.ink, size: 18),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                GestureDetector(
+                  key: Key('draft-delete-${draft.id}'),
+                  onTap: () => _confirmDeleteDraft(context, draft),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                        color: AppColors.dangerSoft, shape: BoxShape.circle),
+                    child: Icon(Icons.delete_outline,
+                        color: AppColors.danger, size: 18),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _confirmDeleteDraft(
+      BuildContext context, ListingDraft draft) async {
+    final yes = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('ลบแบบร่าง?'),
+        content: const Text('แบบร่างและรูปในแบบร่างนี้จะถูกลบออกจากเครื่อง'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('ยกเลิก',
+                  style: TextStyle(color: AppColors.inkSecondary))),
+          ElevatedButton(
+            key: const Key('draft-delete-confirm'),
+            style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.danger,
+                minimumSize: const Size(0, 44)),
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('ลบแบบร่าง',
+                style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+    if (yes == true && context.mounted) {
+      context.read<DraftsCubit>().delete(draft.id);
+    }
   }
 
   // 🟢 3. การ์ดแสดงสินค้า (Item Card)
