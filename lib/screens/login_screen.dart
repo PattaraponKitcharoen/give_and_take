@@ -233,15 +233,14 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Container(
                             width: 76,
                             height: 76,
-                            padding: const EdgeInsets.all(15),
+                            padding: const EdgeInsets.all(13),
                             decoration: BoxDecoration(
-                              gradient: AppGradients.primary,
+                              gradient: AppGradients.brandTile,
                               borderRadius: BorderRadius.circular(AppRadius.xl),
                               boxShadow: AppShadows.glow(AppColors.primary),
                             ),
                             child: Image.asset(
                               'assets/logo.png',
-                              color: Colors.white,
                               fit: BoxFit.contain,
                             ),
                           ),

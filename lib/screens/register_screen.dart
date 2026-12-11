@@ -333,14 +333,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 child: Container(
                   width: 68,
                   height: 68,
-                  padding: const EdgeInsets.all(14),
+                  padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    gradient: AppGradients.primary,
+                    gradient: AppGradients.brandTile,
                     borderRadius: BorderRadius.circular(AppRadius.xl),
                     boxShadow: AppShadows.glow(AppColors.primary),
                   ),
-                  child: Image.asset('assets/logo.png',
-                      color: Colors.white, fit: BoxFit.contain),
+                  child: Image.asset('assets/logo.png', fit: BoxFit.contain),
                 ),
               ),
               const SizedBox(height: 20),

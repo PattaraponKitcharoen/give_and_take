@@ -96,6 +96,13 @@ class AppGradients {
 
   static final primary = of(AppColors.primary);
 
+  /// Deep green behind the cube logo, the same backdrop as the app icon.
+  static const brandTile = LinearGradient(
+    begin: Alignment.topLeft,
+    end: Alignment.bottomRight,
+    colors: [Color(0xFF12665C), Color(0xFF042A26)],
+  );
+
   /// Thin highlight laid over the top half of a gradient surface.
   static const gloss = LinearGradient(
     begin: Alignment.topCenter,
