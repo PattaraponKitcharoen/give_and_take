@@ -42,8 +42,18 @@ class LocationRepository {
       throw const LocationException(LocationIssue.denied);
     }
     try {
-      return await Geolocator.getCurrentPosition(locationSettings: _settings);
+      // Without a time limit this can wait forever when there is no fix
+      // (indoors, GPS warming up), leaving the location bar spinning.
+      return await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(
+        accuracy: LocationAccuracy.medium,
+        timeLimit: Duration(seconds: 15),
+      ));
     } catch (_) {
+      // No fresh fix in time: the last known one is good enough once
+      // rounded to 1 km.
+      final last = await Geolocator.getLastKnownPosition().catchError((_) => null);
+      if (last != null) return last;
       throw const LocationException(LocationIssue.failed);
     }
   }

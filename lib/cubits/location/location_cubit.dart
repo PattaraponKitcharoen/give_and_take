@@ -28,6 +28,8 @@ class LocationState extends Equatable {
 
 /// The user's own coarse position while the app is open: read on start and
 /// on returning to the app, then followed with a 500 m distance filter.
+/// Following stops as soon as the app goes to the background, so nothing
+/// listens for location while the app isn't on screen.
 /// Kept on the device for distance sorting; the user doc gets a ~1 km copy
 /// only when the user moves into a different cell.
 class LocationCubit extends Cubit<LocationState> {
@@ -52,7 +54,10 @@ class LocationCubit extends Cubit<LocationState> {
   void start() {
     if (_started) return;
     _started = true;
-    _lifecycle = AppLifecycleListener(onResume: () => refresh());
+    _lifecycle = AppLifecycleListener(
+      onResume: () => refresh(),
+      onPause: _stopFollowing,
+    );
     refresh(askPermission: true);
   }
 
@@ -69,6 +74,11 @@ class LocationCubit extends Cubit<LocationState> {
     } on LocationException catch (e) {
       if (!isClosed) emit(state.copyWith(loading: false, issue: e.issue));
     }
+  }
+
+  void _stopFollowing() {
+    _positionSub?.cancel();
+    _positionSub = null;
   }
 
   void _follow() {

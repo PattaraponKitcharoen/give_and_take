@@ -476,7 +476,9 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Slim, pill-shaped search field and a round filter button beside it.
   Widget _buildSearchBar(BuildContext context) {
+    const height = 44.0;
     return Padding(
       padding: const EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page, 4),
       child: Row(
@@ -486,16 +488,16 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () =>
                   showSearch(context: context, delegate: ItemSearchDelegate()),
               child: Container(
-                height: 50,
+                height: height,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                     color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.md),
+                    borderRadius: BorderRadius.circular(AppRadius.pill),
                     border: Border.all(color: AppColors.hairline)),
                 child: Row(children: [
                   const Icon(Icons.search_rounded,
-                      color: AppColors.inkSecondary, size: 21),
-                  const SizedBox(width: 10),
+                      color: AppColors.inkSecondary, size: 20),
+                  const SizedBox(width: 8),
                   Text('ค้นหาสิ่งของ...',
                       style: AppText.bodySecondary
                           .copyWith(color: AppColors.inkTertiary))
@@ -503,17 +505,17 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
           ),
-          const SizedBox(width: 10),
+          const SizedBox(width: 8),
           GestureDetector(
+            key: const Key('home-filter'),
             onTap: () => _showSortOptions(context),
             child: Container(
-                width: 50,
-                height: 50,
-                decoration: BoxDecoration(
-                    color: AppColors.ink,
-                    borderRadius: BorderRadius.circular(AppRadius.md)),
+                width: height,
+                height: height,
+                decoration: const BoxDecoration(
+                    color: AppColors.ink, shape: BoxShape.circle),
                 child: const Icon(Icons.tune_rounded,
-                    color: Colors.white, size: 21)),
+                    color: Colors.white, size: 20)),
           )
         ],
       ),
@@ -528,28 +530,48 @@ class _HomeScreenState extends State<HomeScreen> {
           BlocBuilder<LocationCubit, LocationState>(
             builder: (context, loc) {
               final name = loc.location?.displayName ?? '';
+              final label = name.isNotEmpty
+                  ? name
+                  : (loc.location != null
+                      ? 'ตำแหน่งปัจจุบัน'
+                      : 'แตะเพื่อใช้ตำแหน่งของคุณ');
+              // Pin, place name and refresh share one 20 px line, each
+              // centred in it. The text drops the extra line height above
+              // and below the glyphs (Thai fonts reserve a lot), otherwise
+              // it sits visibly off the icons.
+              Widget slot(Widget child) =>
+                  SizedBox(height: 20, child: Center(child: child));
+              const spinner = SizedBox(
+                  height: 14,
+                  width: 14,
+                  child: CircularProgressIndicator(strokeWidth: 2));
               return GestureDetector(
+                behavior: HitTestBehavior.opaque,
                 onTap: loc.loading ? null : _refreshLocation,
                 child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    const Icon(Icons.place_outlined,
-                        color: AppColors.primary, size: 18),
+                    slot(const Icon(Icons.location_on_outlined,
+                        color: AppColors.primary, size: 18)),
                     const SizedBox(width: 6),
-                    loc.loading && loc.location == null
-                        ? const SizedBox(
-                            height: 14,
-                            width: 14,
-                            child: CircularProgressIndicator(strokeWidth: 2))
-                        : Text(
-                            name.isNotEmpty
-                                ? name
-                                : (loc.location != null
-                                    ? 'ตำแหน่งปัจจุบัน'
-                                    : 'แตะเพื่อใช้ตำแหน่งของคุณ'),
-                            style: AppText.label),
-                    const SizedBox(width: 2),
-                    const Icon(Icons.keyboard_arrow_down_rounded,
-                        color: AppColors.inkSecondary, size: 18)
+                    slot(loc.loading && loc.location == null
+                        ? spinner
+                        : Text(label,
+                            style: AppText.label.copyWith(height: 1.0),
+                            textHeightBehavior: const TextHeightBehavior(
+                                applyHeightToFirstAscent: false,
+                                applyHeightToLastDescent: false),
+                            strutStyle: const StrutStyle(
+                                height: 1.0, forceStrutHeight: true))),
+                    const SizedBox(width: 6),
+                    // Refresh the location on demand; spins while reading.
+                    if (loc.loading && loc.location != null)
+                      slot(spinner)
+                    else if (!loc.loading)
+                      slot(const Icon(Icons.refresh_rounded,
+                          key: Key('location-refresh'),
+                          color: AppColors.inkSecondary,
+                          size: 18)),
                   ],
                 ),
               );
