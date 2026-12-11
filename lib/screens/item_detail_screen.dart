@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import '../constants/listing_photo.dart';
 import '../models/public_profile.dart';
 import '../repositories/report_repository.dart';
 import '../widgets/full_screen_image_viewer.dart';
@@ -169,7 +170,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   AspectRatio(
-                    aspectRatio: 1.0,
+                    // Photos are cropped 3:4 portrait when posted.
+                    aspectRatio: kListingPhotoAspectRatio,
                     child: Stack(
                       fit: StackFit.expand,
                       children: [

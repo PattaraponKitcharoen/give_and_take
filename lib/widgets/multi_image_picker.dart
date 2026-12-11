@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
+import '../constants/listing_photo.dart';
 import '../theme/app_theme.dart';
 
 /// One entry in a [MultiImagePickerWidget]'s image list — either a photo
@@ -41,6 +42,7 @@ class MultiImagePickerWidget extends StatelessWidget {
   final ValueChanged<List<PickedImageEntry>> onChanged;
   final Color primaryColor;
   final int maxImages;
+  /// Thumbnail width; the height follows the 3:4 portrait photo shape.
   final double thumbSize;
 
   const MultiImagePickerWidget({
@@ -49,10 +51,12 @@ class MultiImagePickerWidget extends StatelessWidget {
     required this.onChanged,
     required this.primaryColor,
     this.maxImages = 6,
-    this.thumbSize = 130,
+    this.thumbSize = 114,
   });
 
   bool get _canAddMore => images.length < maxImages;
+
+  double get _thumbHeight => thumbSize * kListingPhotoHeightRatio;
 
   Future<void> _pickImage(BuildContext context, ImageSource source) async {
     if (!_canAddMore) return;
@@ -67,7 +71,7 @@ class MultiImagePickerWidget extends StatelessWidget {
 
       final CroppedFile? cropped = await ImageCropper().cropImage(
         sourcePath: picked.path,
-        aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
+        aspectRatio: const CropAspectRatio(ratioX: 3, ratioY: 4),
         compressQuality: 85,
         uiSettings: [
           AndroidUiSettings(
@@ -76,8 +80,8 @@ class MultiImagePickerWidget extends StatelessWidget {
             toolbarWidgetColor: Colors.white,
             activeControlsWidgetColor: primaryColor,
             backgroundColor: Colors.black,
-            initAspectRatio: CropAspectRatioPreset.square,
-            aspectRatioPresets: const [CropAspectRatioPreset.square],
+            initAspectRatio: _Portrait3x4(),
+            aspectRatioPresets: const [_Portrait3x4()],
             lockAspectRatio: true,
           ),
           IOSUiSettings(
@@ -85,7 +89,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
             aspectRatioPickerButtonHidden: true,
-            aspectRatioPresets: const [CropAspectRatioPreset.square],
+            aspectRatioPresets: const [_Portrait3x4()],
           ),
         ],
       );
@@ -255,24 +259,24 @@ class MultiImagePickerWidget extends StatelessWidget {
 
   Widget _buildThumbImage(PickedImageEntry entry) {
     return switch (entry) {
-      LocalPickedImage(:final file) => Image.file(file, width: thumbSize, height: thumbSize, fit: BoxFit.cover),
+      LocalPickedImage(:final file) => Image.file(file, width: thumbSize, height: _thumbHeight, fit: BoxFit.cover),
       NetworkPickedImage(:final url) => Image.network(
           url,
           width: thumbSize,
-          height: thumbSize,
+          height: _thumbHeight,
           fit: BoxFit.cover,
           loadingBuilder: (context, child, progress) {
             if (progress == null) return child;
             return Container(
               width: thumbSize,
-              height: thumbSize,
+              height: _thumbHeight,
               color: AppColors.hairline,
               child: const Center(child: CircularProgressIndicator(strokeWidth: 2)),
             );
           },
           errorBuilder: (context, error, stackTrace) => Container(
             width: thumbSize,
-            height: thumbSize,
+            height: _thumbHeight,
             color: AppColors.hairline,
             child: const Icon(Icons.broken_image_outlined, color: AppColors.inkTertiary),
           ),
@@ -359,7 +363,7 @@ class MultiImagePickerWidget extends StatelessWidget {
           onTap: _canAddMore ? () => _showImageSourceSheet(context) : null,
           child: Container(
             width: thumbSize,
-            height: thumbSize,
+            height: _thumbHeight,
             decoration: BoxDecoration(
               color: AppColors.surface,
               borderRadius: BorderRadius.circular(14),
@@ -377,7 +381,7 @@ class MultiImagePickerWidget extends StatelessWidget {
     return SizedBox(
       // + 16 (not the image's own +8) leaves headroom both above (for the
       // delete button overflow) and below the thumbnails.
-      height: thumbSize + 16,
+      height: _thumbHeight + 16,
       child: ReorderableListView.builder(
         scrollDirection: Axis.horizontal,
         buildDefaultDragHandles: false,
@@ -395,4 +399,15 @@ class MultiImagePickerWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The cropper has no built-in portrait 3:4 preset.
+class _Portrait3x4 implements CropAspectRatioPresetData {
+  const _Portrait3x4();
+
+  @override
+  String get name => '3x4';
+
+  @override
+  (int, int) get data => (3, 4);
 }
