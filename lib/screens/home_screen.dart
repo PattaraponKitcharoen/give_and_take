@@ -458,8 +458,8 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildSectionHeader('Categories', 'See all',
                         onTrailingTap: () => _showAllCategoriesPopup(context)),
                     _buildCategoryChips(context),
-                    _buildSectionHeader('Near You', 'อัปเดตใหม่วันนี้',
-                        isTrailingGreen: true),
+                    // The grid follows the chips directly, no heading.
+                    const SizedBox(height: 16),
                   ],
                 ),
               ),
@@ -759,11 +759,13 @@ class _HomeScreenState extends State<HomeScreen> {
       padding: const EdgeInsets.only(top: 4),
       child: Column(
         children: [
-          // 168 banner + room above/below so its glow shadow isn't cut off
-          // by the PageView's clip.
+          // 168 banner + 10 above / 12 below. The PageView doesn't clip, so
+          // the banner's glow can spill past that into the gap around the
+          // dots instead of needing its own empty band.
           SizedBox(
-            height: 208,
+            height: 190,
             child: PageView.builder(
+              clipBehavior: Clip.none,
               controller: _bannerPageController,
               itemCount: banners.length,
               onPageChanged: (index) {
@@ -771,7 +773,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 _restartBannerTimer();
               },
               itemBuilder: (context, index) => Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 30),
+                  padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
                   child: banners[index]),
             ),
           ),
@@ -797,9 +799,9 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Widget _buildSectionHeader(String title, String trailing,
-      {bool isTrailingGreen = false, VoidCallback? onTrailingTap}) {
+      {VoidCallback? onTrailingTap}) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpace.page, 28, AppSpace.page, 12),
+      padding: const EdgeInsets.fromLTRB(AppSpace.page, 14, AppSpace.page, 12),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         crossAxisAlignment: CrossAxisAlignment.end,
@@ -809,21 +811,11 @@ class _HomeScreenState extends State<HomeScreen> {
             onTap: onTrailingTap,
             child: Row(
               children: [
-                if (isTrailingGreen)
-                  Container(
-                    width: 6,
-                    height: 6,
-                    margin: const EdgeInsets.only(right: 6),
-                    decoration: const BoxDecoration(
-                        color: AppColors.success, shape: BoxShape.circle),
-                  ),
                 Text(trailing,
                     style: AppText.caption.copyWith(
-                        color: isTrailingGreen
-                            ? AppColors.success
-                            : AppColors.inkSecondary,
+                        color: AppColors.inkSecondary,
                         fontWeight: FontWeight.w600)),
-                if (!isTrailingGreen && onTrailingTap != null)
+                if (onTrailingTap != null)
                   const Icon(Icons.chevron_right_rounded,
                       size: 18, color: AppColors.inkSecondary),
               ],
@@ -958,11 +950,7 @@ class _HomeScreenState extends State<HomeScreen> {
             }
 
             return SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  crossAxisSpacing: 12,
-                  mainAxisSpacing: 12,
-                  childAspectRatio: 0.64),
+              gridDelegate: ListingGridCard.gridDelegate(context),
               itemCount: filteredDocs.length,
               itemBuilder: (context, index) {
                 final item = filteredDocs[index];
@@ -973,7 +961,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 return ListingGridCard(
                   item: item,
                   isWishlisted: isWishlisted,
-                  accentColor: tealColor,
                   distanceLabel: here != null && there != null
                       ? PlaceLocation.formatDistance(there.distanceKmTo(here))
                       : null,

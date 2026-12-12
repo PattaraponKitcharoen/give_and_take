@@ -55,11 +55,8 @@ class StudentListingsScreen extends StatelessWidget {
 
               return GridView.builder(
                 padding: const EdgeInsets.fromLTRB(20, 12, 20, 24),
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 2,
-                    crossAxisSpacing: 12,
-                    mainAxisSpacing: 12,
-                    childAspectRatio: 0.64),
+                gridDelegate: ListingGridCard.gridDelegate(context,
+                    horizontalPadding: 20),
                 itemCount: state.items.length,
                 itemBuilder: (context, index) {
                   final item = state.items[index];
@@ -67,7 +64,6 @@ class StudentListingsScreen extends StatelessWidget {
                   return ListingGridCard(
                     item: item,
                     isWishlisted: isWishlisted,
-                    accentColor: _studentColor,
                     onToggleWishlist: (item) => context
                         .read<StudentListingsCubit>()
                         .toggleWishlist(item),

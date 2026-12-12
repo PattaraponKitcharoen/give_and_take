@@ -4,6 +4,7 @@ import '../models/listing_model.dart';
 import '../repositories/user_repository.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../screens/item_detail_screen.dart';
+import '../constants/listing_photo.dart';
 import '../theme/app_theme.dart';
 import 'ui/glass.dart';
 
@@ -14,7 +15,6 @@ class ListingGridCard extends StatelessWidget {
   final ListingModel item;
   final bool isWishlisted;
   final Future<void> Function(ListingModel item) onToggleWishlist;
-  final Color accentColor;
   // "~1.2 กม." from the viewer; shown on the photo when given.
   final String? distanceLabel;
 
@@ -23,9 +23,37 @@ class ListingGridCard extends StatelessWidget {
     required this.item,
     required this.isWishlisted,
     required this.onToggleWishlist,
-    this.accentColor = AppColors.primary,
     this.distanceLabel,
   });
+
+  static const double _gridSpacing = 12;
+  static const double _cardPadding = 6;
+
+  /// Two cards per row, each sized so the photo shows at the listing's own
+  /// 3:4 portrait shape with the title and owner row under it.
+  /// [horizontalPadding] is the grid's padding on each side.
+  static SliverGridDelegate gridDelegate(BuildContext context,
+      {double horizontalPadding = AppSpace.page}) {
+    final width = MediaQuery.sizeOf(context).width;
+    final scale = MediaQuery.textScalerOf(context);
+    final cellWidth = (width - horizontalPadding * 2 - _gridSpacing) / 2;
+    final photoHeight =
+        (cellWidth - _cardPadding * 2) * kListingPhotoHeightRatio;
+    // Matches the text block in build(): paddings + title line + gap +
+    // owner row, plus a few pixels of slack for font metrics.
+    final textBlock = 10 +
+        scale.scale(14) * 1.3 +
+        6 +
+        (scale.scale(11) * 1.35).clamp(16, double.infinity) +
+        4 +
+        6;
+    return SliverGridDelegateWithFixedCrossAxisCount(
+      crossAxisCount: 2,
+      crossAxisSpacing: _gridSpacing,
+      mainAxisSpacing: _gridSpacing,
+      mainAxisExtent: photoHeight + _cardPadding * 2 + textBlock,
+    );
+  }
 
   Future<void> _handleToggleWishlist(BuildContext context) async {
     try {
@@ -74,13 +102,13 @@ class ListingGridCard extends StatelessWidget {
               borderRadius: BorderRadius.circular(AppRadius.lg),
               border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
             ),
-            padding: const EdgeInsets.all(6),
+            padding: const EdgeInsets.all(_cardPadding),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Fills whatever height the grid cell leaves after the text
-                // block, so the card never overflows on narrow/wide screens.
-                Expanded(
+                // Same 3:4 portrait shape the photo was cropped to.
+                AspectRatio(
+                  aspectRatio: kListingPhotoAspectRatio,
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(AppRadius.md),
                     child: Stack(
@@ -233,33 +261,6 @@ class ListingGridCard extends StatelessWidget {
                                   color: AppColors.ink)),
                         ],
                       ),
-                      const SizedBox(height: 10),
-                      Container(
-                        width: double.infinity,
-                        height: 32,
-                        decoration: BoxDecoration(
-                            gradient: AppGradients.of(accentColor),
-                            borderRadius: BorderRadius.circular(AppRadius.sm),
-                            boxShadow: [
-                              BoxShadow(
-                                  color: accentColor.withOpacity(0.25),
-                                  blurRadius: 8,
-                                  offset: const Offset(0, 3))
-                            ]),
-                        child: const Row(
-                            mainAxisAlignment: MainAxisAlignment.center,
-                            children: [
-                              Icon(Icons.swap_horiz_rounded,
-                                  color: Colors.white, size: 15),
-                              SizedBox(width: 6),
-                              Text('Swap',
-                                  style: TextStyle(
-                                      color: Colors.white,
-                                      fontWeight: FontWeight.w600,
-                                      fontSize: 12.5,
-                                      letterSpacing: 0.2))
-                            ]),
-                      )
                     ],
                   ),
                 ),
