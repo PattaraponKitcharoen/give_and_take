@@ -9,6 +9,7 @@ import '../repositories/user_repository.dart';
 import '../repositories/listing_repository.dart';
 import '../models/listing_model.dart';
 import 'item_detail_screen.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/student_tag.dart';
 import '../widgets/profile_listing_card.dart';
@@ -354,7 +355,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         stream: stream,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting)
-            return const Center(child: CircularProgressIndicator());
+            return ListingGridSkeleton(
+                padding: const EdgeInsets.all(16),
+                showOwner: false,
+                gridDelegate: ProfileListingCard.gridDelegate(context));
           if (!snapshot.hasData || snapshot.data!.isEmpty)
             return Center(
                 child: Text(emptyText,

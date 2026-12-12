@@ -4,6 +4,7 @@ import '../repositories/auth_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
@@ -146,7 +147,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                       child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล',
                           style: TextStyle(color: AppColors.danger)));
                 if (snapshot.connectionState == ConnectionState.waiting)
-                  return const Center(child: CircularProgressIndicator());
+                  return const ListRowSkeleton(
+                      leadingSize: 44, circleLeading: true);
 
                 final rawDocs = snapshot.data ?? [];
 

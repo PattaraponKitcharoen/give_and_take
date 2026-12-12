@@ -5,6 +5,7 @@ import '../cubits/wallet_history/wallet_history_state.dart';
 import '../models/wallet_entry.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/wallet_repository.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/empty_state.dart';
 import 'chat_screen.dart';
@@ -31,7 +32,8 @@ class WalletHistoryScreen extends StatelessWidget {
               child: BlocBuilder<WalletHistoryCubit, WalletHistoryState>(
                 builder: (context, state) {
                   if (state is WalletHistoryLoading) {
-                    return const Center(child: CircularProgressIndicator());
+                    return const ListRowSkeleton(
+                        leadingSize: 44, circleLeading: true);
                   }
 
                   // แจ้ง Error เผื่อลืมทำ Index ใน Firebase

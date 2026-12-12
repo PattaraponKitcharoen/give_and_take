@@ -7,6 +7,7 @@ import '../repositories/chat_repository.dart';
 import '../repositories/user_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/empty_state.dart';
 
@@ -175,8 +176,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
               child: BlocBuilder<ChatListCubit, ChatListState>(
                 builder: (context, state) {
                   if (state is ChatListInitial || state is ChatListLoading) {
-                    return Center(
-                        child: CircularProgressIndicator(color: tealColor));
+                    return const ListRowSkeleton(
+                        leadingSize: 64,
+                        padding: EdgeInsets.symmetric(
+                            horizontal: AppSpace.page, vertical: 4));
                   }
                   if (state is ChatListError) {
                     return Center(

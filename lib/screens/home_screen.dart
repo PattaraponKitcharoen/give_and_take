@@ -20,6 +20,7 @@ import '../repositories/user_repository.dart';
 import '../repositories/chat_repository.dart';
 import '../models/user_model.dart';
 import '../widgets/listing_grid_card.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/empty_state.dart';
 import 'add_post_screen.dart';
@@ -921,11 +922,7 @@ class _HomeScreenState extends State<HomeScreen> {
       sliver: BlocBuilder<HomeCubit, HomeState>(
         builder: (context, state) {
           if (state is HomeLoading) {
-            return const SliverToBoxAdapter(
-                child: Center(
-                    child: Padding(
-                        padding: EdgeInsets.all(20),
-                        child: CircularProgressIndicator())));
+            return const SliverListingGridSkeleton();
           }
           if (state is HomeError) {
             return const SliverToBoxAdapter(

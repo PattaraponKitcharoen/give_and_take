@@ -6,6 +6,7 @@ import '../repositories/auth_repository.dart';
 import '../repositories/listing_repository.dart';
 import '../repositories/user_repository.dart';
 import '../widgets/listing_grid_card.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 
 /// Destination of the home feed's "Student" banner — every active listing
@@ -13,8 +14,6 @@ import '../theme/app_theme.dart';
 /// only want to trade with fellow students.
 class StudentListingsScreen extends StatelessWidget {
   const StudentListingsScreen({super.key});
-
-  static const Color _studentColor = AppColors.student;
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +33,9 @@ class StudentListingsScreen extends StatelessWidget {
         body: BlocBuilder<StudentListingsCubit, StudentListingsState>(
           builder: (context, state) {
             if (state is StudentListingsLoading) {
-              return const Center(
-                  child: CircularProgressIndicator(color: _studentColor));
+              return const ListingGridSkeleton(
+                  padding: EdgeInsets.fromLTRB(20, 12, 20, 24),
+                  horizontalPadding: 20);
             }
             if (state is StudentListingsError) {
               return const Center(child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล'));

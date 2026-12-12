@@ -9,6 +9,7 @@ import '../cubits/drafts/drafts_state.dart';
 import '../models/listing_draft.dart';
 import 'add_post_screen.dart';
 import 'edit_listing_screen.dart';
+import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
@@ -88,7 +89,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
           if (snapshot.hasError)
             return const Center(child: Text('เกิดข้อผิดพลาดในการดึงข้อมูล'));
           if (snapshot.connectionState == ConnectionState.waiting)
-            return const Center(child: CircularProgressIndicator());
+            return const ListRowSkeleton(leadingSize: 72);
 
           final docs = snapshot.data ?? [];
 
