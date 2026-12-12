@@ -10,6 +10,7 @@ import '../models/listing_draft.dart';
 import 'add_post_screen.dart';
 import 'edit_listing_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/empty_state.dart';
 
 class MyListingScreen extends StatefulWidget {
   const MyListingScreen({super.key});
@@ -97,11 +98,6 @@ class _MyListingScreenState extends State<MyListingScreen> {
                 status == 'banned';
           }).toList();
 
-          int total = validDocs.where((d) => d.status != 'banned').length;
-          int activeCount = validDocs.where((d) => d.status == 'active').length;
-          int inDealCount =
-              validDocs.where((d) => d.status == 'in_progress').length;
-
           var filteredDocs = validDocs.where((doc) {
             final status = doc.status;
             if (_selectedFilter == 'Active' && status != 'active') return false;
@@ -117,21 +113,13 @@ class _MyListingScreenState extends State<MyListingScreen> {
           return Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _buildSummaryRow(total, activeCount, inDealCount),
               _buildFilterTabs(),
               if (_selectedFilter == 'Draft')
                 Expanded(child: _buildDraftList())
               else
               Expanded(
                 child: filteredDocs.isEmpty
-                    ? Center(
-                        child: Text(
-                            _query.isNotEmpty
-                                ? 'ไม่พบของที่ชื่อตรงกับ "${_searchController.text.trim()}"'
-                                : 'ไม่พบสิ่งของในหมวดหมู่นี้',
-                            textAlign: TextAlign.center,
-                            style:
-                                const TextStyle(color: AppColors.inkTertiary)))
+                    ? _buildListingsEmpty(context)
                     : ListView.builder(
                         padding: EdgeInsets.fromLTRB(
                             AppSpace.page,
@@ -152,104 +140,89 @@ class _MyListingScreenState extends State<MyListingScreen> {
     );
   }
 
-  // 🟢 1. แถบสรุปยอดด้านบน (Summary Pills)
-  Widget _buildSummaryRow(int total, int active, int inDeal) {
-    return Padding(
-      padding:
-          const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: 8),
-      child: Row(
-        children: [
-          _buildSummaryChip(
-              '$total Total', AppColors.primarySoft, AppColors.primaryDark),
-          const SizedBox(width: 8),
-          _buildSummaryChip(
-              '$active Active', AppColors.successSoft, AppColors.success,
-              icon: Icons.check_circle),
-          const SizedBox(width: 8),
-          _buildSummaryChip(
-              '$inDeal In Deal', AppColors.surfaceMuted, AppColors.inkSecondary,
-              icon: Icons.handshake),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildSummaryChip(String label, Color bgColor, Color textColor,
-      {IconData? icon}) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(
-        color: bgColor,
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-      ),
-      child: Row(
-        children: [
-          if (icon != null) ...[
-            Icon(icon, size: 14, color: textColor),
-            const SizedBox(width: 4)
-          ],
-          if (icon == null) ...[
-            Icon(Icons.layers_rounded, size: 14, color: textColor),
-            const SizedBox(width: 4)
-          ],
-          Text(label,
-              style: AppText.label.copyWith(color: textColor, fontSize: 12.5)),
-        ],
-      ),
-    );
+  // Empty list: a first-listing prompt, or a hint for the filter/search.
+  Widget _buildListingsEmpty(BuildContext context) {
+    if (_query.isNotEmpty) {
+      return EmptyState(
+        icon: Icons.search_off_rounded,
+        title: 'ไม่พบของที่ค้นหา',
+        message: 'ไม่มีของที่ชื่อตรงกับ "${_searchController.text.trim()}"',
+      );
+    }
+    return switch (_selectedFilter) {
+      'Active' => const EmptyState(
+          icon: Icons.storefront_outlined,
+          title: 'ไม่มีของที่กำลังประกาศ',
+          message: 'ของที่ลงไว้และยังรอคนมาแลกจะอยู่ตรงนี้',
+        ),
+      'In Progress' => const EmptyState(
+          icon: Icons.handshake_outlined,
+          title: 'ยังไม่มีของที่กำลังแลก',
+          message: 'เมื่อตอบรับข้อเสนอแล้ว ของชิ้นนั้นจะย้ายมาอยู่ตรงนี้',
+        ),
+      _ => EmptyState(
+          icon: Icons.inventory_2_outlined,
+          title: 'ยังไม่มีของที่ลงไว้',
+          message: 'ลงของที่ไม่ได้ใช้แล้ว เพื่อแลกกับของที่คุณอยากได้',
+          actionLabel: 'ลงของชิ้นแรก',
+          onAction: () => AddPostScreen.open(context),
+        ),
+    };
   }
 
   // 🟢 2. แถบแท็บฟิลเตอร์ (Filter Tabs)
   Widget _buildFilterTabs() {
-    final filters = ['All', 'Active', 'In Progress', 'Draft'];
+    const filters = ['All', 'Active', 'In Progress', 'Draft'];
     final draftCount = context.watch<DraftsCubit>().state.drafts.length;
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    // Equal-width segments so all four always fit on one line.
+    return Padding(
       padding:
           const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: 8),
-      child: Row(
-        children: filters.map((filter) {
-          bool isSelected = _selectedFilter == filter;
-          return GestureDetector(
-            key: Key('my-listings-filter-$filter'),
-            onTap: () => setState(() => _selectedFilter = filter),
-            child: Container(
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.ink : AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                    color: isSelected ? AppColors.ink : AppColors.hairline),
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(color: AppColors.hairline),
+        ),
+        child: Row(
+          children: [
+            for (final filter in filters)
+              Expanded(
+                child: GestureDetector(
+                  key: Key('my-listings-filter-$filter'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _selectedFilter = filter),
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 180),
+                    height: 36,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 6),
+                    decoration: BoxDecoration(
+                      color: _selectedFilter == filter
+                          ? AppColors.ink
+                          : Colors.transparent,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                          filter == 'Draft' && draftCount > 0
+                              ? 'Draft ($draftCount)'
+                              : filter,
+                          maxLines: 1,
+                          style: TextStyle(
+                              color: _selectedFilter == filter
+                                  ? Colors.white
+                                  : AppColors.inkSecondary,
+                              fontWeight: FontWeight.w600,
+                              fontSize: 13)),
+                    ),
+                  ),
+                ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                      switch (filter) {
-                        'All' => Icons.grid_view_rounded,
-                        'Active' => Icons.check_circle,
-                        'Draft' => Icons.edit_note_rounded,
-                        _ => Icons.handshake,
-                      },
-                      size: 14,
-                      color:
-                          isSelected ? Colors.white : AppColors.inkSecondary),
-                  const SizedBox(width: 6),
-                  Text(
-                      filter == 'Draft' && draftCount > 0
-                          ? 'Draft ($draftCount)'
-                          : filter,
-                      style: TextStyle(
-                          color: isSelected
-                              ? Colors.white
-                              : AppColors.inkSecondary,
-                          fontWeight: FontWeight.w600,
-                          fontSize: 13)),
-                ],
-              ),
-            ),
-          );
-        }).toList(),
+          ],
+        ),
       ),
     );
   }
@@ -266,17 +239,19 @@ class _MyListingScreenState extends State<MyListingScreen> {
                 _query.isEmpty || d.title.toLowerCase().contains(_query))
             .toList();
         if (drafts.isEmpty) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Text(
-                  _query.isNotEmpty
-                      ? 'ไม่พบแบบร่างที่ชื่อตรงกับ "${_searchController.text.trim()}"'
-                      : 'ยังไม่มีแบบร่าง\nตอนลงของแล้วกดย้อนกลับ เลือก "บันทึกแบบร่าง" ไว้ได้',
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(color: AppColors.inkTertiary)),
-            ),
-          );
+          return _query.isNotEmpty
+              ? EmptyState(
+                  icon: Icons.search_off_rounded,
+                  title: 'ไม่พบแบบร่างที่ค้นหา',
+                  message:
+                      'ไม่มีแบบร่างที่ชื่อตรงกับ "${_searchController.text.trim()}"',
+                )
+              : const EmptyState(
+                  icon: Icons.edit_note_rounded,
+                  title: 'ยังไม่มีแบบร่าง',
+                  message:
+                      'ตอนลงของแล้วกดย้อนกลับ เลือก "บันทึกแบบร่าง" ของจะถูกเก็บไว้ที่นี่',
+                );
         }
         return ListView.builder(
           padding: EdgeInsets.fromLTRB(AppSpace.page, 8, AppSpace.page,
