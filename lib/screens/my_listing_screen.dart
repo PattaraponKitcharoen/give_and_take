@@ -312,7 +312,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
                     padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
                         color: AppColors.surfaceMuted, shape: BoxShape.circle),
-                    child: const Icon(Icons.edit_outlined,
+                    child: const Icon(Icons.chevron_right_rounded,
                         color: AppColors.ink, size: 18),
                   ),
                 ),
@@ -390,7 +390,17 @@ class _MyListingScreenState extends State<MyListingScreen> {
                 ? 'เหตุผล: ${item.banReason}'
                 : 'ถูกระงับโดยผู้ดูแลระบบ');
 
-    return Container(
+    void openEdit() => Navigator.push(
+        context,
+        MaterialPageRoute(
+            builder: (context) => EditListingScreen(itemData: item)));
+
+    // The whole card opens the edit page, except while a deal is running.
+    return GestureDetector(
+      key: Key('listing-card-${item.listingId}'),
+      behavior: HitTestBehavior.opaque,
+      onTap: status == 'in_progress' ? null : openEdit,
+      child: Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
@@ -503,18 +513,12 @@ class _MyListingScreenState extends State<MyListingScreen> {
             Column(
               children: [
                 GestureDetector(
-                  onTap: () {
-                    Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) =>
-                                EditListingScreen(itemData: item)));
-                  },
+                  onTap: openEdit,
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: const BoxDecoration(
                         color: AppColors.surfaceMuted, shape: BoxShape.circle),
-                    child: const Icon(Icons.edit_outlined,
+                    child: const Icon(Icons.chevron_right_rounded,
                         color: AppColors.ink, size: 18),
                   ),
                 ),
@@ -534,6 +538,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
             ),
         ],
       ),
+    ),
     );
   }
 
