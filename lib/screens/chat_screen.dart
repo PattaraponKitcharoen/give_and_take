@@ -21,6 +21,10 @@ import '../widgets/handover_otp_dialog.dart';
 import '../widgets/rating_review_dialog.dart';
 import '../widgets/chat_bubble_widget.dart';
 import '../theme/app_theme.dart';
+import '../models/listing_model.dart';
+import '../models/public_profile.dart';
+import '../repositories/user_repository.dart';
+import 'item_detail_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final String roomId;
@@ -307,9 +311,23 @@ class _ChatScreenState extends State<ChatScreen> {
                           return const Text('เจรจาแลกเปลี่ยน',
                               style: AppText.subtitle);
                         }
+                        final itemData = itemSnap.data!;
+                        final partnerId = roomData.members
+                            .where((m) => m != currentUserId)
+                            .firstOrNull;
                         return Row(
                           children: [
-                            ClipRRect(
+                            // Item photo: tap to open the item's page.
+                            GestureDetector(
+                              key: const Key('chat-header-item'),
+                              onTap: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                      builder: (_) => ItemDetailScreen(
+                                          listing: ListingModel.fromJson(
+                                              itemData,
+                                              itemData['listing_id'] ?? '')))),
+                              child: ClipRRect(
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                               child: Container(
                                 width: 38,
@@ -325,23 +343,21 @@ class _ChatScreenState extends State<ChatScreen> {
                                         size: 20, color: AppColors.inkTertiary),
                               ),
                             ),
+                            ),
                             const SizedBox(width: 10),
                             Expanded(
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // Who you're talking to, then the item.
+                                  _ChatPartnerName(partnerId: partnerId),
                                   Text(
-                                      itemSnap.data!['title'] ??
-                                          'สิ่งของแลกเปลี่ยน',
-                                      style: AppText.label
-                                          .copyWith(fontSize: 14.5),
+                                      itemData['title'] ?? 'สิ่งของแลกเปลี่ยน',
+                                      style: const TextStyle(
+                                          color: AppColors.inkTertiary,
+                                          fontSize: 11.5),
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis),
-                                  const Text(
-                                      'รายละเอียดเพิ่มเติมกดดูที่ข้อเสนอ',
-                                      style: TextStyle(
-                                          color: AppColors.inkTertiary,
-                                          fontSize: 11)),
                                 ],
                               ),
                             )
@@ -561,6 +577,47 @@ class _ChatScreenState extends State<ChatScreen> {
               );
             }),
       ),
+    );
+  }
+}
+
+/// Avatar and name of the other person in the room, for the chat header.
+class _ChatPartnerName extends StatelessWidget {
+  final String? partnerId;
+  const _ChatPartnerName({required this.partnerId});
+
+  @override
+  Widget build(BuildContext context) {
+    final id = partnerId;
+    return StreamBuilder<PublicProfile?>(
+      stream: id == null
+          ? const Stream.empty()
+          : context.read<UserRepository>().getPublicProfileStream(id),
+      builder: (context, snap) {
+        final name = snap.data?.name ?? '';
+        final img = snap.data?.profileImgUrl ?? '';
+        return Row(
+          children: [
+            CircleAvatar(
+              radius: 9,
+              backgroundColor: AppColors.surfaceMuted,
+              backgroundImage: img.isNotEmpty ? NetworkImage(img) : null,
+              child: img.isEmpty
+                  ? const Icon(Icons.person,
+                      size: 11, color: AppColors.inkTertiary)
+                  : null,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(name.isEmpty ? 'คู่สนทนา' : name,
+                  key: const Key('chat-header-name'),
+                  style: AppText.label.copyWith(fontSize: 14.5),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis),
+            ),
+          ],
+        );
+      },
     );
   }
 }

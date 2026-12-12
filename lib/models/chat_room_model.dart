@@ -45,11 +45,17 @@ class ChatListItem {
   final String thumbnail;
   final bool isUnread;
 
+  /// The other person in the room; empty name when unknown (e.g. they left).
+  final String partnerName;
+  final String partnerImg;
+
   ChatListItem({
     required this.room,
     required this.title,
     required this.status,
     required this.thumbnail,
     required this.isUnread,
+    this.partnerName = '',
+    this.partnerImg = '',
   });
 }

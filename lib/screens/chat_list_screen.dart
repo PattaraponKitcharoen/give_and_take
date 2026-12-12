@@ -4,6 +4,7 @@ import '../repositories/auth_repository.dart';
 import '../cubits/chat_list/chat_list_cubit.dart';
 import '../cubits/chat_list/chat_list_state.dart';
 import '../repositories/chat_repository.dart';
+import '../repositories/user_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
 import '../theme/app_theme.dart';
@@ -132,7 +133,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (context) =>
-          ChatListCubit(repository: context.read<ChatRepository>())
+          ChatListCubit(
+              repository: context.read<ChatRepository>(),
+              userRepository: context.read<UserRepository>())
             ..listenToChatRooms(currentUserId),
       child: Scaffold(
         appBar: AppBar(
@@ -204,6 +207,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       items = items
                           .where((item) =>
                               item.title.toLowerCase().contains(q) ||
+                              item.partnerName.toLowerCase().contains(q) ||
                               item.room.lastMessageText
                                   .toLowerCase()
                                   .contains(q))
@@ -231,7 +235,6 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 : item.room.lastMessageText;
                         final String timeString =
                             _formatTimestamp(item.room.updatedAt);
-                        final String title = item.title;
                         final String status = item.status;
                         final String thumbnail = item.thumbnail;
                         final bool isUnread = item.isUnread;
@@ -309,7 +312,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           },
                           child: _buildChatRow(
                             roomId: roomId,
-                            title: title,
+                            partnerName: item.partnerName,
+                            partnerImg: item.partnerImg,
                             lastMessage: lastMessage,
                             timeString: timeString,
                             status: status,
@@ -363,31 +367,33 @@ class _ChatListScreenState extends State<ChatListScreen> {
     );
   }
 
-  /// Deal status as a small coloured mark in front of the item name:
-  /// yellow ⇄ while the deal is open, green ✓ when traded, red ✕ when it
-  /// was rejected or cancelled. No mark for rooms without a deal.
-  Widget? _statusIcon(String status) {
+  /// Deal status as a small round badge on the item photo's top-right
+  /// corner: yellow ⇄ while the deal is open, green ✓ when traded, red ✕
+  /// when it was rejected or cancelled. None for rooms without a deal.
+  Widget? _statusBadge(String status) {
+    if (status.isEmpty) return null;
     final (IconData icon, Color color) = switch (status) {
-      '' => (Icons.circle, Colors.transparent),
       'completed' => (Icons.check_rounded, AppColors.success),
       'rejected' || 'cancelled' => (Icons.close_rounded, AppColors.danger),
       _ => (Icons.swap_horiz_rounded, const Color(0xFFE0A100)),
     };
-    if (status.isEmpty) return null;
     return Container(
+      key: Key('chat-status-$status'),
       width: 22,
       height: 22,
       decoration: BoxDecoration(
-        color: color.withOpacity(0.14),
+        color: color,
         shape: BoxShape.circle,
+        border: Border.all(color: AppColors.background, width: 2),
       ),
-      child: Icon(icon, size: 15, color: color),
+      child: Icon(icon, size: 12, color: Colors.white),
     );
   }
 
   Widget _buildChatRow({
     required String roomId,
-    required String title,
+    required String partnerName,
+    required String partnerImg,
     required String lastMessage,
     required String timeString,
     required String status,
@@ -396,7 +402,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
     required bool isLast,
   }) {
     const double thumbSize = 64;
-    final statusIcon = _statusIcon(status);
+    final statusBadge = _statusBadge(status);
+    final name = partnerName.isEmpty ? 'คู่สนทนา' : partnerName;
     return Material(
       color: AppColors.background,
       child: InkWell(
@@ -408,7 +415,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
           padding: const EdgeInsets.only(left: AppSpace.page),
           child: Row(
             children: [
-              // Square item photo with the unread dot on its edge.
+              // Square item photo with the deal status on its top-right
+              // corner.
               Stack(
                 clipBehavior: Clip.none,
                 children: [
@@ -428,21 +436,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             color: AppColors.primary)
                         : null,
                   ),
-                  if (isUnread)
-                    Positioned(
-                      right: -4,
-                      top: thumbSize / 2 - 7,
-                      child: Container(
-                        width: 14,
-                        height: 14,
-                        decoration: BoxDecoration(
-                          color: AppColors.danger,
-                          shape: BoxShape.circle,
-                          border: Border.all(
-                              color: AppColors.background, width: 2.5),
-                        ),
-                      ),
-                    ),
+                  if (statusBadge != null)
+                    Positioned(top: -6, right: -6, child: statusBadge),
                 ],
               ),
               const SizedBox(width: 16),
@@ -462,12 +457,20 @@ class _ChatListScreenState extends State<ChatListScreen> {
                     children: [
                       Row(
                         children: [
-                          if (statusIcon != null) ...[
-                            statusIcon,
-                            const SizedBox(width: 8),
-                          ],
+                          CircleAvatar(
+                            radius: 11,
+                            backgroundColor: AppColors.surfaceMuted,
+                            backgroundImage: partnerImg.isNotEmpty
+                                ? NetworkImage(partnerImg)
+                                : null,
+                            child: partnerImg.isEmpty
+                                ? const Icon(Icons.person,
+                                    size: 14, color: AppColors.inkTertiary)
+                                : null,
+                          ),
+                          const SizedBox(width: 8),
                           Expanded(
-                            child: Text(title,
+                            child: Text(name,
                                 style: AppText.subtitle.copyWith(
                                     fontSize: 17,
                                     fontWeight: isUnread
@@ -482,8 +485,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                   color: isUnread
                                       ? AppColors.ink
                                       : AppColors.inkTertiary)),
+                          if (isUnread) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              key: const Key('chat-unread-dot'),
+                              width: 9,
+                              height: 9,
+                              decoration: const BoxDecoration(
+                                  color: AppColors.danger,
+                                  shape: BoxShape.circle),
+                            ),
+                          ],
                         ],
                       ),
+                      // The item is the photo on the left; its name is in
+                      // the room's header, so the row stays two lines.
                       const SizedBox(height: 6),
                       Text(lastMessage,
                           style: AppText.bodySecondary.copyWith(
