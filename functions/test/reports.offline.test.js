@@ -19,6 +19,7 @@ const ref = (p) => ({
   path: p, id: p.split("/").pop(),
   get: async () => snapOf(p),
   update: async (d) => applyUpdate(p, d),
+  delete: async () => { delete store[p]; },
   collection: (n) => col(p + "/" + n),
 });
 const query = (p, filters = [], order = null, lim = Infinity) => ({
@@ -63,7 +64,11 @@ const adminMock = {
 let authUsers = {};
 let deleted = [];
 let activeTrades = {};
+let cancelled = [];
+let filesDeleted = [];
 const accountMock = {
+  cancelPendingOffer: async (o, msg) => { cancelled.push([o.id, msg]); delete store[o.ref.path]; },
+  deleteFiles: async (urls) => { filesDeleted.push(...urls.filter(Boolean)); },
   activeTradeCount: async (uid) => activeTrades[uid] || 0,
   deleteAccountCompletely: async (uid) => { deleted.push(uid); },
 };
@@ -191,6 +196,40 @@ const check = (name, ok, detail) => { if (!ok) fail++; console.log((ok ? "PASS" 
   check("REP-26 an admin can't delete itself here", (await moderate("ADMIN", { action: "delete_account", userId: "ADMIN" })).code === "invalid-argument", "");
   store["users/C"] = { ...store["users/C"], status: "deleted" };
   check("REP-27 an already deleted account is refused", (await moderate("ADMIN", { action: "delete_account", userId: "C" })).code === "failed-precondition" && deleted.length === 1, "");
+
+  // ---- AI flags: delete a listing / mark a flagged one as checked
+  seed();
+  store["listings/LF"] = {
+    owner_id: "B", status: "active", title: "บุหรี่ไฟฟ้า", thumbnail_url: "t1", images: [{ url: "p1" }, "p2"],
+    ai_review: { verdict: "suspicious", reason: "เห็นบุหรี่ไฟฟ้า", fingerprint: "f" },
+  };
+  store["offers/O1"] = { target_listing_id: "LF", status: "pending" };
+  store["offers/O2"] = { offered_listing_id: "LF", status: "pending" };
+  store["offers/O3"] = { target_listing_id: "LF", status: "accepted" };
+  await report("A_listing_LF", { reporter_id: "A", target_type: "listing", target_id: "LF" });
+  check("REP-28 delete needs a reason", (await moderate("ADMIN", { action: "delete_listing", listingId: "LF" })).code === "invalid-argument", "");
+  check("REP-29 can't delete a listing that's mid-deal",
+    (await moderate("ADMIN", { action: "delete_listing", listingId: "LB_busy", reason: "x" })).code === "failed-precondition" && "listings/LB_busy" in store, "");
+  check("REP-30 non-admin can't delete", (await moderate("A", { action: "delete_listing", listingId: "LF", reason: "x" })).code === "permission-denied", "");
+  pushes = []; cancelled = []; filesDeleted = [];
+  out = await moderate("ADMIN", { action: "delete_listing", listingId: "LF", reason: "ของต้องห้าม", report: { type: "listing", id: "LF" } });
+  check("REP-31 delete listing: gone with its photos, pending offers cancelled, accepted one untouched",
+    out.ok && !("listings/LF" in store) && filesDeleted.join() === "t1,p1,p2" &&
+    cancelled.map((c) => c[0]).sort().join() === "O1,O2" && "offers/O3" in store, JSON.stringify({ out, filesDeleted, cancelled }));
+  check("REP-32 owner told why, its report resolved, action logged",
+    pushes.some((p) => p.token === "tB" && p.data.type === "listing_deleted" && p.notification.body.includes("ของต้องห้าม")) &&
+    store["reports/A_listing_LF"].status === "resolved" &&
+    Object.values(store).some((v) => v.action === "delete_listing" && v.listing_id === "LF"), "");
+
+  store["listings/LG"] = { owner_id: "B", status: "active", title: "x", ai_review: { verdict: "unclear", reason: "รูปไม่ชัด", fingerprint: "g" } };
+  store["listings/LN"] = { owner_id: "B", status: "active", title: "y" };
+  check("REP-33 non-admin can't clear an AI flag", (await moderate("A", { action: "clear_ai_review", listingId: "LG" })).code === "permission-denied", "");
+  check("REP-34 can't clear a listing that was never scanned", (await moderate("ADMIN", { action: "clear_ai_review", listingId: "LN" })).code === "failed-precondition", "");
+  out = await moderate("ADMIN", { action: "clear_ai_review", listingId: "LG" });
+  const g = store["listings/LG"].ai_review;
+  check("REP-35 clear AI flag: normal, keeps what the AI said and who checked",
+    out.ok && g.verdict === "normal" && g.previous_verdict === "unclear" && g.reason === "รูปไม่ชัด" &&
+    g.fingerprint === "g" && g.cleared_by === "ADMIN" && store["listings/LG"].status === "active", JSON.stringify(g));
 
   console.log(fail ? fail + " FAILED" : "ALL PASSED");
   process.exit(fail ? 1 : 0);

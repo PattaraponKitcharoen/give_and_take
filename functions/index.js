@@ -909,6 +909,9 @@ const reports = require("./reports");
 exports.onReportCreated = reports.onReportCreated;
 exports.adminModerate = reports.adminModerate;
 
+// AI check of each listing after it's posted, for the admin web: listingScan.js
+exports.onListingWrittenForScan = require("./listingScan").onListingWrittenForScan;
+
 // Push for new chat messages: chatPush.js
 exports.onChatMessageCreated = require("./chatPush").onChatMessageCreated;
 

@@ -81,13 +81,14 @@ service cloud.firestore {
       allow read: if request.auth != null;
       allow create: if request.auth != null && request.resource.data.owner_id == request.auth.uid &&
         request.resource.data.status == 'active' && validLocation(request.resource.data) &&
-        !request.resource.data.keys().hasAny(['ban_reason', 'hidden_by_user_ban']) && !isBanned();
+        !request.resource.data.keys().hasAny(['ban_reason', 'hidden_by_user_ban', 'ai_review']) && !isBanned();
       // เจ้าของแก้รายละเอียดได้ แต่เปลี่ยนเจ้าของหรือสถานะเองไม่ได้
       // (สถานะ in_progress/completed มาจาก Cloud Functions, banned มาจากผู้ดูแลระบบ)
       // hidden_by_user_ban = ซ่อนเพราะเจ้าของโดนแบน (ระบบคืนให้ตอนปลดแบน) เจ้าของจึงห้ามแก้เอง
+      // ai_review = ผล AI ตรวจประกาศสำหรับผู้ดูแลระบบ (Cloud Functions เขียนเท่านั้น)
       allow update: if request.auth != null && resource.data.owner_id == request.auth.uid &&
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(
-          ['owner_id', 'status', 'ban_reason', 'hidden_by_user_ban']) &&
+          ['owner_id', 'status', 'ban_reason', 'hidden_by_user_ban', 'ai_review']) &&
         validLocation(request.resource.data) && !isBanned();
       // ลบได้เฉพาะของที่ไม่ได้อยู่ระหว่างแลกเปลี่ยนหรือแลกไปแล้ว
       allow delete: if request.auth != null && resource.data.owner_id == request.auth.uid &&

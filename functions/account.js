@@ -65,7 +65,7 @@ async function deleteInChunks(refs) {
 }
 
 /** Same as withdrawing a pending offer in the app, with a system message. */
-async function cancelPendingOffer(offerDoc) {
+async function cancelPendingOffer(offerDoc, message = "อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก") {
   const batch = db().batch();
   batch.delete(offerDoc.ref);
   const rooms = await db().collection("chat_rooms")
@@ -74,7 +74,7 @@ async function cancelPendingOffer(offerDoc) {
     batch.update(room.ref, { last_message_type: "system_cancel", updated_at: FieldValue.serverTimestamp() });
     batch.set(room.ref.collection("messages").doc(), {
       sender_id: "system",
-      content: "อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก",
+      content: message,
       timestamp: FieldValue.serverTimestamp(),
       type: "system_cancel",
     });
@@ -212,6 +212,6 @@ exports.onUserProfileCreated = onDocumentCreated("users/{uid}", async (event) =>
 });
 
 exports._internal = {
-  emailHash, storagePathOf, deleteAccountData, activeTradeCount, deleteAccountCompletely,
+  emailHash, storagePathOf, deleteFiles, cancelPendingOffer, deleteAccountData, activeTradeCount, deleteAccountCompletely,
   RECENT_LOGIN_SECONDS, DELETED_NAME,
 };

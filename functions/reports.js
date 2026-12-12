@@ -134,7 +134,10 @@ async function openReportsFor({ reportType, reportTargetId, userId }) {
   return [...found.values()];
 }
 
-const ACTIONS = ["dismiss", "ban_listing", "unban_listing", "ban_user", "unban_user", "verify_email", "delete_account"];
+const ACTIONS = [
+  "dismiss", "ban_listing", "unban_listing", "delete_listing", "clear_ai_review",
+  "ban_user", "unban_user", "verify_email", "delete_account",
+];
 
 exports.adminModerate = onCall(async (request) => {
   if (!request.auth) throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบ");
@@ -153,7 +156,7 @@ exports.adminModerate = onCall(async (request) => {
   if (days !== null && !(Number.isInteger(days) && days > 0 && days <= 365)) {
     throw new HttpsError("invalid-argument", "จำนวนวันไม่ถูกต้อง");
   }
-  if ((action === "ban_listing" || action === "ban_user") && !reason) {
+  if ((action === "ban_listing" || action === "delete_listing" || action === "ban_user") && !reason) {
     throw new HttpsError("invalid-argument", "ต้องระบุเหตุผล");
   }
   const listingId = typeof d.listingId === "string" ? d.listingId : "";
@@ -189,6 +192,49 @@ exports.adminModerate = onCall(async (request) => {
         hidden_by_user_ban: FieldValue.delete(), updated_at: FieldValue.serverTimestamp(),
       });
     }
+  }
+
+  // Remove a listing for good: what the owner's own delete does, plus its
+  // photos. Pending offers on it are cancelled with a note in their chats.
+  if (action === "delete_listing") {
+    if (!listingId) throw new HttpsError("invalid-argument", "ต้องระบุ listingId");
+    const ref = db().collection("listings").doc(listingId);
+    const snap = await ref.get();
+    if (!snap.exists) throw new HttpsError("not-found", "ไม่พบประกาศ");
+    const l = snap.data();
+    targetUserId = l.owner_id || "";
+    if (l.status === "in_progress" || l.status === "completed") {
+      throw new HttpsError("failed-precondition", "ประกาศนี้อยู่ระหว่างแลกเปลี่ยนหรือแลกไปแล้ว ลบไม่ได้");
+    }
+    const account = require("./account")._internal;
+    const [asTarget, asOffered] = await Promise.all([
+      db().collection("offers").where("target_listing_id", "==", listingId).where("status", "==", "pending").get(),
+      db().collection("offers").where("offered_listing_id", "==", listingId).where("status", "==", "pending").get(),
+    ]);
+    const offers = new Map([...asTarget.docs, ...asOffered.docs].map((o) => [o.id, o]));
+    for (const o of offers.values()) {
+      await account.cancelPendingOffer(o, "สิ่งของในข้อเสนอนี้ถูกผู้ดูแลระบบลบ ข้อเสนอนี้ถูกยกเลิก");
+    }
+    // Deleting the listing also clears its vector and matches (matching.js).
+    await ref.delete();
+    const images = Array.isArray(l.images) ? l.images.map((i) => (typeof i === "string" ? i : i && i.url)) : [];
+    await account.deleteFiles([l.thumbnail_url, ...images]);
+    await sendPush(targetUserId, "listing_deleted", { item: l.title, reason },
+      { type: "listing_deleted" });
+  }
+
+  // An admin looked at a listing the AI flagged and found it fine.
+  if (action === "clear_ai_review") {
+    if (!listingId) throw new HttpsError("invalid-argument", "ต้องระบุ listingId");
+    const ref = db().collection("listings").doc(listingId);
+    const snap = await ref.get();
+    if (!snap.exists) throw new HttpsError("not-found", "ไม่พบประกาศ");
+    const r = snap.data().ai_review;
+    if (!r) throw new HttpsError("failed-precondition", "ประกาศนี้ยังไม่ได้สแกน");
+    targetUserId = snap.data().owner_id || "";
+    await ref.update({
+      ai_review: { ...r, verdict: "normal", previous_verdict: r.verdict, cleared_by: adminId, cleared_at: now },
+    });
   }
 
   if (action === "ban_user" || action === "unban_user") {
@@ -253,7 +299,7 @@ exports.adminModerate = onCall(async (request) => {
   // Close the reports this action answers: the report's own target, plus
   // every open report about the user when banning them.
   let closed = [];
-  if (action === "dismiss" || action === "ban_listing" || action === "ban_user") {
+  if (action === "dismiss" || action === "ban_listing" || action === "delete_listing" || action === "ban_user") {
     closed = await openReportsFor({
       reportType, reportTargetId,
       userId: action === "ban_user" ? userId : "",

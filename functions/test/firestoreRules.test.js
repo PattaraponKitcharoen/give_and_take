@@ -98,6 +98,9 @@ add("listings: create already 'completed'", DENY, A, "create", "/listings/new", 
 add("listings: edit own details (app)", ALLOW, A, "update", "/listings/LA", l, { ...l, title: "new", estimated_coins: 80, updated_at: 1 });
 add("listings: owner flips in_progress back to active", DENY, A, "update", "/listings/LA", listing(A, { status: "in_progress" }), listing(A, { status: "active" }));
 add("listings: owner un-bans own listing (ADM-09)", DENY, A, "update", "/listings/LA", listing(A, { status: "banned" }), listing(A, { status: "active" }));
+add("listings: create with its own ai_review", DENY, A, "create", "/listings/new", undefined, { ...l, ai_review: { verdict: "normal" } });
+add("listings: owner clears the AI flag on own listing", DENY, A, "update", "/listings/LA", { ...l, ai_review: { verdict: "suspicious" } }, { ...l, ai_review: { verdict: "normal" } });
+add("listings: owner edits a flagged listing's details (app)", ALLOW, A, "update", "/listings/LA", { ...l, ai_review: { verdict: "suspicious" } }, { ...l, ai_review: { verdict: "suspicious" }, title: "new" });
 add("listings: owner hands listing to someone else", DENY, A, "update", "/listings/LA", l, { ...l, owner_id: B });
 add("listings: edit someone else's listing (POST-17)", DENY, A, "update", "/listings/LB", listing(B), { ...listing(B), title: "x" });
 add("listings: delete own active listing (app)", ALLOW, A, "delete", "/listings/LA", l);

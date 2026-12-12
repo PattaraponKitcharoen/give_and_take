@@ -24,6 +24,10 @@ const PUSH = {
     th: (p) => ({ title: "ประกาศของคุณถูกระงับ", body: `"${p.item || "ประกาศ"}" ถูกระงับ: ${p.reason}` }),
     en: (p) => ({ title: "Your listing was suspended", body: `"${p.item || "Listing"}" was suspended: ${p.reason}` }),
   },
+  listing_deleted: {
+    th: (p) => ({ title: "ประกาศของคุณถูกลบ", body: `"${p.item || "ประกาศ"}" ถูกผู้ดูแลระบบลบ: ${p.reason}` }),
+    en: (p) => ({ title: "Your listing was removed", body: `"${p.item || "Listing"}" was removed by an admin: ${p.reason}` }),
+  },
   account_banned: {
     th: (p) => ({ title: "บัญชีของคุณถูกระงับ", body: `${p.days === null ? "ระงับถาวร" : `ระงับ ${p.days} วัน`}: ${p.reason}` }),
     en: (p) => ({ title: "Your account was suspended", body: `${p.days === null ? "Permanently" : `For ${p.days} days`}: ${p.reason}` }),
