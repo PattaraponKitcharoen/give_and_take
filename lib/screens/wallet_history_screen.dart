@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/system_messages.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/wallet_history/wallet_history_cubit.dart';
 import '../cubits/wallet_history/wallet_history_state.dart';
@@ -152,7 +153,7 @@ class _WalletEntryCard extends StatelessWidget {
                           Text(_typeLabel(context),
                               style: AppText.label.copyWith(fontSize: 14)),
                           const SizedBox(height: 2),
-                          Text(entry.description,
+                          Text(walletText(context.l10n, entry.description),
                               style: AppText.caption,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis),

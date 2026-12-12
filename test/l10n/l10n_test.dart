@@ -43,6 +43,24 @@ void main() {
     });
   });
 
+  group('walletText', () {
+    test('old เหรียญ and new คอยน์ entries both translate', () {
+      expect(walletText(en, 'ได้รับเหรียญจากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)'),
+          en.walletEscrowReceived);
+      expect(walletText(en, 'คืนคอยน์จากระบบกองกลาง (ยกเลิกการแลกเปลี่ยน)'),
+          en.walletEscrowRefund);
+      expect(walletText(th, 'โบนัสพิเศษ'), 'โบนัสพิเศษ');
+    });
+    test('trade cancelled message, old and new wording', () {
+      for (final w in ['เหรียญ', 'คอยน์']) {
+        expect(
+            chatText(en,
+                'Ann ได้ยกเลิกการแลกเปลี่ยน ระบบได้ทำการคืนสิ่งของและ$wเรียบร้อยแล้ว'),
+            en.sysTradeCancelled('Ann'));
+      }
+    });
+  });
+
   group('optionLabelOf (stored Thai values)', () {
     test('categories and conditions', () {
       expect(optionLabelOf(th, 'มือหนึ่ง'), 'มือหนึ่ง');

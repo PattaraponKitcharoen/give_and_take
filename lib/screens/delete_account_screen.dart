@@ -105,7 +105,7 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                   ),
                   const SizedBox(height: 16),
                   _card(children: [
-                    Text(context.l10n.willBeDeleted, style: AppText.overline),
+                    Text(context.l10n.willBeDeleted, style: AppText.overlineFor(context)),
                     const SizedBox(height: 8),
                     ..._bullets([
                       context.l10n.delPersonal,
@@ -117,7 +117,7 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                   ]),
                   const SizedBox(height: 12),
                   _card(children: [
-                    Text(context.l10n.willBeKept, style: AppText.overline),
+                    Text(context.l10n.willBeKept, style: AppText.overlineFor(context)),
                     const SizedBox(height: 8),
                     ..._bullets([
                       context.l10n.keptChats,

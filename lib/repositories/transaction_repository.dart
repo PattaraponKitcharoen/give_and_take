@@ -161,7 +161,7 @@ class TransactionRepository {
               'type': 'escrow_release',
               'status': 'success',
               'reference_id': transactionId,
-              'description': 'ได้รับเหรียญจากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)',
+              'description': 'ได้รับคอยน์จากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)',
               'created_at': FieldValue.serverTimestamp(),
             });
           }

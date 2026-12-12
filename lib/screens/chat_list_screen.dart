@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/ui/segmented_filter_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/auth_repository.dart';
 import '../cubits/chat_list/chat_list_cubit.dart';
@@ -147,20 +148,17 @@ class _ChatListScreenState extends State<ChatListScreen> {
           centerTitle: false,
           titleSpacing: AppSpace.page,
           actions: [
-            Padding(
-              padding: const EdgeInsets.only(right: 12),
-              child: IconButton(
-                onPressed: _searching ? _closeSearch : _openSearch,
-                icon: AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 200),
-                  transitionBuilder: (child, a) => RotationTransition(
-                      turns: Tween(begin: 0.75, end: 1.0).animate(a),
-                      child: FadeTransition(opacity: a, child: child)),
-                  child: Icon(
-                    _searching ? Icons.close_rounded : Icons.search_rounded,
-                    key: ValueKey(_searching),
-                    color: AppColors.ink,
-                  ),
+            IconButton(
+              onPressed: _searching ? _closeSearch : _openSearch,
+              icon: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                transitionBuilder: (child, a) => RotationTransition(
+                    turns: Tween(begin: 0.75, end: 1.0).animate(a),
+                    child: FadeTransition(opacity: a, child: child)),
+                child: Icon(
+                  _searching ? Icons.close_rounded : Icons.search_rounded,
+                  key: ValueKey(_searching),
+                  color: AppColors.ink,
                 ),
               ),
             ),
@@ -170,10 +168,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildFilterTabs(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(AppSpace.page, 16, AppSpace.page, 8),
-              child: Text(context.l10n.activeNegotiations, style: AppText.overline),
-            ),
+            const SizedBox(height: 8),
             Expanded(
               child: BlocBuilder<ChatListCubit, ChatListState>(
                 builder: (context, state) {
@@ -235,18 +230,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         'Active Trades' => EmptyState(
                             icon: Icons.swap_horiz_rounded,
                             title: context.l10n.noActiveDeals,
-                            message:
-                                context.l10n.noActiveDealsHint),
+                            message: context.l10n.noActiveDealsHint),
                         'Completed' => EmptyState(
                             icon: Icons.check_circle_outline_rounded,
                             title: context.l10n.noCompletedDeals,
-                            message:
-                                context.l10n.noCompletedDealsHint),
+                            message: context.l10n.noCompletedDealsHint),
                         _ => EmptyState(
                             icon: Icons.chat_bubble_outline_rounded,
                             title: context.l10n.noChats,
-                            message:
-                                context.l10n.noChatsHint),
+                            message: context.l10n.noChatsHint),
                       };
                     }
 
@@ -260,10 +252,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         final String roomId = item.room.id;
                         final String? offerId = item.room.activeOfferId;
 
-                        final String lastMessage =
-                            item.room.lastMessageText.isEmpty
-                                ? context.l10n.startConversation
-                                : chatText(context.l10n, item.room.lastMessageText);
+                        final String lastMessage = item
+                                .room.lastMessageText.isEmpty
+                            ? context.l10n.startConversation
+                            : chatText(context.l10n, item.room.lastMessageText);
                         final String timeString =
                             _formatTimestamp(item.room.updatedAt);
                         final String status = item.status;
@@ -305,8 +297,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                               context,
                               icon: Icons.delete_outline_rounded,
                               title: context.l10n.deleteChatTitle,
-                              message:
-                                  context.l10n.deleteChatMessage,
+                              message: context.l10n.deleteChatMessage,
                               confirmLabel: context.l10n.deleteChat,
                               destructive: true,
                             );
@@ -344,39 +335,21 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }
 
   Widget _buildFilterTabs() {
-    final filters = ['All', 'Unread', 'Active Trades', 'Completed'];
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
+    const filters = ['All', 'Unread', 'Active Trades', 'Completed'];
+    return Padding(
       padding:
           const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: 8),
-      child: Row(
-        children: filters.map((filter) {
-          bool isSelected = _selectedFilter == filter;
-          return GestureDetector(
-            onTap: () => setState(() => _selectedFilter = filter),
-            child: Container(
-              margin: const EdgeInsets.only(right: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(
-                color: isSelected ? AppColors.ink : AppColors.surface,
-                borderRadius: BorderRadius.circular(AppRadius.pill),
-                border: Border.all(
-                    color: isSelected ? AppColors.ink : AppColors.hairline),
-              ),
-              child: Text(
-                  switch (filter) {
-                    'Unread' => context.l10n.filterUnread,
-                    'Active Trades' => context.l10n.filterActiveTrades,
-                    'Completed' => context.l10n.filterCompleted,
-                    _ => context.l10n.filterAll,
-                  },
-                  style: TextStyle(
-                      color: isSelected ? Colors.white : AppColors.inkSecondary,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 13)),
-            ),
-          );
-        }).toList(),
+      child: SegmentedFilterBar(
+        filters: filters,
+        selected: _selectedFilter,
+        keyPrefix: 'chat-filter',
+        onSelected: (filter) => setState(() => _selectedFilter = filter),
+        labelFor: (filter) => switch (filter) {
+          'Unread' => context.l10n.filterUnread,
+          'Active Trades' => context.l10n.filterActiveTrades,
+          'Completed' => context.l10n.filterCompleted,
+          _ => context.l10n.filterAll,
+        },
       ),
     );
   }

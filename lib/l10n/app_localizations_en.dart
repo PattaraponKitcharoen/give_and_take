@@ -159,7 +159,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get bannerMatchHeadline =>
-      'Trade by wishes\nTell us what you want, we find a match';
+      'Trade by wishes\nSay what you want, we find a match';
 
   @override
   String get bannerStudentChip => 'Student';
@@ -246,6 +246,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chat => 'Chat';
+
+  @override
+  String get chatGone => 'This chat wasn\'t found. It may have been deleted.';
 
   @override
   String get chatNotFound => 'Chat (not found)';
@@ -1999,6 +2002,17 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get walletEntryDefault => 'Transaction';
+
+  @override
+  String get walletEscrowHold => 'Coins held in escrow for a trade offer';
+
+  @override
+  String get walletEscrowReceived =>
+      'Coins received from escrow (trade completed)';
+
+  @override
+  String get walletEscrowRefund =>
+      'Coins refunded from escrow (trade cancelled)';
 
   @override
   String wantLimit(int max) {

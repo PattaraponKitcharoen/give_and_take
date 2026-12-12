@@ -972,7 +972,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        Text(context.l10n.yourOfferItem, style: AppText.overline),
+                        Text(context.l10n.yourOfferItem, style: AppText.overlineFor(context)),
                         const SizedBox(height: 12),
                         FutureBuilder<List<ListingModel>>(
                           future: context
@@ -1165,7 +1165,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         ),
                         const SizedBox(height: 24),
                         Text(context.l10n.balanceTrade,
-                            style: AppText.overline),
+                            style: AppText.overlineFor(context)),
                         const SizedBox(height: 12),
                         Row(
                           children: [
@@ -1421,7 +1421,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                             ? -coinOffset
                                             : coinOffset;
                                         coinText =
-                                            " และยินดี${offerType == 'ask' ? 'ขอรับเหรียญเพิ่ม' : 'แถมเหรียญให้'} $coinOffset Coins";
+                                            " และยินดี${offerType == 'ask' ? 'ขอรับเพิ่ม' : 'แถมให้'} $coinOffset คอยน์";
                                       }
 
                                       final offer = OfferModel(

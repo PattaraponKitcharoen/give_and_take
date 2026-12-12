@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/auth/auth_cubit.dart';
 import '../cubits/auth/auth_state.dart';
+import '../cubits/locale/locale_cubit.dart';
 import '../repositories/auth_repository.dart';
 import '../widgets/apple_sign_in_button.dart';
 import '../widgets/google_sign_in_button.dart';
@@ -71,8 +72,7 @@ class _LoginScreenState extends State<LoginScreen> {
       } else if (e.code == 'invalid-email') {
         message = L10n.t.invalidEmail;
       } else if (e.code == 'user-disabled') {
-        message =
-            L10n.t.accountBannedPermanent;
+        message = L10n.t.accountBannedPermanent;
       } else if (e.code == 'too-many-requests') {
         message = L10n.t.tooManyLogins;
       } else if (e.code == 'network-request-failed') {
@@ -162,8 +162,7 @@ class _LoginScreenState extends State<LoginScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-                L10n.t.resetLinkSent(email)),
+            content: Text(L10n.t.resetLinkSent(email)),
             behavior: SnackBarBehavior.floating,
           ),
         );
@@ -193,8 +192,7 @@ class _LoginScreenState extends State<LoginScreen> {
     authCubit.respondToTerms(accepted);
     if (!accepted) {
       messenger.showSnackBar(SnackBar(
-        content:
-            Text(L10n.t.accountNotCreatedTerms),
+        content: Text(L10n.t.accountNotCreatedTerms),
         behavior: SnackBarBehavior.floating,
       ));
     }
@@ -213,172 +211,210 @@ class _LoginScreenState extends State<LoginScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
-        // 🟢 ใช้ LayoutBuilder เพื่อให้เช็คความสูงหน้าจอได้
-        child: LayoutBuilder(
-          builder: (context, constraints) {
-            return SingleChildScrollView(
-              // 🟢 เปลี่ยนเพื่อให้หน้าจอเลื่อนหลบคีย์บอร์ดได้
-              physics: const BouncingScrollPhysics(),
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minHeight: constraints.maxHeight,
-                ),
-                child: IntrinsicHeight(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                        horizontal: 28.0, vertical: 24.0),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        const SizedBox(height: 32),
+        child: Stack(children: [
+          // 🟢 ใช้ LayoutBuilder เพื่อให้เช็คความสูงหน้าจอได้
+          LayoutBuilder(
+            builder: (context, constraints) {
+              return SingleChildScrollView(
+                // 🟢 เปลี่ยนเพื่อให้หน้าจอเลื่อนหลบคีย์บอร์ดได้
+                physics: const BouncingScrollPhysics(),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(
+                    minHeight: constraints.maxHeight,
+                  ),
+                  child: IntrinsicHeight(
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 28.0, vertical: 24.0),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const SizedBox(height: 32),
 
-                        // โลโก้แอป
-                        Align(
-                          alignment: Alignment.center,
-                          child: Container(
-                            width: 76,
-                            height: 76,
-                            padding: const EdgeInsets.all(13),
-                            decoration: BoxDecoration(
-                              gradient: AppGradients.brandTile,
-                              borderRadius: BorderRadius.circular(AppRadius.xl),
-                              boxShadow: AppShadows.glow(AppColors.primary),
-                            ),
-                            child: Image.asset(
-                              'assets/logo.png',
-                              fit: BoxFit.contain,
-                            ),
-                          ),
-                        ),
-                        const SizedBox(height: 28),
-
-                        const Text(
-                          'Give & Take',
-                          textAlign: TextAlign.center,
-                          style: AppText.display,
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          context.l10n.tagline,
-                          textAlign: TextAlign.center,
-                          style: AppText.bodySecondary,
-                        ),
-                        const SizedBox(height: 44),
-
-                        TextField(
-                          key: const Key('login-email'),
-                          controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
-                          style: AppText.body,
-                          decoration: InputDecoration(
-                            hintText: context.l10n.emailAddress,
-                            prefixIcon: const Icon(Icons.mail_outline_rounded,
-                                color: AppColors.inkSecondary, size: 21),
-                          ),
-                        ),
-                        const SizedBox(height: 12),
-
-                        TextField(
-                          key: const Key('login-password'),
-                          controller: _passwordController,
-                          obscureText: _obscureText,
-                          style: AppText.body,
-                          decoration: InputDecoration(
-                            hintText: context.l10n.password,
-                            prefixIcon: const Icon(Icons.lock_outline_rounded,
-                                color: AppColors.inkSecondary, size: 21),
-                            suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscureText
-                                    ? Icons.visibility_off_outlined
-                                    : Icons.visibility_outlined,
-                                color: AppColors.inkSecondary,
-                                size: 20,
+                          // โลโก้แอป
+                          Align(
+                            alignment: Alignment.center,
+                            child: Container(
+                              width: 76,
+                              height: 76,
+                              padding: const EdgeInsets.all(13),
+                              decoration: BoxDecoration(
+                                gradient: AppGradients.brandTile,
+                                borderRadius:
+                                    BorderRadius.circular(AppRadius.xl),
+                                boxShadow: AppShadows.glow(AppColors.primary),
                               ),
-                              onPressed: () =>
-                                  setState(() => _obscureText = !_obscureText),
+                              child: Image.asset(
+                                'assets/logo.png',
+                                fit: BoxFit.contain,
+                              ),
                             ),
                           ),
-                        ),
+                          const SizedBox(height: 28),
 
-                        Align(
-                          alignment: Alignment.centerRight,
-                          child: TextButton(
-                            onPressed: _showForgotPasswordDialog,
-                            child: Text(context.l10n.forgotPassword),
+                          const Text(
+                            'Give & Take',
+                            textAlign: TextAlign.center,
+                            style: AppText.display,
                           ),
-                        ),
-                        const SizedBox(height: 12),
+                          const SizedBox(height: 8),
+                          Text(
+                            context.l10n.tagline,
+                            textAlign: TextAlign.center,
+                            style: AppText.bodySecondary,
+                          ),
+                          const SizedBox(height: 44),
 
-                        PrimaryButton(
-                          key: const Key('login-submit'),
-                          onPressed: _login,
-                          isLoading: _isLoading,
-                          child: Text(context.l10n.login),
-                        ),
-
-                        const SizedBox(height: 28),
-                        Row(
-                          children: [
-                            const Expanded(child: Divider()),
-                            Padding(
-                              padding:
-                                  const EdgeInsets.symmetric(horizontal: 14),
-                              child: Text(context.l10n.orContinueWith,
-                                  style: AppText.caption
-                                      .copyWith(color: AppColors.inkTertiary)),
+                          TextField(
+                            key: const Key('login-email'),
+                            controller: _emailController,
+                            keyboardType: TextInputType.emailAddress,
+                            style: AppText.body,
+                            decoration: InputDecoration(
+                              hintText: context.l10n.emailAddress,
+                              prefixIcon: const Icon(Icons.mail_outline_rounded,
+                                  color: AppColors.inkSecondary, size: 21),
                             ),
-                            const Expanded(child: Divider()),
-                          ],
-                        ),
-                        const SizedBox(height: 28),
-
-                        if (AuthRepository.appleSignInAvailable) ...[
-                          AppleSignInButton(
-                            onPressed: _isLoading || _isGoogleLoading
-                                ? null
-                                : _loginWithApple,
-                            isLoading: _isAppleLoading,
                           ),
                           const SizedBox(height: 12),
-                        ],
-                        GoogleSignInButton(
-                          onPressed: _isLoading || _isAppleLoading
-                              ? null
-                              : _loginWithGoogle,
-                          isLoading: _isGoogleLoading,
-                        ),
 
-                        const SizedBox(height: 28),
-
-                        // ส่วนสมัครสมาชิกด้านล่างสุด
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(context.l10n.noAccountYet,
-                                style: AppText.bodySecondary),
-                            GestureDetector(
-                              onTap: () {
-                                Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                        builder: (context) =>
-                                            const RegisterScreen()));
-                              },
-                              child: Text(context.l10n.signUp,
-                                  style: AppText.label.copyWith(
-                                      color: AppColors.primary, fontSize: 14)),
+                          TextField(
+                            key: const Key('login-password'),
+                            controller: _passwordController,
+                            obscureText: _obscureText,
+                            style: AppText.body,
+                            decoration: InputDecoration(
+                              hintText: context.l10n.password,
+                              prefixIcon: const Icon(Icons.lock_outline_rounded,
+                                  color: AppColors.inkSecondary, size: 21),
+                              suffixIcon: IconButton(
+                                icon: Icon(
+                                  _obscureText
+                                      ? Icons.visibility_off_outlined
+                                      : Icons.visibility_outlined,
+                                  color: AppColors.inkSecondary,
+                                  size: 20,
+                                ),
+                                onPressed: () => setState(
+                                    () => _obscureText = !_obscureText),
+                              ),
                             ),
+                          ),
+
+                          Align(
+                            alignment: Alignment.centerRight,
+                            child: TextButton(
+                              onPressed: _showForgotPasswordDialog,
+                              child: Text(context.l10n.forgotPassword),
+                            ),
+                          ),
+                          const SizedBox(height: 12),
+
+                          PrimaryButton(
+                            key: const Key('login-submit'),
+                            onPressed: _login,
+                            isLoading: _isLoading,
+                            child: Text(context.l10n.login),
+                          ),
+
+                          const SizedBox(height: 28),
+                          Row(
+                            children: [
+                              const Expanded(child: Divider()),
+                              Padding(
+                                padding:
+                                    const EdgeInsets.symmetric(horizontal: 14),
+                                child: Text(context.l10n.orContinueWith,
+                                    style: AppText.caption.copyWith(
+                                        color: AppColors.inkTertiary)),
+                              ),
+                              const Expanded(child: Divider()),
+                            ],
+                          ),
+                          const SizedBox(height: 28),
+
+                          if (AuthRepository.appleSignInAvailable) ...[
+                            AppleSignInButton(
+                              onPressed: _isLoading || _isGoogleLoading
+                                  ? null
+                                  : _loginWithApple,
+                              isLoading: _isAppleLoading,
+                            ),
+                            const SizedBox(height: 12),
                           ],
-                        ),
-                      ],
+                          GoogleSignInButton(
+                            onPressed: _isLoading || _isAppleLoading
+                                ? null
+                                : _loginWithGoogle,
+                            isLoading: _isGoogleLoading,
+                          ),
+
+                          const SizedBox(height: 28),
+
+                          // ส่วนสมัครสมาชิกด้านล่างสุด
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(context.l10n.noAccountYet,
+                                  style: AppText.bodySecondary),
+                              GestureDetector(
+                                onTap: () {
+                                  Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                          builder: (context) =>
+                                              const RegisterScreen()));
+                                },
+                                child: Text(context.l10n.signUp,
+                                    style: AppText.label.copyWith(
+                                        color: AppColors.primary,
+                                        fontSize: 14)),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-            );
-          },
+              );
+            },
+          ),
+          // Before signing in there is no Settings page, so the language
+          // can be switched right here.
+          const Positioned(top: 8, right: 16, child: _LanguageToggle()),
+        ]),
+      ),
+    );
+  }
+}
+
+/// Small pill on the login screen that switches between Thai and English.
+class _LanguageToggle extends StatelessWidget {
+  const _LanguageToggle();
+
+  @override
+  Widget build(BuildContext context) {
+    final isThai = context.l10n.localeName == 'th';
+    return Material(
+      color: AppColors.surface,
+      shape: const StadiumBorder(side: BorderSide(color: AppColors.hairline)),
+      child: InkWell(
+        key: const Key('login-language'),
+        customBorder: const StadiumBorder(),
+        onTap: () =>
+            context.read<LocaleCubit>().setLanguage(isThai ? 'en' : 'th'),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          child: Row(mainAxisSize: MainAxisSize.min, children: [
+            const Icon(Icons.translate_rounded,
+                size: 16, color: AppColors.inkSecondary),
+            const SizedBox(width: 6),
+            // Shows the language it switches to, in that language.
+            Text(isThai ? 'English' : 'ไทย',
+                style: AppText.label.copyWith(color: AppColors.inkSecondary)),
+          ]),
         ),
       ),
     );

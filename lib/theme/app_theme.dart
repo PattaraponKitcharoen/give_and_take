@@ -149,6 +149,13 @@ class AppText {
       fontFamily: fontFamily,
       fontSize: 11, fontWeight: FontWeight.w600, height: 1.3,
       letterSpacing: 1.2, color: AppColors.inkTertiary);
+
+  /// [overline] for the current language: letter spacing pulls Thai
+  /// vowels and tone marks away from their letters, so Thai gets none.
+  static TextStyle overlineFor(BuildContext context) =>
+      Localizations.localeOf(context).languageCode == 'th'
+          ? overline.copyWith(letterSpacing: 0)
+          : overline;
 }
 
 class AppTheme {
@@ -190,6 +197,9 @@ class AppTheme {
         scrolledUnderElevation: 0,
         elevation: 0,
         centerTitle: false,
+        // Trailing icons line up with the page's 20pt side margin
+        // (8 + the IconButton's 12pt inset).
+        actionsPadding: EdgeInsets.only(right: 8),
         foregroundColor: AppColors.ink,
         iconTheme: IconThemeData(color: AppColors.ink),
         titleTextStyle: AppText.subtitle,

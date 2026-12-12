@@ -71,7 +71,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
                 ),
               )
             : Text(context.l10n.myListings, style: AppText.title),
-        centerTitle: false, // จัดซ้ายตามภาพ
+        centerTitle: false,
+        titleSpacing: AppSpace.page,
         actions: [
           IconButton(
             tooltip: _searching ? context.l10n.closeSearch : context.l10n.search,

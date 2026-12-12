@@ -96,6 +96,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               appBar: AppBar(
                 title: Text(context.l10n.profile, style: AppText.title),
                 centerTitle: false,
+                titleSpacing: AppSpace.page,
               ),
               body: Center(child: CircularProgressIndicator(color: tealColor)),
             );
@@ -106,7 +107,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: bgColor,
               appBar: AppBar(
                   title: Text(context.l10n.profile, style: AppText.title),
-                  centerTitle: false),
+                  centerTitle: false,
+                  titleSpacing: AppSpace.page),
               body: Center(child: Text(context.l10n.errorWithDetail(state.message))),
             );
           }
@@ -127,6 +129,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               appBar: AppBar(
                 title: Text(context.l10n.profile, style: AppText.title),
                 centerTitle: false,
+                titleSpacing: AppSpace.page,
                 backgroundColor:
                     _headerSolid ? AppColors.background : Colors.transparent,
                 // A transparent bar would otherwise get light status-bar

@@ -340,7 +340,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         MaterialPageRoute(
                             builder: (context) => const ProfileScreen())),
                     child: Container(
-                      margin: const EdgeInsets.only(right: AppSpace.page),
+                      margin: const EdgeInsets.only(right: AppSpace.page - 8),
                       width: 42,
                       height: 42,
                       padding: const EdgeInsets.all(2),
@@ -580,13 +580,21 @@ class _HomeScreenState extends State<HomeScreen> {
                               letterSpacing: 0.4))
                     ])),
                 const SizedBox(height: 12),
-                Text(headline,
-                    style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 19,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.3,
-                        height: 1.25)),
+                // Shrinks instead of overflowing when a translation or a
+                // large system font size makes the headline too tall.
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: Alignment.centerLeft,
+                    child: Text(headline,
+                        style: const TextStyle(
+                            color: Colors.white,
+                            fontSize: 19,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.3,
+                            height: 1.25)),
+                  ),
+                ),
                 if (footer != null) ...[const SizedBox(height: 10), footer],
               ],
             ),

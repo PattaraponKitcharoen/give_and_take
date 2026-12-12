@@ -258,7 +258,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       children: [
         Padding(
           padding: const EdgeInsets.only(left: 2),
-          child: Text(label, style: AppText.overline),
+          child: Text(label, style: AppText.overlineFor(context)),
         ),
         const SizedBox(height: 6),
         TextField(

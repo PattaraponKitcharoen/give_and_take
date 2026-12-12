@@ -28,6 +28,7 @@ import '../repositories/user_repository.dart';
 import 'item_detail_screen.dart';
 import '../l10n/l10n.dart';
 import '../l10n/system_messages.dart';
+import '../widgets/ui/empty_state.dart';
 
 class ChatScreen extends StatefulWidget {
   final String roomId;
@@ -284,9 +285,23 @@ class _ChatScreenState extends State<ChatScreen> {
             stream:
                 context.read<ChatRepository>().getChatRoomStream(widget.roomId),
             builder: (context, roomSnap) {
-              if (!roomSnap.hasData || roomSnap.data == null) {
-                return const Scaffold(
-                    body: Center(child: CircularProgressIndicator()));
+              if (roomSnap.connectionState == ConnectionState.waiting &&
+                  !roomSnap.hasData) {
+                return Scaffold(
+                    appBar: AppBar(),
+                    body: const Center(child: CircularProgressIndicator()));
+              }
+              if (roomSnap.data == null) {
+                // Deleted, or never existed: say so instead of spinning
+                // forever, and keep a back button.
+                return Scaffold(
+                  appBar: AppBar(),
+                  body: EmptyState(
+                    key: const Key('chat-gone'),
+                    icon: Icons.chat_bubble_outline_rounded,
+                    title: context.l10n.chatGone,
+                  ),
+                );
               }
 
               final roomData = roomSnap.data!;

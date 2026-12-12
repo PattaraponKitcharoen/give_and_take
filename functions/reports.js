@@ -92,7 +92,7 @@ async function evidenceFor(type, targetId, reporterId) {
     }
     return {
       target_user_id: other,
-      target_title: `แชทระหว่าง ${names[reporterId] || "ผู้รายงาน"} กับ ${names[other] || "ผู้ใช้"}`,
+      target_title: `แชตระหว่าง ${names[reporterId] || "ผู้รายงาน"} กับ ${names[other] || "ผู้ใช้"}`,
       snapshot: {
         member_names: names,
         messages: msgs.docs.reverse().map((m) => {

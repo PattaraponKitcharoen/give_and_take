@@ -79,7 +79,7 @@ class BannedScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.l10n.reason, style: AppText.overline),
+                    Text(context.l10n.reason, style: AppText.overlineFor(context)),
                     const SizedBox(height: 6),
                     Text(
                         user.banReason.isNotEmpty

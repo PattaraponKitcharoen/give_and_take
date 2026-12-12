@@ -241,10 +241,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get changedMindReason => 'เปลี่ยนใจไม่แลกแล้ว';
 
   @override
-  String get chat => 'ห้องแชท';
+  String get chat => 'ห้องแชต';
 
   @override
-  String get chatNotFound => 'ห้องแชท (ไม่พบข้อมูล)';
+  String get chatGone => 'ไม่พบห้องแชตนี้ อาจถูกลบไปแล้ว';
+
+  @override
+  String get chatNotFound => 'ห้องแชต (ไม่พบข้อมูล)';
 
   @override
   String get chatPartner => 'คู่สนทนา';
@@ -424,7 +427,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get delOffers =>
-      'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)';
+      'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชต)';
 
   @override
   String get delPersonal =>
@@ -538,7 +541,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get draftSaveFailed => 'บันทึกแบบร่างไม่สำเร็จ ลองใหม่อีกครั้ง';
 
   @override
-  String get draftSaved => 'บันทึกแบบร่างแล้ว ดูได้ที่ ของฉัน > แบบร่าง';
+  String get draftSaved => 'บันทึกแบบร่างแล้ว ดูได้ที่ ประกาศของฉัน > แบบร่าง';
 
   @override
   String draftWithCount(int n) {
@@ -645,7 +648,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get faq1A =>
-      'คอยน์เสมือนในแอพ ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน';
+      'คอยน์เสมือนในแอป ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน';
 
   @override
   String get faq1Q => 'คอยน์คืออะไร';
@@ -832,7 +835,7 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get keptChats =>
-      'แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น \"ผู้ใช้ที่ลบบัญชีแล้ว\"';
+      'แชต รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น \"ผู้ใช้ที่ลบบัญชีแล้ว\"';
 
   @override
   String get language => 'ภาษา';
@@ -935,19 +938,19 @@ class AppLocalizationsTh extends AppLocalizations {
   String get myItem => 'ของฉัน';
 
   @override
-  String get myListings => 'ของฉัน';
+  String get myListings => 'ประกาศของฉัน';
 
   @override
   String get myWishes => 'สิ่งที่ฉันอยากได้';
 
   @override
-  String get navChat => 'แชท';
+  String get navChat => 'แชต';
 
   @override
   String get navHome => 'หน้าหลัก';
 
   @override
-  String get navMine => 'ของฉัน';
+  String get navMine => 'ประกาศของฉัน';
 
   @override
   String get navProfile => 'โปรไฟล์';
@@ -1367,7 +1370,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get privacySafety => 'ความเป็นส่วนตัวและความปลอดภัย';
 
   @override
-  String get privateChat => 'ห้องแชทส่วนตัว';
+  String get privateChat => 'ห้องแชตส่วนตัว';
 
   @override
   String get profile => 'โปรไฟล์';
@@ -1476,7 +1479,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reportAnonymous => 'ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน';
 
   @override
-  String get reportChatTitle => 'รายงานแชทนี้';
+  String get reportChatTitle => 'รายงานแชตนี้';
 
   @override
   String get reportDetailHint => 'รายละเอียดเพิ่มเติม (ไม่บังคับ)';
@@ -1588,7 +1591,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get searchItems => 'ค้นหาสิ่งของ...';
 
   @override
-  String get searchMyItems => 'ค้นหาชื่อของของฉัน';
+  String get searchMyItems => 'ค้นหาในประกาศของฉัน';
 
   @override
   String get searching => 'กำลังหา…';
@@ -1819,7 +1822,7 @@ class AppLocalizationsTh extends AppLocalizations {
       'ข้อความในแชตใช้เป็นหลักฐานได้ ถ้ามีปัญหาทีมงานจะตรวจสอบจากแชต';
 
   @override
-  String get tip4Title => 'คุยกันในแชตของแอพ';
+  String get tip4Title => 'คุยกันในแชตของแอป';
 
   @override
   String get tip5Body =>
@@ -1963,6 +1966,15 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get walletEntryDefault => 'ทำรายการ';
+
+  @override
+  String get walletEscrowHold => 'หักคอยน์เข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน';
+
+  @override
+  String get walletEscrowReceived => 'ได้รับคอยน์จากกองกลาง (แลกเปลี่ยนสำเร็จ)';
+
+  @override
+  String get walletEscrowRefund => 'คืนคอยน์จากกองกลาง (ยกเลิกการแลกเปลี่ยน)';
 
   @override
   String wantLimit(int max) {

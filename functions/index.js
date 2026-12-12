@@ -110,7 +110,7 @@ exports.acceptTradeOffer = onCall(withLocalizedErrors(async (request) => {
       // after another.
       const coinOffset = offer.coin_offset || 0;
       if (!Number.isInteger(coinOffset)) {
-        throw new HttpsError("failed-precondition", "ส่วนต่างเหรียญไม่ถูกต้อง");
+        throw new HttpsError("failed-precondition", "ส่วนต่างคอยน์ไม่ถูกต้อง");
       }
       let payerId = null;
       let amountToPay = 0;
@@ -197,7 +197,7 @@ exports.acceptTradeOffer = onCall(withLocalizedErrors(async (request) => {
         if (currentBalance < amountToPay) {
           throw new HttpsError(
             "failed-precondition",
-            "ยอดเหรียญของฝั่งที่ต้องจ่ายไม่เพียงพอ"
+            "ยอดคอยน์ของฝั่งที่ต้องจ่ายไม่เพียงพอ"
           );
         }
         newBalance = currentBalance - amountToPay;
@@ -220,7 +220,7 @@ exports.acceptTradeOffer = onCall(withLocalizedErrors(async (request) => {
           type: "escrow_lock",
           status: "success",
           reference_id: offerId,
-          description: "หักเหรียญเข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน",
+          description: "หักคอยน์เข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน",
           created_at: FieldValue.serverTimestamp(),
         });
       }
@@ -395,7 +395,7 @@ exports.confirmHandoverOtp = onCall(withLocalizedErrors(async (request) => {
           receiverRef = db.collection("users").doc(receiverId);
           const receiverSnap = await transaction.get(receiverRef);
           if (!receiverSnap.exists) {
-            throw new HttpsError("not-found", "ไม่พบบัญชีผู้รับเหรียญ");
+            throw new HttpsError("not-found", "ไม่พบบัญชีผู้รับคอยน์");
           }
           const currentBalance = receiverSnap.data().coins_balance || 0;
           newBalance = currentBalance + escrowCoins;
@@ -419,7 +419,7 @@ exports.confirmHandoverOtp = onCall(withLocalizedErrors(async (request) => {
             type: "escrow_release",
             status: "success",
             reference_id: txRef.id,
-            description: "ได้รับเหรียญจากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)",
+            description: "ได้รับคอยน์จากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)",
             created_at: FieldValue.serverTimestamp(),
           });
         }
@@ -525,7 +525,7 @@ exports.cancelAcceptedTrade = onCall(withLocalizedErrors(async (request) => {
         payerRef = db.collection("users").doc(payerId);
         const payerSnap = await transaction.get(payerRef);
         if (!payerSnap.exists) {
-          throw new HttpsError("not-found", "ไม่พบบัญชีผู้จ่ายเหรียญ");
+          throw new HttpsError("not-found", "ไม่พบบัญชีผู้จ่ายคอยน์");
         }
         const currentBalance = payerSnap.data().coins_balance || 0;
         newBalance = currentBalance + escrowCoins;
@@ -553,7 +553,7 @@ exports.cancelAcceptedTrade = onCall(withLocalizedErrors(async (request) => {
           type: "refund",
           status: "success",
           reference_id: txRef.id,
-          description: "คืนเหรียญจากระบบกองกลาง (ยกเลิกการแลกเปลี่ยน)",
+          description: "คืนคอยน์จากระบบกองกลาง (ยกเลิกการแลกเปลี่ยน)",
           created_at: FieldValue.serverTimestamp(),
         });
       }
@@ -574,7 +574,7 @@ exports.cancelAcceptedTrade = onCall(withLocalizedErrors(async (request) => {
         const msgRef = roomRef.collection("messages").doc();
         transaction.set(msgRef, {
           sender_id: "system",
-          content: `${callerName} ได้ยกเลิกการแลกเปลี่ยน ระบบได้ทำการคืนสิ่งของและเหรียญเรียบร้อยแล้ว`,
+          content: `${callerName} ได้ยกเลิกการแลกเปลี่ยน ระบบได้ทำการคืนสิ่งของและคอยน์เรียบร้อยแล้ว`,
           timestamp: FieldValue.serverTimestamp(),
           type: "system_cancel",
         });

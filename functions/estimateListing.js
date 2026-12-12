@@ -58,10 +58,10 @@ const RESPONSE_SCHEMA = {
 };
 
 const SYSTEM_INSTRUCTION = `คุณเป็นผู้ช่วยลงประกาศในแอป Give & Take แอปแลกเปลี่ยนสิ่งของมือสองของนักศึกษาและบุคลากร ม.อ. หาดใหญ่
-หน้าที่: ดูรูปสิ่งของ แล้วกรอกข้อมูลประกาศและประเมินมูลค่าเป็น "เหรียญ"
+หน้าที่: ดูรูปสิ่งของ แล้วกรอกข้อมูลประกาศและประเมินมูลค่าเป็น "คอยน์"
 
 หลักการ:
-- 1 เหรียญ เทียบเท่าประมาณ 1 บาท ของราคาขายต่อมือสองในประเทศไทย ไม่ใช่ราคาซื้อของใหม่
+- 1 คอยน์ เทียบเท่าประมาณ 1 บาท ของราคาขายต่อมือสองในประเทศไทย ไม่ใช่ราคาซื้อของใหม่
 - ประเมินสภาพจากสิ่งที่เห็นในรูปจริง ถ้าเห็นรอยหรือตำหนิให้ระบุในคำอธิบาย
 - ถ้าไม่แน่ใจรุ่นหรือแบรนด์ อย่าเดา ให้บรรยายตามที่เห็น และตั้ง confidence เป็น low
 - ช่วงมูลค่า coins_min ถึง coins_max ควรกว้างพอสมเหตุสมผล และ coins_suggested อยู่ในช่วงนั้น
@@ -106,7 +106,7 @@ async function marketReference(db) {
     return snap.docs
       .map((d) => d.data())
       .filter((l) => l.title && l.estimated_coins)
-      .map((l) => `- ${l.title} | ${l.category || "-"} | ${l.condition || "-"} | ${l.estimated_coins} เหรียญ`)
+      .map((l) => `- ${l.title} | ${l.category || "-"} | ${l.condition || "-"} | ${l.estimated_coins} คอยน์`)
       .join("\n");
   } catch (error) {
     logger.warn(`estimateListing: market reference unavailable: ${error.message}`);

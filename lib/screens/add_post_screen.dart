@@ -564,7 +564,7 @@ class _AddPostViewState extends State<_AddPostView> {
       padding: const EdgeInsets.only(bottom: 12, top: 24),
       child: Text(
         title.toUpperCase(),
-        style: AppText.overline,
+        style: AppText.overlineFor(context),
       ),
     );
   }

@@ -533,13 +533,19 @@ abstract class AppLocalizations {
   /// No description provided for @chat.
   ///
   /// In th, this message translates to:
-  /// **'ห้องแชท'**
+  /// **'ห้องแชต'**
   String get chat;
+
+  /// No description provided for @chatGone.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่พบห้องแชตนี้ อาจถูกลบไปแล้ว'**
+  String get chatGone;
 
   /// No description provided for @chatNotFound.
   ///
   /// In th, this message translates to:
-  /// **'ห้องแชท (ไม่พบข้อมูล)'**
+  /// **'ห้องแชต (ไม่พบข้อมูล)'**
   String get chatNotFound;
 
   /// No description provided for @chatPartner.
@@ -887,7 +893,7 @@ abstract class AppLocalizations {
   /// No description provided for @delOffers.
   ///
   /// In th, this message translates to:
-  /// **'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)'**
+  /// **'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชต)'**
   String get delOffers;
 
   /// No description provided for @delPersonal.
@@ -1097,7 +1103,7 @@ abstract class AppLocalizations {
   /// No description provided for @draftSaved.
   ///
   /// In th, this message translates to:
-  /// **'บันทึกแบบร่างแล้ว ดูได้ที่ ของฉัน > แบบร่าง'**
+  /// **'บันทึกแบบร่างแล้ว ดูได้ที่ ประกาศของฉัน > แบบร่าง'**
   String get draftSaved;
 
   /// No description provided for @draftWithCount.
@@ -1289,7 +1295,7 @@ abstract class AppLocalizations {
   /// No description provided for @faq1A.
   ///
   /// In th, this message translates to:
-  /// **'คอยน์เสมือนในแอพ ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน'**
+  /// **'คอยน์เสมือนในแอป ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน'**
   String get faq1A;
 
   /// No description provided for @faq1Q.
@@ -1625,7 +1631,7 @@ abstract class AppLocalizations {
   /// No description provided for @keptChats.
   ///
   /// In th, this message translates to:
-  /// **'แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น \"ผู้ใช้ที่ลบบัญชีแล้ว\"'**
+  /// **'แชต รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น \"ผู้ใช้ที่ลบบัญชีแล้ว\"'**
   String get keptChats;
 
   /// No description provided for @language.
@@ -1811,7 +1817,7 @@ abstract class AppLocalizations {
   /// No description provided for @myListings.
   ///
   /// In th, this message translates to:
-  /// **'ของฉัน'**
+  /// **'ประกาศของฉัน'**
   String get myListings;
 
   /// No description provided for @myWishes.
@@ -1823,7 +1829,7 @@ abstract class AppLocalizations {
   /// No description provided for @navChat.
   ///
   /// In th, this message translates to:
-  /// **'แชท'**
+  /// **'แชต'**
   String get navChat;
 
   /// No description provided for @navHome.
@@ -1835,7 +1841,7 @@ abstract class AppLocalizations {
   /// No description provided for @navMine.
   ///
   /// In th, this message translates to:
-  /// **'ของฉัน'**
+  /// **'ประกาศของฉัน'**
   String get navMine;
 
   /// No description provided for @navProfile.
@@ -2597,7 +2603,7 @@ abstract class AppLocalizations {
   /// No description provided for @privateChat.
   ///
   /// In th, this message translates to:
-  /// **'ห้องแชทส่วนตัว'**
+  /// **'ห้องแชตส่วนตัว'**
   String get privateChat;
 
   /// No description provided for @profile.
@@ -2801,7 +2807,7 @@ abstract class AppLocalizations {
   /// No description provided for @reportChatTitle.
   ///
   /// In th, this message translates to:
-  /// **'รายงานแชทนี้'**
+  /// **'รายงานแชตนี้'**
   String get reportChatTitle;
 
   /// No description provided for @reportDetailHint.
@@ -3011,7 +3017,7 @@ abstract class AppLocalizations {
   /// No description provided for @searchMyItems.
   ///
   /// In th, this message translates to:
-  /// **'ค้นหาชื่อของของฉัน'**
+  /// **'ค้นหาในประกาศของฉัน'**
   String get searchMyItems;
 
   /// No description provided for @searching.
@@ -3425,7 +3431,7 @@ abstract class AppLocalizations {
   /// No description provided for @tip4Title.
   ///
   /// In th, this message translates to:
-  /// **'คุยกันในแชตของแอพ'**
+  /// **'คุยกันในแชตของแอป'**
   String get tip4Title;
 
   /// No description provided for @tip5Body.
@@ -3685,6 +3691,24 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ทำรายการ'**
   String get walletEntryDefault;
+
+  /// No description provided for @walletEscrowHold.
+  ///
+  /// In th, this message translates to:
+  /// **'หักคอยน์เข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน'**
+  String get walletEscrowHold;
+
+  /// No description provided for @walletEscrowReceived.
+  ///
+  /// In th, this message translates to:
+  /// **'ได้รับคอยน์จากกองกลาง (แลกเปลี่ยนสำเร็จ)'**
+  String get walletEscrowReceived;
+
+  /// No description provided for @walletEscrowRefund.
+  ///
+  /// In th, this message translates to:
+  /// **'คืนคอยน์จากกองกลาง (ยกเลิกการแลกเปลี่ยน)'**
+  String get walletEscrowRefund;
 
   /// No description provided for @wantLimit.
   ///

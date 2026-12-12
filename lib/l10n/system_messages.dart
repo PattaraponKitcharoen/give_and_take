@@ -22,7 +22,7 @@ String chatText(AppLocalizations t, String content) {
   if ((r = m(r'^(.+) ได้ตกลงรับข้อเสนอแลกเปลี่ยนแล้ว$')) != null) {
     return t.sysOfferAccepted(r!.group(1)!);
   }
-  if ((r = m(r'^(.+) ได้ยกเลิกการแลกเปลี่ยน ระบบได้ทำการคืนสิ่งของและเหรียญเรียบร้อยแล้ว$')) !=
+  if ((r = m(r'^(.+) ได้ยกเลิกการแลกเปลี่ยน ระบบได้ทำการคืนสิ่งของและ(?:เหรียญ|คอยน์)เรียบร้อยแล้ว$')) !=
       null) {
     return t.sysTradeCancelled(r!.group(1)!);
   }
@@ -31,5 +31,17 @@ String chatText(AppLocalizations t, String content) {
     'อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก' => t.sysAccountDeleted,
     'ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่' => t.sysNewOffer,
     _ => content,
+  };
+}
+
+/// Coin history descriptions are stored in Thai (old ones say เหรียญ,
+/// newer ones คอยน์). Shows the known ones in the reader's language.
+String walletText(AppLocalizations t, String description) {
+  final d = description.replaceAll('เหรียญ', 'คอยน์');
+  return switch (d) {
+    'หักคอยน์เข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน' => t.walletEscrowHold,
+    'ได้รับคอยน์จากระบบกองกลาง (แลกเปลี่ยนสำเร็จ)' => t.walletEscrowReceived,
+    'คืนคอยน์จากระบบกองกลาง (ยกเลิกการแลกเปลี่ยน)' => t.walletEscrowRefund,
+    _ => d,
   };
 }
