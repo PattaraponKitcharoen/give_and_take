@@ -691,7 +691,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get fillEmailPassword => 'กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน';
 
   @override
-  String get filterAccepted => 'ตอบรับแล้ว';
+  String get filterAccepted => 'ตอบรับ';
 
   @override
   String get filterActiveTrades => 'กำลังแลก';
@@ -700,7 +700,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get filterAll => 'ทั้งหมด';
 
   @override
-  String get filterCancelled => 'ยกเลิกแล้ว';
+  String get filterCancelled => 'ยกเลิก';
 
   @override
   String get filterCompleted => 'สำเร็จแล้ว';
@@ -709,7 +709,7 @@ class AppLocalizationsTh extends AppLocalizations {
   String get filterPending => 'รอตอบ';
 
   @override
-  String get filterRejected => 'ถูกปฏิเสธ';
+  String get filterRejected => 'ปฏิเสธ';
 
   @override
   String get filterUnread => 'ยังไม่อ่าน';

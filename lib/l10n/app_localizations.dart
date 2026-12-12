@@ -1373,7 +1373,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterAccepted.
   ///
   /// In th, this message translates to:
-  /// **'ตอบรับแล้ว'**
+  /// **'ตอบรับ'**
   String get filterAccepted;
 
   /// No description provided for @filterActiveTrades.
@@ -1391,7 +1391,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterCancelled.
   ///
   /// In th, this message translates to:
-  /// **'ยกเลิกแล้ว'**
+  /// **'ยกเลิก'**
   String get filterCancelled;
 
   /// No description provided for @filterCompleted.
@@ -1409,7 +1409,7 @@ abstract class AppLocalizations {
   /// No description provided for @filterRejected.
   ///
   /// In th, this message translates to:
-  /// **'ถูกปฏิเสธ'**
+  /// **'ปฏิเสธ'**
   String get filterRejected;
 
   /// No description provided for @filterUnread.
