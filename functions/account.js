@@ -45,9 +45,20 @@ function storagePathOf(url) {
   return m && /firebasestorage\.googleapis\.com/.test(url) ? decodeURIComponent(m[1]) : null;
 }
 
+/**
+ * Deletes Storage files by download URL. Also takes entries of a listing's
+ * images array as stored: {url, isCamera} maps, or plain URL strings on
+ * listings saved before that format.
+ */
 async function deleteFiles(urls) {
-  const paths = [...new Set(urls.map(storagePathOf).filter(Boolean))];
-  await Promise.all(paths.map(async (p) => {
+  await deletePaths(urls
+    .map((u) => (u && typeof u === "object" ? u.url : u))
+    .map(storagePathOf));
+}
+
+/** Deletes Storage files by path; missing files and failures are skipped. */
+async function deletePaths(paths) {
+  await Promise.all([...new Set(paths.filter(Boolean))].map(async (p) => {
     try {
       await admin.storage().bucket().file(p).delete({ ignoreNotFound: true });
     } catch (e) {
@@ -212,6 +223,6 @@ exports.onUserProfileCreated = onDocumentCreated("users/{uid}", async (event) =>
 });
 
 exports._internal = {
-  emailHash, storagePathOf, deleteFiles, cancelPendingOffer, deleteAccountData, activeTradeCount, deleteAccountCompletely,
+  emailHash, storagePathOf, deleteFiles, deletePaths, cancelPendingOffer, deleteAccountData, activeTradeCount, deleteAccountCompletely,
   RECENT_LOGIN_SECONDS, DELETED_NAME,
 };

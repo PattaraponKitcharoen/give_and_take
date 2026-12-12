@@ -217,8 +217,7 @@ exports.adminModerate = onCall(async (request) => {
     }
     // Deleting the listing also clears its vector and matches (matching.js).
     await ref.delete();
-    const images = Array.isArray(l.images) ? l.images.map((i) => (typeof i === "string" ? i : i && i.url)) : [];
-    await account.deleteFiles([l.thumbnail_url, ...images]);
+    await account.deleteFiles([l.thumbnail_url, ...(Array.isArray(l.images) ? l.images : [])]);
     await sendPush(targetUserId, "listing_deleted", { item: l.title, reason },
       { type: "listing_deleted" });
   }

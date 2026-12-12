@@ -96,7 +96,9 @@ function seed() {
     "users/A": { name: "Alice", email: "alice@test.dev", tel: "081", bio: "hi", status: "active", coins_balance: 700,
       profile_img_url: url("profile_images/a.jpg"), fcm_token: "tok", owner_rating_scores: 4.5, owner_rating_count: 2, created_at: ts(1) },
     "users/B": { name: "Bob", status: "active", coins_balance: 1000 },
-    "listings/LA": { owner_id: "A", status: "active", title: "mat", thumbnail_url: url("listing_images/la.jpg"), images: [url("listing_images/la.jpg"), url("listing_images/la2.jpg")] },
+    "listings/LA": { owner_id: "A", status: "active", title: "mat", thumbnail_url: url("listing_images/la.jpg"), images: [{ url: url("listing_images/la.jpg"), isCamera: true }, { url: url("listing_images/la2.jpg"), isCamera: false }] },
+    // Listings saved before the {url, isCamera} format kept plain URL strings.
+    "listings/LA_old": { owner_id: "A", status: "active", title: "old format", thumbnail_url: url("listing_images/lo.jpg"), images: [url("listing_images/lo.jpg"), url("listing_images/lo2.jpg")] },
     "listings/LA_done": { owner_id: "A", status: "completed", title: "old", owner_name: "Alice", owner_profile_img: "p" },
     "listings/LA_banned": { owner_id: "A", status: "banned", title: "x" },
     "listings/LB": { owner_id: "B", status: "active", title: "headphones" },
@@ -142,10 +144,11 @@ const check = (name, ok, detail) => { if (!ok) fail++; console.log((ok ? "PASS" 
       u.bio === undefined && u.fcm_token === undefined && u.profile_img_url === undefined && u.deleted_at === "TS", JSON.stringify(u));
   check("ACC-08 keeps the rating history", u.owner_rating_scores === 4.5 && u.owner_rating_count === 2, JSON.stringify(u));
   check("ACC-09 untraded listings are deleted, traded ones anonymised",
-    !store["listings/LA"] && !store["listings/LA_banned"] && store["listings/LA_done"].owner_name === DELETED_NAME &&
+    !store["listings/LA"] && !store["listings/LA_old"] && !store["listings/LA_banned"] && store["listings/LA_done"].owner_name === DELETED_NAME &&
       store["listings/LA_done"].owner_profile_img === "" && store["listings/LB"], "");
   check("ACC-10 photos of deleted listings and the profile photo are removed",
-    ["profile_images/a.jpg", "listing_images/la.jpg", "listing_images/la2.jpg"].every((p) => deletedFiles.includes(p)) && deletedFiles.length === 3,
+    ["profile_images/a.jpg", "listing_images/la.jpg", "listing_images/la2.jpg", "listing_images/lo.jpg", "listing_images/lo2.jpg"]
+      .every((p) => deletedFiles.includes(p)) && deletedFiles.length === 5,
     JSON.stringify(deletedFiles));
   check("ACC-11 own wants and matches go, others' stay",
     !store["wants/W1"] && store["wants/W2"] && !store["matches/M1"] && store["matches/M2"], "");

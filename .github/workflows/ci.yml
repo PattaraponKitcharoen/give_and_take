@@ -51,6 +51,7 @@ jobs:
       - run: node test/account.offline.test.js
       - run: node test/publicProfile.offline.test.js
       - run: node test/listingScan.offline.test.js
+      - run: node test/listingPhotos.offline.test.js
       # Rules, against the Firestore emulator (needs Java). demo-* project
       # ids never touch a real project, so no credentials are involved.
       - uses: actions/setup-java@v4

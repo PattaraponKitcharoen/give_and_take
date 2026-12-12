@@ -912,6 +912,9 @@ exports.adminModerate = reports.adminModerate;
 // AI check of each listing after it's posted, for the admin web: listingScan.js
 exports.onListingWrittenForScan = require("./listingScan").onListingWrittenForScan;
 
+// Deletes photos a listing no longer uses (deleted, or dropped in an edit): listingPhotos.js
+exports.onListingWrittenCleanPhotos = require("./listingPhotos").onListingWrittenCleanPhotos;
+
 // Push for new chat messages: chatPush.js
 exports.onChatMessageCreated = require("./chatPush").onChatMessageCreated;
 

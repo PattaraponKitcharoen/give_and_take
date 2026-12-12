@@ -68,7 +68,7 @@ let cancelled = [];
 let filesDeleted = [];
 const accountMock = {
   cancelPendingOffer: async (o, msg) => { cancelled.push([o.id, msg]); delete store[o.ref.path]; },
-  deleteFiles: async (urls) => { filesDeleted.push(...urls.filter(Boolean)); },
+  deleteFiles: async (urls) => { filesDeleted.push(...urls.filter(Boolean).map((u) => (typeof u === "object" ? u.url : u))); },
   activeTradeCount: async (uid) => activeTrades[uid] || 0,
   deleteAccountCompletely: async (uid) => { deleted.push(uid); },
 };
