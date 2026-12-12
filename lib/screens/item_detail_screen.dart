@@ -825,7 +825,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         MaterialPageRoute(
             builder: (context) => UserProfileScreen(userId: listing.ownerId)));
 
-    // The whole card opens the owner's profile, same as View Profile.
+    // The whole card opens the owner's profile.
     return Container(
       decoration: BoxDecoration(
         color: AppColors.surface,
@@ -929,26 +929,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 .copyWith(color: AppColors.ink, fontSize: 13)),
                       ],
                     ),
-                  )
+                  ),
+                  // Hints that the card opens the owner's profile.
+                  const Padding(
+                    padding: EdgeInsets.only(left: 4, top: 2),
+                    child: Icon(Icons.chevron_right_rounded,
+                        color: AppColors.inkTertiary, size: 22),
+                  ),
                 ],
               );
             },
           ),
-          const SizedBox(height: 12),
-          SizedBox(
-            width: double.infinity,
-            child: OutlinedButton.icon(
-              onPressed: openProfile,
-              icon: const Icon(Icons.person_outline_rounded,
-                  size: 17, color: AppColors.ink),
-              label: Text('View Profile',
-                  style: AppText.label.copyWith(fontSize: 14)),
-              style: OutlinedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  backgroundColor: AppColors.surfaceMuted,
-                  side: BorderSide.none),
-            ),
-          )
         ],
       ),
           ),
