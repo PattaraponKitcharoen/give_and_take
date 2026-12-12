@@ -16,6 +16,7 @@ import '../widgets/ui/app_dialog.dart';
 import 'delete_account_screen.dart';
 import 'edit_profile_screen.dart';
 import 'safety_tips_screen.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 import '../cubits/locale/locale_cubit.dart';
@@ -304,17 +305,15 @@ class _SettingsViewState extends State<_SettingsView>
               ]),
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
-                child: Text(
-                    context.l10n.alwaysSentNote,
-                    style: AppText.caption),
+                child:
+                    Text(context.l10n.alwaysSentNote, style: AppText.caption),
               ),
               _SectionLabel(context.l10n.privacySafety),
               _Group(children: [
                 _Row(
                   icon: Icons.location_on_outlined,
                   title: context.l10n.yourLocation,
-                  subtitle:
-                      context.l10n.yourLocationNote,
+                  subtitle: context.l10n.yourLocationNote,
                   showChevron: false,
                 ),
                 _Row(
@@ -331,6 +330,15 @@ class _SettingsViewState extends State<_SettingsView>
               _SectionLabel(context.l10n.help),
               _Group(children: [
                 _Row(
+                  key: const Key('settings-how-to'),
+                  icon: Icons.lightbulb_outline_rounded,
+                  title: context.l10n.howToUse,
+                  subtitle: context.l10n.howToUseSubtitle,
+                  // Back on the tabs, the welcome pages and every tour
+                  // start over (MainLayout listens for this).
+                  onTap: () => context.read<OnboardingCubit>().replayAll(),
+                ),
+                _Row(
                   key: const Key('settings-contact'),
                   icon: Icons.support_agent_rounded,
                   title: context.l10n.contactTeam,
@@ -339,8 +347,8 @@ class _SettingsViewState extends State<_SettingsView>
                       Uri(
                         scheme: 'mailto',
                         path: supportEmail,
-                        query: 'subject=${Uri.encodeComponent(
-                            '${context.l10n.supportSubject}${state.version.isEmpty ? '' : ' (v${state.version})'}')}',
+                        query:
+                            'subject=${Uri.encodeComponent('${context.l10n.supportSubject}${state.version.isEmpty ? '' : ' (v${state.version})'}')}',
                       ),
                       external: true),
                 ),

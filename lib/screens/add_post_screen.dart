@@ -21,6 +21,9 @@ import '../widgets/ui/primary_button.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/app_dialog.dart';
+import '../widgets/ui/coach_tour.dart';
+import '../onboarding/tours.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 
@@ -134,6 +137,11 @@ class _AddPostViewState extends State<_AddPostView> {
       ];
     }
     _initialSignature = _signature();
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      // Past the page transition.
+      await Future<void>.delayed(const Duration(milliseconds: 450));
+      if (mounted) await maybeRunTour(context, Guide.tourAddPost);
+    });
   }
 
   String _signature() => [
@@ -180,9 +188,7 @@ class _AddPostViewState extends State<_AddPostView> {
     final ok = await context.read<DraftsCubit>().save(_currentDraft());
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(ok
-            ? L10n.t.draftSaved
-            : L10n.t.draftSaveFailed),
+        content: Text(ok ? L10n.t.draftSaved : L10n.t.draftSaveFailed),
         backgroundColor: ok ? primaryTeal : AppColors.danger,
         behavior: SnackBarBehavior.floating));
     if (ok) Navigator.pop(context);
@@ -205,7 +211,9 @@ class _AddPostViewState extends State<_AddPostView> {
         actions: [
           AppDialogButton.primary(
             key: const Key('draft-save'),
-            label: editingDraft ? context.l10n.saveChanges : context.l10n.saveDraft,
+            label: editingDraft
+                ? context.l10n.saveChanges
+                : context.l10n.saveDraft,
             onPressed: () => Navigator.pop(dialogContext, 'save'),
           ),
           AppDialogButton.secondary(
@@ -215,7 +223,9 @@ class _AddPostViewState extends State<_AddPostView> {
           ),
           AppDialogButton.quiet(
             key: const Key('draft-discard'),
-            label: editingDraft ? context.l10n.discardChanges : context.l10n.discard,
+            label: editingDraft
+                ? context.l10n.discardChanges
+                : context.l10n.discard,
             color: AppColors.danger,
             onPressed: () => Navigator.pop(dialogContext, 'discard'),
           ),
@@ -273,7 +283,6 @@ class _AddPostViewState extends State<_AddPostView> {
     );
   }
 
-
   Future<void> _submitPost() async {
     bool isVerified = await context.read<AuthRepository>().isEmailVerified();
     if (!mounted) return;
@@ -281,8 +290,7 @@ class _AddPostViewState extends State<_AddPostView> {
     if (!isVerified) {
       showEmailVerificationDialog(
         context,
-        message:
-            context.l10n.verifyEmailToPost,
+        message: context.l10n.verifyEmailToPost,
         themeColor: primaryTeal,
       );
       return;
@@ -405,8 +413,7 @@ class _AddPostViewState extends State<_AddPostView> {
         if (state is ListingEstimateSuccess) {
           _applyEstimate(state.estimate);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: Text(
-                  context.l10n.aiFilled),
+              content: Text(context.l10n.aiFilled),
               backgroundColor: primaryTeal,
               behavior: SnackBarBehavior.floating));
         } else if (state is ListingEstimateError) {
@@ -441,8 +448,7 @@ class _AddPostViewState extends State<_AddPostView> {
                       strokeWidth: 2, color: aiColor)),
               const SizedBox(width: 12),
               Expanded(
-                  child: Text(
-                      context.l10n.aiWorking,
+                  child: Text(context.l10n.aiWorking,
                       style: const TextStyle(
                           color: aiColor,
                           fontSize: 13.5,
@@ -479,7 +485,8 @@ class _AddPostViewState extends State<_AddPostView> {
                   Expanded(
                     child: Text(
                         e.hasPrice
-                            ? context.l10n.aiSuggests(e.coinsSuggested, e.coinsMin, e.coinsMax)
+                            ? context.l10n.aiSuggests(
+                                e.coinsSuggested, e.coinsMin, e.coinsMax)
                             : context.l10n.aiNoEstimate,
                         style: AppText.label
                             .copyWith(color: aiColor, fontSize: 14.5)),
@@ -608,7 +615,8 @@ class _AddPostViewState extends State<_AddPostView> {
                   onPressed: _onBack),
             ),
           ),
-          title: Text(widget.draft != null ? context.l10n.draft : context.l10n.addItem,
+          title: Text(
+              widget.draft != null ? context.l10n.draft : context.l10n.addItem,
               style: AppText.subtitle),
           actions: [
             TextButton(
@@ -626,15 +634,18 @@ class _AddPostViewState extends State<_AddPostView> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               _buildSectionTitle(context.l10n.photos),
-              MultiImagePickerWidget(
-                images: _pickedImages,
-                onChanged: (updated) {
-                  setState(() => _pickedImages = updated);
-                  context.read<ListingEstimateCubit>().reset();
-                },
-                primaryColor: primaryTeal,
+              CoachTarget(
+                id: 'post.photos',
+                child: MultiImagePickerWidget(
+                  images: _pickedImages,
+                  onChanged: (updated) {
+                    setState(() => _pickedImages = updated);
+                    context.read<ListingEstimateCubit>().reset();
+                  },
+                  primaryColor: primaryTeal,
+                ),
               ),
-              _buildAiAssist(),
+              CoachTarget(id: 'post.ai', child: _buildAiAssist()),
               _buildSectionTitle(context.l10n.itemDetails),
               TextField(
                   controller: _titleController,
@@ -695,7 +706,8 @@ class _AddPostViewState extends State<_AddPostView> {
                   bool isSelected = _selectedCondition == condition;
                   return ChoiceChip(
                     key: Key('condition-$condition'),
-                    label: Text(optionLabel(context, condition)), selected: isSelected,
+                    label: Text(optionLabel(context, condition)),
+                    selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
                         setState(() => _selectedCondition = condition);
@@ -730,24 +742,26 @@ class _AddPostViewState extends State<_AddPostView> {
                         size: 16, color: primaryTeal),
                     const SizedBox(width: 8),
                     Expanded(
-                        child: Text(
-                            context.l10n.conditionTip,
+                        child: Text(context.l10n.conditionTip,
                             style: AppText.caption
                                 .copyWith(color: AppColors.primaryDark))),
                   ],
                 ),
               ),
               _buildSectionTitle(context.l10n.estimatedValue),
-              TextField(
-                controller: _coinsController,
-                keyboardType: TextInputType.number,
-                decoration: _buildInputDecoration(
-                    context.l10n.estimatedValueCoins, Icons.monetization_on_outlined),
+              CoachTarget(
+                id: 'post.value',
+                child: TextField(
+                  controller: _coinsController,
+                  keyboardType: TextInputType.number,
+                  decoration: _buildInputDecoration(
+                      context.l10n.estimatedValueCoins,
+                      Icons.monetization_on_outlined),
+                ),
               ),
               Padding(
                 padding: const EdgeInsets.only(top: 8, left: 4),
-                child: Text(
-                    context.l10n.estimatedValueHint,
+                child: Text(context.l10n.estimatedValueHint,
                     style: AppText.caption),
               ),
               _buildSectionTitle(context.l10n.pickupLocation),

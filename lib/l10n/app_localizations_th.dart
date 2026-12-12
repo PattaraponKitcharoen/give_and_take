@@ -752,6 +752,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get giveCoins => 'แถมคอยน์';
 
   @override
+  String get gotIt => 'เข้าใจแล้ว';
+
+  @override
   String get gpsOff => 'กรุณาเปิดบริการตำแหน่ง (GPS) ในเครื่องของคุณ';
 
   @override
@@ -773,6 +776,12 @@ class AppLocalizationsTh extends AppLocalizations {
   String hoursAgo(int n) {
     return '$n ชม.ที่แล้ว';
   }
+
+  @override
+  String get howToUse => 'วิธีใช้งาน';
+
+  @override
+  String get howToUseSubtitle => 'ดูหน้าแนะนำและทัวร์แต่ละหน้าอีกครั้ง';
 
   @override
   String get iAgreeTo => 'ฉันยอมรับ';
@@ -968,6 +977,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String newMatches(int n) {
     return '$n แมตช์ใหม่';
   }
+
+  @override
+  String get next => 'ถัดไป';
 
   @override
   String get noAccountForEmail => 'ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้';
@@ -1645,7 +1657,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get signUpWithGoogle => 'สมัครด้วย Google';
 
   @override
+  String get skipAll => 'ข้ามทั้งหมด';
+
+  @override
   String get skipForNow => 'ข้ามไปก่อน';
+
+  @override
+  String get skipGuide => 'ข้ามคู่มือ';
 
   @override
   String get somethingWrong => 'เกิดข้อผิดพลาด';
@@ -1667,6 +1685,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get startConversation => 'เริ่มการสนทนาได้เลย';
+
+  @override
+  String get startTour => 'เริ่มทัวร์แนะนำ';
 
   @override
   String get statusActive => 'กำลังประกาศ';
@@ -1832,10 +1853,153 @@ class AppLocalizationsTh extends AppLocalizations {
   String get tip5Title => 'เจออะไรแปลกๆ ให้รายงาน';
 
   @override
+  String get tipHandoverBody =>
+      'คอยน์ส่วนต่าง (ถ้ามี) ถูกพักไว้ที่กองกลางแล้ว ตอนเจอกัน ตรวจของให้เรียบร้อย บอกรหัสของคุณให้อีกฝ่าย แล้วกรอกรหัสของอีกฝ่าย ยืนยันครบทั้งสองฝั่งดีลจึงจะจบ ถ้ายกเลิกก่อนนั้น คอยน์จะคืนเต็มจำนวน';
+
+  @override
+  String get tipHandoverTitle => 'ตกลงกันแล้ว ต่อไปคือนัดเจอ';
+
+  @override
+  String get tipOfferCoinsBody =>
+      'ถ้าของของคุณมีมูลค่าน้อยกว่า เลือก \"แถมคอยน์\" เพื่อจ่ายส่วนต่าง ถ้ามากกว่า เลือก \"ขอคอยน์เพิ่ม\" ถ้าพอๆ กัน เลือก \"แลกของเท่านั้น\"';
+
+  @override
+  String get tipOfferCoinsTitle => 'เลือกแบบไหนดี';
+
+  @override
   String get tooManyAttempts => 'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่';
 
   @override
   String get tooManyLogins => 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณาลองใหม่ภายหลัง';
+
+  @override
+  String get tourChatsFiltersBody =>
+      'ยังไม่อ่าน: มีข้อความใหม่\nกำลังแลก: ดีลที่ยังคุยอยู่\nสำเร็จแล้ว: ดีลที่จบแล้ว';
+
+  @override
+  String get tourChatsFiltersTitle => 'แยกห้องแชต';
+
+  @override
+  String get tourChatsRoomBody =>
+      'กดเพื่อเข้าไปคุย ในห้องมีการ์ดข้อเสนอ\nให้ตอบรับ ต่อรอง หรือปฏิเสธ\nปัดไปทางซ้ายเพื่อลบห้อง';
+
+  @override
+  String get tourChatsRoomTitle => 'ห้องแชตของดีล';
+
+  @override
+  String get tourDone => 'เสร็จแล้ว';
+
+  @override
+  String get tourHomeCategoriesBody =>
+      'กดเพื่อกรองตามหมวด เลือกได้หลายหมวด\n\"รายการโปรด\" คือของที่คุณกดหัวใจไว้\nกด \"ดูทั้งหมด\" เพื่อดูทุกหมวด';
+
+  @override
+  String get tourHomeCategoriesTitle => 'หมวดหมู่';
+
+  @override
+  String get tourHomeItemBody =>
+      'ตัวเลขบนรูปคือมูลค่า (คอยน์) และระยะทาง\nกดการ์ดเพื่อดูรายละเอียดและยื่นข้อเสนอ\nกดหัวใจเพื่อเก็บไว้ดูทีหลัง';
+
+  @override
+  String get tourHomeItemTitle => 'ประกาศ';
+
+  @override
+  String get tourHomeSearchBody =>
+      'พิมพ์ชื่อของที่อยากได้ เพื่อค้นหาจากทุกประกาศ';
+
+  @override
+  String get tourHomeSearchTitle => 'ค้นหาสิ่งของ';
+
+  @override
+  String get tourHomeSortBody =>
+      'เรียงตามโพสต์ล่าสุด หรือใกล้ฉันที่สุด\nหรือราคาประเมิน น้อยไปมาก / มากไปน้อย';
+
+  @override
+  String get tourHomeSortTitle => 'จัดเรียง';
+
+  @override
+  String get tourItemMoreBody =>
+      'ประกาศหรือผู้ใช้ดูไม่ปลอดภัย?\nรายงานได้ที่นี่ เราจะไม่บอกว่าใครรายงาน';
+
+  @override
+  String get tourItemMoreTitle => 'แจ้งปัญหา';
+
+  @override
+  String get tourItemOfferBody =>
+      'เลือกของของคุณไปแลก\nปรับส่วนต่างด้วยคอยน์ได้\nแล้วระบบจะเปิดห้องแชตกับเจ้าของให้';
+
+  @override
+  String get tourItemOfferTitle => 'ยื่นข้อเสนอ';
+
+  @override
+  String get tourItemValueBody =>
+      'มูลค่าเป็นคอยน์ ลองเทียบกับของของคุณ\nเพื่อดูว่าต้องแถมหรือขอคอยน์เพิ่มไหม';
+
+  @override
+  String get tourItemValueTitle => 'มูลค่าของชิ้นนี้';
+
+  @override
+  String get tourListingsFiltersBody =>
+      'กำลังประกาศ: คนอื่นเห็นและยื่นข้อเสนอได้\nกำลังแลก: ตกลงดีลแล้ว รอส่งมอบ\nแบบร่าง: บันทึกไว้ ยังไม่ได้โพสต์';
+
+  @override
+  String get tourListingsFiltersTitle => 'แยกตามสถานะ';
+
+  @override
+  String get tourListingsItemBody =>
+      'กดที่การ์ดเพื่อแก้ไขรูป รายละเอียด\nมูลค่า หรือลบประกาศ';
+
+  @override
+  String get tourListingsItemTitle => 'แก้ไขประกาศ';
+
+  @override
+  String get tourNavAddBody =>
+      'กด + เพื่อลงของที่อยากแลก\nถ่ายรูปแล้วให้ AI ช่วยกรอกได้เลย';
+
+  @override
+  String get tourNavAddTitle => 'ลงของ';
+
+  @override
+  String get tourPostAiBody =>
+      'เพิ่มรูปแล้วกดที่นี่\nAI จะกรอกชื่อ รายละเอียด หมวดหมู่ สภาพ\nและประเมินมูลค่าให้ แก้ต่อเองได้ทุกช่อง';
+
+  @override
+  String get tourPostAiTitle => 'ให้ AI ช่วยกรอก';
+
+  @override
+  String get tourPostPhotosBody =>
+      'เพิ่มได้สูงสุด 6 รูป จากกล้องหรืออัลบั้ม\nกดค้างแล้วลากเพื่อสลับลำดับ\nรูปแรกคือรูปหน้าปก';
+
+  @override
+  String get tourPostPhotosTitle => 'รูปสิ่งของ';
+
+  @override
+  String get tourPostValueBody =>
+      'ประมาณ 1 คอยน์ต่อ 1 บาทของราคามือสอง\nใช้เทียบว่าการแลกยุติธรรมไหม';
+
+  @override
+  String get tourPostValueTitle => 'มูลค่า (คอยน์)';
+
+  @override
+  String get tourProfileCoinsBody =>
+      'ใช้จ่ายส่วนต่างตอนแลก\nกดเพื่อดูประวัติคอยน์เข้า-ออก';
+
+  @override
+  String get tourProfileCoinsTitle => 'คอยน์ของคุณ';
+
+  @override
+  String get tourProfileRatingBody =>
+      'หลังแลกเสร็จ ทั้งสองฝ่ายรีวิวกันได้\nคะแนนดีทำให้คนอยากแลกกับคุณ';
+
+  @override
+  String get tourProfileRatingTitle => 'คะแนนรีวิว';
+
+  @override
+  String get tourProfileSettingsBody =>
+      'แก้โปรไฟล์ เปลี่ยนภาษา ตั้งการแจ้งเตือน\nดูคู่มือนี้อีกครั้ง และติดต่อทีมงาน';
+
+  @override
+  String get tourProfileSettingsTitle => 'ตั้งค่า';
 
   @override
   String get trade => 'การแลกเปลี่ยน';
@@ -1986,6 +2150,27 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get weakPassword => 'รหัสผ่านอ่อนเกินไป (ต้อง 6 ตัวอักษรขึ้นไป)';
+
+  @override
+  String get welcomeMeetBody =>
+      'เมื่อตกลงกัน คอยน์จะพักไว้ที่กองกลางก่อน\nตอนเจอกันให้แลกรหัส 6 หลักกัน\nดีลจึงจะจบ และคอยน์ถึงมือผู้รับ';
+
+  @override
+  String get welcomeMeetTitle => 'นัดเจอ แล้วยืนยันด้วยรหัส';
+
+  @override
+  String get welcomeOfferBody =>
+      'เลือกของของคุณไปแลกกับของที่ชอบ\nถ้ามูลค่าไม่เท่ากัน แถมหรือขอคอยน์เพิ่มได้\nหรือบอกสิ่งที่อยากได้ ให้ระบบหาคู่แลกให้';
+
+  @override
+  String get welcomeOfferTitle => 'ยื่นข้อเสนอแลก';
+
+  @override
+  String get welcomePostBody =>
+      'ถ่ายรูปของที่ไม่ได้ใช้แล้ว\nให้ AI ช่วยกรอกข้อมูล\nและประเมินมูลค่าเป็นคอยน์';
+
+  @override
+  String get welcomePostTitle => 'ลงของที่ไม่ได้ใช้';
 
   @override
   String get whatDoYouWant => 'อยากได้อะไร';

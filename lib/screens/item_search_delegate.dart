@@ -39,7 +39,8 @@ class ItemSearchDelegate extends SearchDelegate<String> {
   @override
   Widget? buildLeading(BuildContext context) {
     return IconButton(
-      icon: const Icon(Icons.arrow_back_ios_new_rounded, color: AppColors.inkTertiary),
+      icon: const Icon(Icons.arrow_back_ios_new_rounded,
+          color: AppColors.inkTertiary),
       onPressed: () {
         close(context, ''); // ปิดหน้าต่างค้นหา
       },
@@ -61,7 +62,10 @@ class ItemSearchDelegate extends SearchDelegate<String> {
           children: [
             const Icon(Icons.search, size: 80, color: AppColors.hairline),
             const SizedBox(height: 16),
-            Text(context.l10n.searchHint, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
+            Text(context.l10n.searchHint,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                    color: AppColors.inkTertiary, fontSize: 16)),
           ],
         ),
       );
@@ -96,7 +100,9 @@ class ItemSearchDelegate extends SearchDelegate<String> {
 
         if (filteredDocs.isEmpty) {
           return Center(
-            child: Text(context.l10n.noResultsFor(query), style: const TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
+            child: Text(context.l10n.noResultsFor(query),
+                style: const TextStyle(
+                    color: AppColors.inkTertiary, fontSize: 16)),
           );
         }
 
@@ -106,7 +112,7 @@ class ItemSearchDelegate extends SearchDelegate<String> {
             crossAxisCount: 2,
             crossAxisSpacing: 12,
             mainAxisSpacing: 12,
-            childAspectRatio: 0.75, 
+            childAspectRatio: 0.75,
           ),
           itemCount: filteredDocs.length,
           itemBuilder: (context, index) {
@@ -117,7 +123,10 @@ class ItemSearchDelegate extends SearchDelegate<String> {
 
             return InkWell(
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (context) => ItemDetailScreen(listing: item)));
+                Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                        builder: (context) => ItemDetailScreen(listing: item)));
               },
               child: Container(
                 decoration: BoxDecoration(
@@ -137,25 +146,39 @@ class ItemSearchDelegate extends SearchDelegate<String> {
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: thumbnail.isNotEmpty
-                          ? ClipRRect(borderRadius: BorderRadius.circular(8), child: Image.network(thumbnail, fit: BoxFit.cover))
-                          : const Center(child: Icon(Icons.image, size: 40, color: Colors.black12)),
+                            ? ClipRRect(
+                                borderRadius: BorderRadius.circular(8),
+                                child:
+                                    Image.network(thumbnail, fit: BoxFit.cover))
+                            : const Center(
+                                child: Icon(Icons.image,
+                                    size: 40, color: Colors.black12)),
                       ),
                     ),
                     Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 12, vertical: 8),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14), maxLines: 2, overflow: TextOverflow.ellipsis),
+                          Text(title,
+                              style: const TextStyle(
+                                  fontWeight: FontWeight.bold, fontSize: 14),
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis),
                           const SizedBox(height: 8),
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Icon(Icons.monetization_on, size: 14, color: tealColor),
+                              Icon(Icons.monetization_on,
+                                  size: 14, color: tealColor),
                               const SizedBox(width: 4),
                               Text(
-                                '$coins Coins',
-                                style: TextStyle(color: tealColor, fontWeight: FontWeight.bold, fontSize: 12),
+                                context.l10n.coinsCount('$coins'),
+                                style: TextStyle(
+                                    color: tealColor,
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 12),
                               ),
                             ],
                           ),

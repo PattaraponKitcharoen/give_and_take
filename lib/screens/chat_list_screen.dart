@@ -12,6 +12,9 @@ import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/empty_state.dart';
+import '../widgets/ui/coach_tour.dart';
+import '../onboarding/tours.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
 import '../l10n/l10n.dart';
 import '../l10n/system_messages.dart';
 
@@ -167,7 +170,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         body: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildFilterTabs(),
+            CoachTarget(id: 'chats.filters', child: _buildFilterTabs()),
             const SizedBox(height: 8),
             Expanded(
               child: BlocBuilder<ChatListCubit, ChatListState>(
@@ -309,16 +312,19 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 .read<ChatListCubit>()
                                 .removeMember(roomId, currentUserId);
                           },
-                          child: _buildChatRow(
-                            roomId: roomId,
-                            partnerName: item.partnerName,
-                            partnerImg: item.partnerImg,
-                            lastMessage: lastMessage,
-                            timeString: timeString,
-                            status: status,
-                            thumbnail: thumbnail,
-                            isUnread: isUnread,
-                            isLast: index == items.length - 1,
+                          child: _coachFirst(
+                            index,
+                            _buildChatRow(
+                              roomId: roomId,
+                              partnerName: item.partnerName,
+                              partnerImg: item.partnerImg,
+                              lastMessage: lastMessage,
+                              timeString: timeString,
+                              status: status,
+                              thumbnail: thumbnail,
+                              isUnread: isUnread,
+                              isLast: index == items.length - 1,
+                            ),
                           ),
                         );
                       },
@@ -333,6 +339,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
       ),
     );
   }
+
+  Widget _coachFirst(int index, Widget row) => index == 0
+      ? FirstCardTip(
+          id: 'chats.firstRoom', guide: Guide.tipChatsRoom, child: row)
+      : row;
 
   Widget _buildFilterTabs() {
     const filters = ['All', 'Unread', 'Active Trades', 'Completed'];

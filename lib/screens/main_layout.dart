@@ -17,7 +17,11 @@ import '../models/user_model.dart';
 import '../widgets/student_verification_dialog.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/glass.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
+import '../onboarding/tours.dart';
+import '../widgets/ui/coach_tour.dart';
 import 'banned_screen.dart';
+import 'welcome_screen.dart';
 import 'home_screen.dart';
 import 'my_listing_screen.dart';
 import 'add_post_screen.dart';
@@ -55,7 +59,7 @@ class _MainLayoutState extends State<MainLayout>
     super.dispose();
   }
 
-  void _selectTab(int index) {
+  void _selectTab(int index, {bool tour = true}) {
     if (index == _currentIndex) return;
     // Start from wherever the pill is right now (it may still be moving).
     setState(() {
@@ -63,6 +67,7 @@ class _MainLayoutState extends State<MainLayout>
       _currentIndex = index;
     });
     _pillController.forward(from: 0);
+    if (tour) _tabTour(context, index);
   }
 
   double _slotCenter(int index, double slotWidth) =>
@@ -95,7 +100,8 @@ class _MainLayoutState extends State<MainLayout>
                 color: Color.lerp(const Color(0xFFE8E8E5),
                     Colors.white.withValues(alpha: 0.92), lift),
                 border: Border.all(
-                    color: Colors.white.withValues(alpha: 0.9 * lift), width: 1),
+                    color: Colors.white.withValues(alpha: 0.9 * lift),
+                    width: 1),
                 boxShadow: [
                   BoxShadow(
                       color: AppColors.ink.withValues(alpha: 0.14 * lift),
@@ -140,8 +146,8 @@ class _MainLayoutState extends State<MainLayout>
         navigator.push(MaterialPageRoute(
             builder: (context) => ChatScreen(roomId: roomId)));
       case NotificationDestination.matches:
-        navigator.push(
-            MaterialPageRoute(builder: (context) => const MatchScreen()));
+        navigator
+            .push(MaterialPageRoute(builder: (context) => const MatchScreen()));
       case NotificationDestination.myListings:
         _selectTab(1);
       case NotificationDestination.chatRoom:
@@ -152,6 +158,64 @@ class _MainLayoutState extends State<MainLayout>
   }
 
   bool _hasShownStudentDialog = false;
+
+  /// Once per app start: the welcome pages and the Home tour (first sign-in
+  /// on this device only), and the student question (until answered).
+  Future<void> _firstTimeFlow(BuildContext context, UserModel user) async {
+    final onboarding = context.read<OnboardingCubit>();
+    if (!onboarding.state.loaded) {
+      await onboarding.stream.firstWhere((s) => s.loaded);
+    }
+    if (!context.mounted) return;
+    final tour = await _welcome(context);
+    if (!context.mounted) return;
+    if (user.isStudent != true) {
+      await showDialog(
+        context: context,
+        barrierDismissible: false,
+        builder: (context) => StudentVerificationDialog(user: user),
+      );
+      if (!context.mounted) return;
+    }
+    if (tour) await _tabTour(context, 0);
+  }
+
+  /// The welcome pages, if not seen yet. False when the user skipped the
+  /// whole guide there.
+  Future<bool> _welcome(BuildContext context) async {
+    final onboarding = context.read<OnboardingCubit>();
+    if (!onboarding.state.shouldShow(Guide.welcome)) return true;
+    final tour = await WelcomeScreen.open(context);
+    if (tour) {
+      await onboarding.markSeen(Guide.welcome);
+    } else {
+      await onboarding.skipAll();
+    }
+    return tour;
+  }
+
+  /// "How to use" in Settings cleared everything: start over from Home.
+  Future<void> _replay(BuildContext context) async {
+    Navigator.of(context).popUntil((route) => route.isFirst);
+    _selectTab(0, tour: false);
+    final tour = await _welcome(context);
+    if (tour && context.mounted) await _tabTour(context, 0);
+  }
+
+  static const _tabTours = [
+    Guide.tourHome,
+    Guide.tourMyListings,
+    Guide.tourChats,
+    Guide.tourProfile,
+  ];
+
+  Future<void> _tabTour(BuildContext context, int index) async {
+    // Let the tab (and its data) settle before measuring it.
+    await Future<void>.delayed(const Duration(milliseconds: 450));
+    if (!context.mounted || _currentIndex != index) return;
+    await maybeRunTour(context, _tabTours[index]);
+  }
+
   final Color activeColor = AppColors.ink;
   final Color inactiveColor = AppColors.inkTertiary;
   static const double _barHeight = 56;
@@ -223,36 +287,39 @@ class _MainLayoutState extends State<MainLayout>
       onTap: () {
         AddPostScreen.open(context);
       },
-      child: Container(
-        height: 62,
-        width: 62,
-        decoration: BoxDecoration(
-          shape: BoxShape.circle,
-          // Light mint at the top deepening to dark teal, with a wide soft
-          // halo so the edge melts into the bar instead of a hard rim.
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color.lerp(AppColors.primary, Colors.white, 0.28)!,
-              AppColors.primary,
-              AppColors.primaryDark,
+      child: CoachTarget(
+        id: 'nav.add',
+        child: Container(
+          height: 62,
+          width: 62,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            // Light mint at the top deepening to dark teal, with a wide soft
+            // halo so the edge melts into the bar instead of a hard rim.
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                Color.lerp(AppColors.primary, Colors.white, 0.28)!,
+                AppColors.primary,
+                AppColors.primaryDark,
+              ],
+              stops: const [0, 0.5, 1],
+            ),
+            boxShadow: [
+              BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.30),
+                  blurRadius: 26,
+                  spreadRadius: 2,
+                  offset: const Offset(0, 8)),
+              BoxShadow(
+                  color: AppColors.primary.withValues(alpha: 0.18),
+                  blurRadius: 10,
+                  spreadRadius: 1),
             ],
-            stops: const [0, 0.5, 1],
           ),
-          boxShadow: [
-            BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.30),
-                blurRadius: 26,
-                spreadRadius: 2,
-                offset: const Offset(0, 8)),
-            BoxShadow(
-                color: AppColors.primary.withValues(alpha: 0.18),
-                blurRadius: 10,
-                spreadRadius: 1),
-          ],
+          child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
         ),
-        child: const Icon(Icons.add_rounded, color: Colors.white, size: 32),
       ),
     );
   }
@@ -309,20 +376,21 @@ class _MainLayoutState extends State<MainLayout>
 
   Widget _buildScaffold(BuildContext context) {
     return Scaffold(
-      body: BlocListener<ProfileCubit, ProfileState>(
+      body: BlocListener<OnboardingCubit, OnboardingState>(
+        listenWhen: (a, b) =>
+            a.loaded &&
+            b.loaded &&
+            a.uid == b.uid &&
+            a.seen.contains(Guide.welcome) &&
+            !b.seen.contains(Guide.welcome),
+        listener: (context, _) => _replay(context),
+        child: BlocListener<ProfileCubit, ProfileState>(
           listener: (context, state) {
             if (state is ProfileLoaded &&
                 !state.user.isBanned &&
                 !_hasShownStudentDialog) {
-              if (state.user.isStudent != true) {
-                _hasShownStudentDialog = true;
-                showDialog(
-                  context: context,
-                  barrierDismissible: false,
-                  builder: (context) =>
-                      StudentVerificationDialog(user: state.user),
-                );
-              }
+              _hasShownStudentDialog = true;
+              _firstTimeFlow(context, state.user);
             }
           },
           child: IndexedStack(
@@ -335,6 +403,7 @@ class _MainLayoutState extends State<MainLayout>
             ],
           ),
         ),
+      ),
       // The bar floats over the content (extendBody) so lists scroll under
       // the frosted glass; MediaQuery bottom padding grows by the bar's
       // height, which the tab screens add to their scroll padding.
@@ -396,16 +465,28 @@ class _MainLayoutState extends State<MainLayout>
                             _buildSlidingPill(constraints.maxWidth),
                             Row(
                               children: [
-                                _buildNavItem(Icons.home_outlined,
-                                    Icons.home_rounded, context.l10n.navHome, 0),
-                                _buildNavItem(Icons.grid_view_outlined,
-                                    Icons.grid_view_rounded, context.l10n.navMine, 1),
+                                _buildNavItem(
+                                    Icons.home_outlined,
+                                    Icons.home_rounded,
+                                    context.l10n.navHome,
+                                    0),
+                                _buildNavItem(
+                                    Icons.grid_view_outlined,
+                                    Icons.grid_view_rounded,
+                                    context.l10n.navMine,
+                                    1),
                                 const SizedBox(width: _addGap),
-                                _buildNavItem(Icons.chat_bubble_outline_rounded,
-                                    Icons.chat_bubble_rounded, context.l10n.navChat, 2,
+                                _buildNavItem(
+                                    Icons.chat_bubble_outline_rounded,
+                                    Icons.chat_bubble_rounded,
+                                    context.l10n.navChat,
+                                    2,
                                     isChat: true),
-                                _buildNavItem(Icons.person_outline_rounded,
-                                    Icons.person_rounded, context.l10n.navProfile, 3),
+                                _buildNavItem(
+                                    Icons.person_outline_rounded,
+                                    Icons.person_rounded,
+                                    context.l10n.navProfile,
+                                    3),
                               ],
                             ),
                           ],

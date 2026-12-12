@@ -763,6 +763,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get giveCoins => 'Give Coins';
 
   @override
+  String get gotIt => 'Got it';
+
+  @override
   String get gpsOff => 'Please turn on location (GPS) on your phone';
 
   @override
@@ -785,6 +788,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String hoursAgo(int n) {
     return '${n}h ago';
   }
+
+  @override
+  String get howToUse => 'How to use';
+
+  @override
+  String get howToUseSubtitle => 'See the intro and page tours again';
 
   @override
   String get iAgreeTo => 'I agree to the ';
@@ -988,6 +997,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String newMatches(int n) {
     return '$n new matches';
   }
+
+  @override
+  String get next => 'Next';
 
   @override
   String get noAccountForEmail => 'No account uses this email';
@@ -1671,7 +1683,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get signUpWithGoogle => 'Sign up with Google';
 
   @override
+  String get skipAll => 'Skip all';
+
+  @override
   String get skipForNow => 'Skip for now';
+
+  @override
+  String get skipGuide => 'Skip guide';
 
   @override
   String get somethingWrong => 'Something went wrong';
@@ -1693,6 +1711,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get startConversation => 'Start the conversation';
+
+  @override
+  String get startTour => 'Start the tour';
 
   @override
   String get statusActive => 'Active';
@@ -1860,12 +1881,155 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tip5Title => 'Report anything odd';
 
   @override
+  String get tipHandoverBody =>
+      'Any Coins are now held in escrow. When you meet, check the item, tell them your code and enter theirs. The deal finishes once both sides confirm. Cancel before that and the Coins are refunded in full.';
+
+  @override
+  String get tipHandoverTitle => 'Deal agreed — now meet up';
+
+  @override
+  String get tipOfferCoinsBody =>
+      'If your item is worth less, choose \"Add Coins\" to cover the difference. If it\'s worth more, choose \"Ask for Coins\". If they\'re about even, choose \"Items only\".';
+
+  @override
+  String get tipOfferCoinsTitle => 'Which one to pick?';
+
+  @override
   String get tooManyAttempts =>
       'Too many attempts. Please wait a moment and try again.';
 
   @override
   String get tooManyLogins =>
       'Too many sign-in attempts. Please try again later.';
+
+  @override
+  String get tourChatsFiltersBody =>
+      'Unread: new messages.\nActive: deals still going.\nCompleted: finished deals.';
+
+  @override
+  String get tourChatsFiltersTitle => 'Filter chats';
+
+  @override
+  String get tourChatsRoomBody =>
+      'Tap to open it. The offer card inside lets you accept, counter or decline. Swipe left to delete a chat.';
+
+  @override
+  String get tourChatsRoomTitle => 'A deal\'s chat';
+
+  @override
+  String get tourDone => 'Done';
+
+  @override
+  String get tourHomeCategoriesBody =>
+      'Tap to filter; you can pick more than one. \"Favorites\" are items you\'ve hearted. \"See all\" lists every category.';
+
+  @override
+  String get tourHomeCategoriesTitle => 'Categories';
+
+  @override
+  String get tourHomeItemBody =>
+      'The numbers show its value in Coins and the distance. Tap a card for details and to make an offer. Tap the heart to save it for later.';
+
+  @override
+  String get tourHomeItemTitle => 'Listings';
+
+  @override
+  String get tourHomeSearchBody =>
+      'Type what you\'re looking for to search every listing.';
+
+  @override
+  String get tourHomeSearchTitle => 'Search';
+
+  @override
+  String get tourHomeSortBody =>
+      'Sort by newest, nearest to you, or estimated value low to high or high to low.';
+
+  @override
+  String get tourHomeSortTitle => 'Sort';
+
+  @override
+  String get tourItemMoreBody =>
+      'Does a listing or user look unsafe?\nReport it here. We don\'t say who reported.';
+
+  @override
+  String get tourItemMoreTitle => 'Report';
+
+  @override
+  String get tourItemOfferBody =>
+      'Pick one of your items to offer, balance it with Coins if needed, and a chat with the owner opens.';
+
+  @override
+  String get tourItemOfferTitle => 'Make an offer';
+
+  @override
+  String get tourItemValueBody =>
+      'Its value in Coins. Compare it with your item to see whether to add or ask for Coins.';
+
+  @override
+  String get tourItemValueTitle => 'What it\'s worth';
+
+  @override
+  String get tourListingsFiltersBody =>
+      'Active: others can see it and make offers.\nIn progress: agreed, waiting for handover.\nDraft: saved but not posted.';
+
+  @override
+  String get tourListingsFiltersTitle => 'Filter by status';
+
+  @override
+  String get tourListingsItemBody =>
+      'Tap a card to change its photos, details or value, or to delete it.';
+
+  @override
+  String get tourListingsItemTitle => 'Edit a listing';
+
+  @override
+  String get tourNavAddBody =>
+      'Tap + to post something you\'d like to trade. Take a photo and let AI fill in the rest.';
+
+  @override
+  String get tourNavAddTitle => 'Post an item';
+
+  @override
+  String get tourPostAiBody =>
+      'Add a photo and tap here. AI fills in the name, details, category and condition and estimates its value. You can change anything.';
+
+  @override
+  String get tourPostAiTitle => 'Let AI fill it in';
+
+  @override
+  String get tourPostPhotosBody =>
+      'Add up to 6 photos from the camera or your gallery. Press and drag to reorder; the first one is the cover.';
+
+  @override
+  String get tourPostPhotosTitle => 'Photos';
+
+  @override
+  String get tourPostValueBody =>
+      'About 1 Coin per baht of the second-hand price. It\'s used to check that a trade is fair.';
+
+  @override
+  String get tourPostValueTitle => 'Value (Coins)';
+
+  @override
+  String get tourProfileCoinsBody =>
+      'Used to cover the difference in a trade. Tap to see when Coins came in or went out.';
+
+  @override
+  String get tourProfileCoinsTitle => 'Your Coins';
+
+  @override
+  String get tourProfileRatingBody =>
+      'After a trade, both sides can review each other. A good rating makes people keen to trade with you.';
+
+  @override
+  String get tourProfileRatingTitle => 'Your rating';
+
+  @override
+  String get tourProfileSettingsBody =>
+      'Edit your profile, change language, set notifications, see this guide again and contact us.';
+
+  @override
+  String get tourProfileSettingsTitle => 'Settings';
 
   @override
   String get trade => 'Trade';
@@ -2024,6 +2188,27 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get weakPassword => 'Password is too weak (at least 6 characters)';
+
+  @override
+  String get welcomeMeetBody =>
+      'Once you agree, any Coins are held in escrow. When you meet, swap 6-digit codes to finish the deal and release the Coins.';
+
+  @override
+  String get welcomeMeetTitle => 'Meet up, confirm with a code';
+
+  @override
+  String get welcomeOfferBody =>
+      'Offer one of your items for one you like. If the values differ, add or ask for Coins. Or say what you want and we\'ll find you a match.';
+
+  @override
+  String get welcomeOfferTitle => 'Make a trade offer';
+
+  @override
+  String get welcomePostBody =>
+      'Snap a photo of something you no longer use. AI fills in the details and estimates its value in Coins.';
+
+  @override
+  String get welcomePostTitle => 'Post what you don\'t use';
 
   @override
   String get whatDoYouWant => 'What do you want?';

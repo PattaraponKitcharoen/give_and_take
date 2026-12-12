@@ -23,6 +23,10 @@ import '../widgets/ui/glass.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/app_dialog.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
+import '../widgets/ui/first_time_hint.dart';
+import '../widgets/ui/coach_tour.dart';
+import '../onboarding/tours.dart';
 import '../l10n/l10n.dart';
 import '../l10n/option_labels.dart';
 
@@ -95,6 +99,20 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     return _openOffer!;
   }
 
+  @override
+  void initState() {
+    super.initState();
+    // The tour is about offering, so not on one's own listing.
+    final uid = context.read<AuthRepository>().currentUser?.uid;
+    if (widget.listing.ownerId.isNotEmpty && widget.listing.ownerId != uid) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        // Past the page transition.
+        await Future<void>.delayed(const Duration(milliseconds: 450));
+        if (mounted) await maybeRunTour(context, Guide.tourItemDetail);
+      });
+    }
+  }
+
   void _showInTradeDialog(BuildContext context) {
     showNoticeDialog(
       context,
@@ -138,10 +156,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final String category = listing.category;
     final int coins = listing.estimatedCoins;
 
-    final String condition =
-        listing.condition.isEmpty
-            ? context.l10n.conditionUnknown
-            : optionLabel(context, listing.condition);
+    final String condition = listing.condition.isEmpty
+        ? context.l10n.conditionUnknown
+        : optionLabel(context, listing.condition);
     final String ownerId = listing.ownerId;
     final String thumbnail = listing.thumbnailUrl;
 
@@ -235,24 +252,26 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 key: Key('listing-image-$index'),
                                 onTap: () => _openViewer(galleryImages, index),
                                 child: Image.network(
-                                galleryImages[index].url,
-                                fit: BoxFit.cover,
-                                loadingBuilder: (context, child, progress) {
-                                  if (progress == null) return child;
-                                  return Container(
+                                  galleryImages[index].url,
+                                  fit: BoxFit.cover,
+                                  loadingBuilder: (context, child, progress) {
+                                    if (progress == null) return child;
+                                    return Container(
+                                      color: AppColors.hairline,
+                                      child: const Center(
+                                          child: CircularProgressIndicator(
+                                              strokeWidth: 2)),
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stackTrace) =>
+                                      Container(
                                     color: AppColors.hairline,
-                                    child: const Center(
-                                        child: CircularProgressIndicator(
-                                            strokeWidth: 2)),
-                                  );
-                                },
-                                errorBuilder: (context, error, stackTrace) =>
-                                    Container(
-                                  color: AppColors.hairline,
-                                  child: const Icon(Icons.broken_image_outlined,
-                                      size: 60, color: Colors.black12),
+                                    child: const Icon(
+                                        Icons.broken_image_outlined,
+                                        size: 60,
+                                        color: Colors.black12),
+                                  ),
                                 ),
-                              ),
                               );
                             },
                           ),
@@ -355,8 +374,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                _buildBadge(Icons.laptop_mac, optionLabel(context, category),
-                                    lightTeal, tealColor),
+                                _buildBadge(
+                                    Icons.laptop_mac,
+                                    optionLabel(context, category),
+                                    lightTeal,
+                                    tealColor),
                                 _buildBadge(Icons.star, condition, lightTeal,
                                     tealColor),
                                 if (listing.location != null)
@@ -374,8 +396,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       if (parts.isEmpty) {
                                         return const SizedBox.shrink();
                                       }
-                                      return _buildBadge(Icons.place_outlined,
-                                          parts.join(' · '), lightTeal, tealColor);
+                                      return _buildBadge(
+                                          Icons.place_outlined,
+                                          parts.join(' · '),
+                                          lightTeal,
+                                          tealColor);
                                     },
                                   ),
                               ],
@@ -400,42 +425,48 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                   ),
                                 ),
                                 const SizedBox(width: 12),
-                                Column(
-                                  mainAxisAlignment: MainAxisAlignment.end,
-                                  children: [
-                                    Container(
-                                      padding: const EdgeInsets.symmetric(
-                                          horizontal: 16, vertical: 8),
-                                      decoration: BoxDecoration(
-                                          gradient: AppGradients.of(coinGreen),
-                                          boxShadow: AppShadows.glow(coinGreen),
-                                          borderRadius: BorderRadius.circular(
-                                              AppRadius.pill)),
-                                      child: Row(
-                                        children: [
-                                          const Icon(Icons.toll_rounded,
-                                              color: Colors.white, size: 16),
-                                          const SizedBox(width: 4),
-                                          Text('$coins',
-                                              style: const TextStyle(
-                                                  fontSize: 18,
-                                                  fontWeight: FontWeight.bold,
-                                                  color: Colors.white)),
-                                        ],
+                                CoachTarget(
+                                  id: 'item.value',
+                                  child: Column(
+                                    mainAxisAlignment: MainAxisAlignment.end,
+                                    children: [
+                                      Container(
+                                        padding: const EdgeInsets.symmetric(
+                                            horizontal: 16, vertical: 8),
+                                        decoration: BoxDecoration(
+                                            gradient:
+                                                AppGradients.of(coinGreen),
+                                            boxShadow:
+                                                AppShadows.glow(coinGreen),
+                                            borderRadius: BorderRadius.circular(
+                                                AppRadius.pill)),
+                                        child: Row(
+                                          children: [
+                                            const Icon(Icons.toll_rounded,
+                                                color: Colors.white, size: 16),
+                                            const SizedBox(width: 4),
+                                            Text('$coins',
+                                                style: const TextStyle(
+                                                    fontSize: 18,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: Colors.white)),
+                                          ],
+                                        ),
                                       ),
-                                    ),
-                                    const SizedBox(height: 6),
-                                    Text(context.l10n.coinValue,
-                                        style: AppText.caption
-                                            .copyWith(fontSize: 11)),
-                                  ],
+                                      const SizedBox(height: 6),
+                                      Text(context.l10n.coinValue,
+                                          style: AppText.caption
+                                              .copyWith(fontSize: 11)),
+                                    ],
+                                  ),
                                 )
                               ],
                             ),
                             const SizedBox(height: 20),
                             _buildOwnerProfileCard(context, listing, tealColor),
                             const SizedBox(height: 24),
-                            Text(context.l10n.aboutThisItem, style: AppText.title),
+                            Text(context.l10n.aboutThisItem,
+                                style: AppText.title),
                             const SizedBox(height: 10),
                             Text(
                               description,
@@ -462,12 +493,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           ),
           // Report menu, only on other people's listings.
           if (listing.ownerId.isNotEmpty &&
-              listing.ownerId != context.read<AuthRepository>().currentUser?.uid)
+              listing.ownerId !=
+                  context.read<AuthRepository>().currentUser?.uid)
             Positioned(
               top: 8,
               right: 16,
-              child: _buildFloatingIcon(Icons.more_horiz_rounded,
-                  () => _showReportMenu(context, listing)),
+              child: CoachTarget(
+                id: 'item.more',
+                child: _buildFloatingIcon(Icons.more_horiz_rounded,
+                    () => _showReportMenu(context, listing)),
+              ),
             ),
         ],
       ),
@@ -533,7 +568,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       BorderRadius.circular(AppRadius.md),
                                   border: Border.all(
                                       color: isLiked
-                                          ? AppColors.danger.withValues(alpha: 0.25)
+                                          ? AppColors.danger
+                                              .withValues(alpha: 0.25)
                                           : AppColors.hairline),
                                 ),
                                 child: IconButton(
@@ -570,8 +606,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
                                           SnackBar(
-                                            content: Text(
-                                                L10n.t.favoriteSaveFailed),
+                                            content:
+                                                Text(L10n.t.favoriteSaveFailed),
                                             backgroundColor: AppColors.danger,
                                             behavior: SnackBarBehavior.floating,
                                           ),
@@ -586,107 +622,131 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 // 🟢 เพิ่ม Container ห่อปุ่มไว้เพื่อทำเอฟเฟกต์เงาแบบเดียวกับหน้า Add Item
                                 // An open deal over this item already: grey the button and
                                 // explain on tap instead of starting a second offer.
-                                child: StreamBuilder<bool>(
-                                  stream: _openOfferStream(listingId, currentUserId),
-                                  builder: (context, tradeSnap) {
-                                  final inTrade = tradeSnap.data ?? false;
-                                  final canOffer = isActive && !inTrade;
-                                  return Container(
-                                  decoration: BoxDecoration(
-                                    borderRadius:
-                                        BorderRadius.circular(AppRadius.md),
-                                    gradient: canOffer
-                                        ? AppGradients.of(tealColor)
-                                        : null,
-                                    boxShadow: canOffer
-                                        ? AppShadows.glow(tealColor)
-                                        : [],
+                                child: CoachTarget(
+                                  id: 'item.offer',
+                                  child: StreamBuilder<bool>(
+                                    stream: _openOfferStream(
+                                        listingId, currentUserId),
+                                    builder: (context, tradeSnap) {
+                                      final inTrade = tradeSnap.data ?? false;
+                                      final canOffer = isActive && !inTrade;
+                                      return Container(
+                                        decoration: BoxDecoration(
+                                          borderRadius: BorderRadius.circular(
+                                              AppRadius.md),
+                                          gradient: canOffer
+                                              ? AppGradients.of(tealColor)
+                                              : null,
+                                          boxShadow: canOffer
+                                              ? AppShadows.glow(tealColor)
+                                              : [],
+                                        ),
+                                        child: ElevatedButton(
+                                            onPressed: isActive && inTrade
+                                                ? () =>
+                                                    _showInTradeDialog(context)
+                                                : isActive
+                                                    ? () async {
+                                                        bool isVerified = await context
+                                                            .read<
+                                                                AuthRepository>()
+                                                            .isEmailVerified();
+                                                        if (!isVerified) {
+                                                          if (context.mounted) {
+                                                            showEmailVerificationDialog(
+                                                              context,
+                                                              message: context
+                                                                  .l10n
+                                                                  .verifyEmailToOffer,
+                                                              themeColor:
+                                                                  tealColor,
+                                                            );
+                                                          }
+                                                          return;
+                                                        }
+
+                                                        if (currentUserId
+                                                            .isEmpty) {
+                                                          return;
+                                                        }
+
+                                                        if (currentUserId ==
+                                                            ownerId) {
+                                                          if (context.mounted) {
+                                                            showNoticeDialog(
+                                                              context,
+                                                              icon: Icons
+                                                                  .inventory_2_outlined,
+                                                              title: context
+                                                                  .l10n
+                                                                  .ownItemTitle,
+                                                              message: context
+                                                                  .l10n
+                                                                  .ownItemMessage,
+                                                            );
+                                                          }
+                                                          return;
+                                                        }
+                                                        if (context.mounted) {
+                                                          _showOfferBottomSheet(
+                                                              context,
+                                                              tealColor,
+                                                              currentUserId,
+                                                              listing);
+                                                        }
+                                                      }
+                                                    : null,
+                                            style: ElevatedButton.styleFrom(
+                                              backgroundColor: canOffer
+                                                  ? Colors.transparent
+                                                  : AppColors.hairline,
+                                              shadowColor: Colors.transparent,
+                                              disabledBackgroundColor:
+                                                  AppColors.hairline,
+                                              minimumSize: const Size(
+                                                  double.infinity, 54),
+                                              shape: RoundedRectangleBorder(
+                                                  borderRadius:
+                                                      BorderRadius.circular(
+                                                          AppRadius.md)),
+                                              elevation:
+                                                  0, // ปิด elevation เดิมทิ้ง เพราะเราใช้ BoxShadow จาก Container แทนแล้ว
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                    inTrade
+                                                        ? Icons
+                                                            .hourglass_top_rounded
+                                                        : Icons
+                                                            .swap_horiz_rounded,
+                                                    color: canOffer
+                                                        ? Colors.white
+                                                        : AppColors
+                                                            .inkTertiary),
+                                                const SizedBox(width: 8),
+                                                Text(
+                                                    inTrade
+                                                        ? context
+                                                            .l10n.inTradeNow
+                                                        : isActive
+                                                            ? context
+                                                                .l10n.makeOffer
+                                                            : context.l10n
+                                                                .itemUnavailable,
+                                                    style: AppText.subtitle
+                                                        .copyWith(
+                                                            color: canOffer
+                                                                ? Colors.white
+                                                                : AppColors
+                                                                    .inkTertiary)),
+                                              ],
+                                            )),
+                                      );
+                                    },
                                   ),
-                                  child: ElevatedButton(
-                                      onPressed: isActive && inTrade
-                                          ? () => _showInTradeDialog(context)
-                                          : isActive
-                                          ? () async {
-                                              bool isVerified = await context
-                                                  .read<AuthRepository>()
-                                                  .isEmailVerified();
-                                              if (!isVerified) {
-                                                if (context.mounted) {
-                                                  showEmailVerificationDialog(
-                                                    context,
-                                                    message:
-                                                        context.l10n.verifyEmailToOffer,
-                                                    themeColor: tealColor,
-                                                  );
-                                                }
-                                                return;
-                                              }
-
-                                              if (currentUserId.isEmpty) return;
-
-                                              if (currentUserId == ownerId) {
-                                                if (context.mounted) {
-                                                  showNoticeDialog(
-                                                    context,
-                                                    icon: Icons
-                                                        .inventory_2_outlined,
-                                                    title: context.l10n.ownItemTitle,
-                                                    message:
-                                                        context.l10n.ownItemMessage,
-                                                  );
-                                                }
-                                                return;
-                                              }
-                                              if (context.mounted) {
-                                                _showOfferBottomSheet(
-                                                    context,
-                                                    tealColor,
-                                                    currentUserId,
-                                                    listing);
-                                              }
-                                            }
-                                          : null,
-                                      style: ElevatedButton.styleFrom(
-                                        backgroundColor: canOffer
-                                            ? Colors.transparent
-                                            : AppColors.hairline,
-                                        shadowColor: Colors.transparent,
-                                        disabledBackgroundColor:
-                                            AppColors.hairline,
-                                        minimumSize:
-                                            const Size(double.infinity, 54),
-                                        shape: RoundedRectangleBorder(
-                                            borderRadius: BorderRadius.circular(
-                                                AppRadius.md)),
-                                        elevation:
-                                            0, // ปิด elevation เดิมทิ้ง เพราะเราใช้ BoxShadow จาก Container แทนแล้ว
-                                      ),
-                                      child: Row(
-                                        mainAxisAlignment:
-                                            MainAxisAlignment.center,
-                                        children: [
-                                          Icon(
-                                              inTrade
-                                                  ? Icons.hourglass_top_rounded
-                                                  : Icons.swap_horiz_rounded,
-                                              color: canOffer
-                                                  ? Colors.white
-                                                  : AppColors.inkTertiary),
-                                          const SizedBox(width: 8),
-                                          Text(
-                                              inTrade
-                                                  ? context.l10n.inTradeNow
-                                                  : isActive
-                                                  ? context.l10n.makeOffer
-                                                  : context.l10n.itemUnavailable,
-                                              style: AppText.subtitle.copyWith(
-                                                  color: canOffer
-                                                      ? Colors.white
-                                                      : AppColors.inkTertiary)),
-                                        ],
-                                      )),
-                                );
-                                  },
                                 ),
                               ),
                             ],
@@ -782,8 +842,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       BuildContext context, ListingModel listing, Color tealColor) {
     if (listing.ownerId.isEmpty) return const SizedBox();
 
-    String ownerName =
-        listing.ownerName.trim().isEmpty ? context.l10n.defaultUserName : listing.ownerName;
+    String ownerName = listing.ownerName.trim().isEmpty
+        ? context.l10n.defaultUserName
+        : listing.ownerName;
 
     void openProfile() => Navigator.push(
         context,
@@ -805,108 +866,114 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           onTap: openProfile,
           borderRadius: BorderRadius.circular(AppRadius.lg),
           child: Padding(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        children: [
-          StreamBuilder<PublicProfile?>(
-            stream: context
-                .read<UserRepository>()
-                .getPublicProfileStream(listing.ownerId),
-            builder: (context, ownerSnapshot) {
-              // Falls back to the listing's own (possibly stale, snapshotted
-              // at creation time) owner_profile_img / owner_rating_scores
-              // until the live user doc loads, so this reflects the owner's
-              // current profile picture and rating rather than the ones they
-              // had when they posted the listing.
-              final profileImg =
-                  ownerSnapshot.data?.profileImgUrl ?? listing.ownerProfileImg;
-              final ratingScore =
-                  ownerSnapshot.data?.rating ?? listing.ownerRatingScores;
-              return Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: AppColors.hairline,
-                      shape: BoxShape.circle,
-                      image: profileImg.isNotEmpty
-                          ? DecorationImage(
-                              image: NetworkImage(profileImg),
-                              fit: BoxFit.cover)
-                          : null,
-                    ),
-                    child: profileImg.isEmpty
-                        ? const Icon(Icons.person, color: AppColors.inkTertiary)
-                        : null,
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
+            padding: const EdgeInsets.all(14),
+            child: Column(
+              children: [
+                StreamBuilder<PublicProfile?>(
+                  stream: context
+                      .read<UserRepository>()
+                      .getPublicProfileStream(listing.ownerId),
+                  builder: (context, ownerSnapshot) {
+                    // Falls back to the listing's own (possibly stale, snapshotted
+                    // at creation time) owner_profile_img / owner_rating_scores
+                    // until the live user doc loads, so this reflects the owner's
+                    // current profile picture and rating rather than the ones they
+                    // had when they posted the listing.
+                    final profileImg = ownerSnapshot.data?.profileImgUrl ??
+                        listing.ownerProfileImg;
+                    final ratingScore =
+                        ownerSnapshot.data?.rating ?? listing.ownerRatingScores;
+                    return Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(ownerName,
-                            style: AppText.subtitle,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis),
-                        const SizedBox(height: 2),
-                        FutureBuilder<int>(
-                            future: context
-                                .read<OfferRepository>()
-                                .getSuccessfulTradesCount(listing.ownerId),
-                            builder: (context, tradeSnap) {
-                              int tradeCount = tradeSnap.data ?? 0;
-                              return Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(context.l10n.successfulTrades(tradeCount),
-                                      style: const TextStyle(
-                                          color: AppColors.inkTertiary,
-                                          fontSize: 11,
-                                          height: 1.2)),
-                                ],
-                              );
-                            }),
+                        Container(
+                          width: 46,
+                          height: 46,
+                          decoration: BoxDecoration(
+                            color: AppColors.hairline,
+                            shape: BoxShape.circle,
+                            image: profileImg.isNotEmpty
+                                ? DecorationImage(
+                                    image: NetworkImage(profileImg),
+                                    fit: BoxFit.cover)
+                                : null,
+                          ),
+                          child: profileImg.isEmpty
+                              ? const Icon(Icons.person,
+                                  color: AppColors.inkTertiary)
+                              : null,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(ownerName,
+                                  style: AppText.subtitle,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis),
+                              const SizedBox(height: 2),
+                              FutureBuilder<int>(
+                                  future: context
+                                      .read<OfferRepository>()
+                                      .getSuccessfulTradesCount(
+                                          listing.ownerId),
+                                  builder: (context, tradeSnap) {
+                                    int tradeCount = tradeSnap.data ?? 0;
+                                    return Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        Text(
+                                            context.l10n
+                                                .successfulTrades(tradeCount),
+                                            style: const TextStyle(
+                                                color: AppColors.inkTertiary,
+                                                fontSize: 11,
+                                                height: 1.2)),
+                                      ],
+                                    );
+                                  }),
+                            ],
+                          ),
+                        ),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                              color: ratingScore > 0
+                                  ? AppColors.warningSoft
+                                  : AppColors.surfaceMuted,
+                              borderRadius:
+                                  BorderRadius.circular(AppRadius.pill)),
+                          child: Row(
+                            children: [
+                              if (ratingScore > 0) ...[
+                                const Icon(Icons.star_rounded,
+                                    color: AppColors.gold, size: 15),
+                                const SizedBox(width: 4),
+                              ],
+                              Text(
+                                  ratingScore > 0
+                                      ? ratingScore.toStringAsFixed(1)
+                                      : context.l10n.noReviewsYet,
+                                  style: AppText.label.copyWith(
+                                      color: AppColors.ink, fontSize: 13)),
+                            ],
+                          ),
+                        ),
+                        // Hints that the card opens the owner's profile.
+                        const Padding(
+                          padding: EdgeInsets.only(left: 4, top: 2),
+                          child: Icon(Icons.chevron_right_rounded,
+                              color: AppColors.inkTertiary, size: 22),
+                        ),
                       ],
-                    ),
-                  ),
-                  Container(
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    decoration: BoxDecoration(
-                        color: ratingScore > 0
-                            ? AppColors.warningSoft
-                            : AppColors.surfaceMuted,
-                        borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: Row(
-                      children: [
-                        if (ratingScore > 0) ...[
-                          const Icon(Icons.star_rounded,
-                              color: AppColors.gold, size: 15),
-                          const SizedBox(width: 4),
-                        ],
-                        Text(
-                            ratingScore > 0
-                                ? ratingScore.toStringAsFixed(1)
-                                : context.l10n.noReviewsYet,
-                            style: AppText.label
-                                .copyWith(color: AppColors.ink, fontSize: 13)),
-                      ],
-                    ),
-                  ),
-                  // Hints that the card opens the owner's profile.
-                  const Padding(
-                    padding: EdgeInsets.only(left: 4, top: 2),
-                    child: Icon(Icons.chevron_right_rounded,
-                        color: AppColors.inkTertiary, size: 22),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -964,7 +1031,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         Center(
                           child: Column(
                             children: [
-                              Text(context.l10n.makeOffer, style: AppText.display),
+                              Text(context.l10n.makeOffer,
+                                  style: AppText.display),
                               const SizedBox(height: 4),
                               Text(context.l10n.makeOfferSubtitle,
                                   style: AppText.bodySecondary),
@@ -972,7 +1040,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                         ),
                         const SizedBox(height: 32),
-                        Text(context.l10n.yourOfferItem, style: AppText.overlineFor(context)),
+                        Text(context.l10n.yourOfferItem,
+                            style: AppText.overlineFor(context)),
                         const SizedBox(height: 12),
                         FutureBuilder<List<ListingModel>>(
                           future: context
@@ -1094,7 +1163,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                             .primaryDark),
                                                     const SizedBox(width: 4),
                                                     Text(
-                                                        '~${selectedMyItemData?['estimated_coins'] ?? 0} Coins',
+                                                        '~${context.l10n.coinsCount('${selectedMyItemData?['estimated_coins'] ?? 0}')}',
                                                         style: const TextStyle(
                                                             fontSize: 11,
                                                             fontWeight:
@@ -1108,49 +1177,50 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                               Expanded(
                                                 child:
                                                     DropdownButtonHideUnderline(
-                                                child: DropdownButton<String>(
-                                                  value: selectedMyItemId,
-                                                  // Fill the remaining width so
-                                                  // long titles ellipsize
-                                                  // instead of overflowing.
-                                                  isExpanded: true,
-                                                  icon: const Icon(
-                                                      Icons.keyboard_arrow_down,
-                                                      size: 16),
-                                                  style: const TextStyle(
-                                                      fontSize: 12,
-                                                      color: AppColors
-                                                          .inkSecondary),
-                                                  isDense: true,
-                                                  items: items
-                                                      .map((item) =>
-                                                          DropdownMenuItem(
-                                                              value: item
-                                                                  .listingId,
-                                                              child: Text(
-                                                                  item.title,
-                                                                  maxLines: 1,
-                                                                  overflow:
-                                                                      TextOverflow
-                                                                          .ellipsis)))
-                                                      .toList(),
-                                                  onChanged: (val) {
-                                                    setModalState(() {
-                                                      selectedMyItemId = val;
-                                                      var selectedItem = items
-                                                          .firstWhere((item) =>
-                                                              item.listingId ==
-                                                              val);
-                                                      selectedMyItemData =
-                                                          selectedItem.toJson();
-                                                      selectedMyItemData![
-                                                              'listing_id'] =
-                                                          selectedItem
-                                                              .listingId;
-                                                    });
-                                                  },
+                                                  child: DropdownButton<String>(
+                                                    value: selectedMyItemId,
+                                                    // Fill the remaining width so
+                                                    // long titles ellipsize
+                                                    // instead of overflowing.
+                                                    isExpanded: true,
+                                                    icon: const Icon(
+                                                        Icons
+                                                            .keyboard_arrow_down,
+                                                        size: 16),
+                                                    style: const TextStyle(
+                                                        fontSize: 12,
+                                                        color: AppColors
+                                                            .inkSecondary),
+                                                    isDense: true,
+                                                    items: items
+                                                        .map((item) => DropdownMenuItem(
+                                                            value:
+                                                                item.listingId,
+                                                            child: Text(
+                                                                item.title,
+                                                                maxLines: 1,
+                                                                overflow:
+                                                                    TextOverflow
+                                                                        .ellipsis)))
+                                                        .toList(),
+                                                    onChanged: (val) {
+                                                      setModalState(() {
+                                                        selectedMyItemId = val;
+                                                        var selectedItem = items
+                                                            .firstWhere((item) =>
+                                                                item.listingId ==
+                                                                val);
+                                                        selectedMyItemData =
+                                                            selectedItem
+                                                                .toJson();
+                                                        selectedMyItemData![
+                                                                'listing_id'] =
+                                                            selectedItem
+                                                                .listingId;
+                                                      });
+                                                    },
+                                                  ),
                                                 ),
-                                              ),
                                               ),
                                             ],
                                           ),
@@ -1167,6 +1237,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         Text(context.l10n.balanceTrade,
                             style: AppText.overlineFor(context)),
                         const SizedBox(height: 12),
+                        FirstTimeHint(
+                          guide: Guide.offerCoins,
+                          icon: Icons.monetization_on_outlined,
+                          title: context.l10n.tipOfferCoinsTitle,
+                          message: context.l10n.tipOfferCoinsBody,
+                          margin: const EdgeInsets.only(bottom: 12),
+                        ),
                         Row(
                           children: [
                             Expanded(
@@ -1311,8 +1388,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                   color: AppColors.ink),
                               decoration: InputDecoration(
                                   hintText: '0',
-                                  hintStyle:
-                                      const TextStyle(color: AppColors.inkTertiary),
+                                  hintStyle: const TextStyle(
+                                      color: AppColors.inkTertiary),
                                   filled: false,
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
@@ -1335,8 +1412,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     ),
                                   ),
                                   suffixIcon: Padding(
-                                    padding:
-                                        const EdgeInsets.only(right: 20, top: 12),
+                                    padding: const EdgeInsets.only(
+                                        right: 20, top: 12),
                                     child: Text(context.l10n.coinsUnit,
                                         style: const TextStyle(
                                             fontSize: 14,
@@ -1351,8 +1428,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 24),
                             child: Center(
-                                child: Text(
-                                    context.l10n.directTradeNoCoins,
+                                child: Text(context.l10n.directTradeNoCoins,
                                     style: const TextStyle(
                                         color: AppColors.inkTertiary,
                                         fontSize: 13))),
@@ -1405,8 +1481,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       if (selectedMyItemId == null) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(SnackBar(
-                                                content: Text(
-                                                    context.l10n.pickYourItemFirst),
+                                                content: Text(context
+                                                    .l10n.pickYourItemFirst),
                                                 behavior:
                                                     SnackBarBehavior.floating));
                                         return;

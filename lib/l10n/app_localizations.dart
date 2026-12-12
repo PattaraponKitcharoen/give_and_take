@@ -1478,6 +1478,12 @@ abstract class AppLocalizations {
   /// **'แถมคอยน์'**
   String get giveCoins;
 
+  /// No description provided for @gotIt.
+  ///
+  /// In th, this message translates to:
+  /// **'เข้าใจแล้ว'**
+  String get gotIt;
+
   /// No description provided for @gpsOff.
   ///
   /// In th, this message translates to:
@@ -1519,6 +1525,18 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'{n} ชม.ที่แล้ว'**
   String hoursAgo(int n);
+
+  /// No description provided for @howToUse.
+  ///
+  /// In th, this message translates to:
+  /// **'วิธีใช้งาน'**
+  String get howToUse;
+
+  /// No description provided for @howToUseSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ดูหน้าแนะนำและทัวร์แต่ละหน้าอีกครั้ง'**
+  String get howToUseSubtitle;
 
   /// No description provided for @iAgreeTo.
   ///
@@ -1873,6 +1891,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'{n} แมตช์ใหม่'**
   String newMatches(int n);
+
+  /// No description provided for @next.
+  ///
+  /// In th, this message translates to:
+  /// **'ถัดไป'**
+  String get next;
 
   /// No description provided for @noAccountForEmail.
   ///
@@ -3116,11 +3140,23 @@ abstract class AppLocalizations {
   /// **'สมัครด้วย Google'**
   String get signUpWithGoogle;
 
+  /// No description provided for @skipAll.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้ามทั้งหมด'**
+  String get skipAll;
+
   /// No description provided for @skipForNow.
   ///
   /// In th, this message translates to:
   /// **'ข้ามไปก่อน'**
   String get skipForNow;
+
+  /// No description provided for @skipGuide.
+  ///
+  /// In th, this message translates to:
+  /// **'ข้ามคู่มือ'**
+  String get skipGuide;
 
   /// No description provided for @somethingWrong.
   ///
@@ -3163,6 +3199,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เริ่มการสนทนาได้เลย'**
   String get startConversation;
+
+  /// No description provided for @startTour.
+  ///
+  /// In th, this message translates to:
+  /// **'เริ่มทัวร์แนะนำ'**
+  String get startTour;
 
   /// No description provided for @statusActive.
   ///
@@ -3446,6 +3488,30 @@ abstract class AppLocalizations {
   /// **'เจออะไรแปลกๆ ให้รายงาน'**
   String get tip5Title;
 
+  /// No description provided for @tipHandoverBody.
+  ///
+  /// In th, this message translates to:
+  /// **'คอยน์ส่วนต่าง (ถ้ามี) ถูกพักไว้ที่กองกลางแล้ว ตอนเจอกัน ตรวจของให้เรียบร้อย บอกรหัสของคุณให้อีกฝ่าย แล้วกรอกรหัสของอีกฝ่าย ยืนยันครบทั้งสองฝั่งดีลจึงจะจบ ถ้ายกเลิกก่อนนั้น คอยน์จะคืนเต็มจำนวน'**
+  String get tipHandoverBody;
+
+  /// No description provided for @tipHandoverTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ตกลงกันแล้ว ต่อไปคือนัดเจอ'**
+  String get tipHandoverTitle;
+
+  /// No description provided for @tipOfferCoinsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ้าของของคุณมีมูลค่าน้อยกว่า เลือก \"แถมคอยน์\" เพื่อจ่ายส่วนต่าง ถ้ามากกว่า เลือก \"ขอคอยน์เพิ่ม\" ถ้าพอๆ กัน เลือก \"แลกของเท่านั้น\"'**
+  String get tipOfferCoinsBody;
+
+  /// No description provided for @tipOfferCoinsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกแบบไหนดี'**
+  String get tipOfferCoinsTitle;
+
   /// No description provided for @tooManyAttempts.
   ///
   /// In th, this message translates to:
@@ -3457,6 +3523,228 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณาลองใหม่ภายหลัง'**
   String get tooManyLogins;
+
+  /// No description provided for @tourChatsFiltersBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่อ่าน: มีข้อความใหม่\nกำลังแลก: ดีลที่ยังคุยอยู่\nสำเร็จแล้ว: ดีลที่จบแล้ว'**
+  String get tourChatsFiltersBody;
+
+  /// No description provided for @tourChatsFiltersTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แยกห้องแชต'**
+  String get tourChatsFiltersTitle;
+
+  /// No description provided for @tourChatsRoomBody.
+  ///
+  /// In th, this message translates to:
+  /// **'กดเพื่อเข้าไปคุย ในห้องมีการ์ดข้อเสนอ\nให้ตอบรับ ต่อรอง หรือปฏิเสธ\nปัดไปทางซ้ายเพื่อลบห้อง'**
+  String get tourChatsRoomBody;
+
+  /// No description provided for @tourChatsRoomTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ห้องแชตของดีล'**
+  String get tourChatsRoomTitle;
+
+  /// No description provided for @tourDone.
+  ///
+  /// In th, this message translates to:
+  /// **'เสร็จแล้ว'**
+  String get tourDone;
+
+  /// No description provided for @tourHomeCategoriesBody.
+  ///
+  /// In th, this message translates to:
+  /// **'กดเพื่อกรองตามหมวด เลือกได้หลายหมวด\n\"รายการโปรด\" คือของที่คุณกดหัวใจไว้\nกด \"ดูทั้งหมด\" เพื่อดูทุกหมวด'**
+  String get tourHomeCategoriesBody;
+
+  /// No description provided for @tourHomeCategoriesTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'หมวดหมู่'**
+  String get tourHomeCategoriesTitle;
+
+  /// No description provided for @tourHomeItemBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ตัวเลขบนรูปคือมูลค่า (คอยน์) และระยะทาง\nกดการ์ดเพื่อดูรายละเอียดและยื่นข้อเสนอ\nกดหัวใจเพื่อเก็บไว้ดูทีหลัง'**
+  String get tourHomeItemBody;
+
+  /// No description provided for @tourHomeItemTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกาศ'**
+  String get tourHomeItemTitle;
+
+  /// No description provided for @tourHomeSearchBody.
+  ///
+  /// In th, this message translates to:
+  /// **'พิมพ์ชื่อของที่อยากได้ เพื่อค้นหาจากทุกประกาศ'**
+  String get tourHomeSearchBody;
+
+  /// No description provided for @tourHomeSearchTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ค้นหาสิ่งของ'**
+  String get tourHomeSearchTitle;
+
+  /// No description provided for @tourHomeSortBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เรียงตามโพสต์ล่าสุด หรือใกล้ฉันที่สุด\nหรือราคาประเมิน น้อยไปมาก / มากไปน้อย'**
+  String get tourHomeSortBody;
+
+  /// No description provided for @tourHomeSortTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'จัดเรียง'**
+  String get tourHomeSortTitle;
+
+  /// No description provided for @tourItemMoreBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ประกาศหรือผู้ใช้ดูไม่ปลอดภัย?\nรายงานได้ที่นี่ เราจะไม่บอกว่าใครรายงาน'**
+  String get tourItemMoreBody;
+
+  /// No description provided for @tourItemMoreTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แจ้งปัญหา'**
+  String get tourItemMoreTitle;
+
+  /// No description provided for @tourItemOfferBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกของของคุณไปแลก\nปรับส่วนต่างด้วยคอยน์ได้\nแล้วระบบจะเปิดห้องแชตกับเจ้าของให้'**
+  String get tourItemOfferBody;
+
+  /// No description provided for @tourItemOfferTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยื่นข้อเสนอ'**
+  String get tourItemOfferTitle;
+
+  /// No description provided for @tourItemValueBody.
+  ///
+  /// In th, this message translates to:
+  /// **'มูลค่าเป็นคอยน์ ลองเทียบกับของของคุณ\nเพื่อดูว่าต้องแถมหรือขอคอยน์เพิ่มไหม'**
+  String get tourItemValueBody;
+
+  /// No description provided for @tourItemValueTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'มูลค่าของชิ้นนี้'**
+  String get tourItemValueTitle;
+
+  /// No description provided for @tourListingsFiltersBody.
+  ///
+  /// In th, this message translates to:
+  /// **'กำลังประกาศ: คนอื่นเห็นและยื่นข้อเสนอได้\nกำลังแลก: ตกลงดีลแล้ว รอส่งมอบ\nแบบร่าง: บันทึกไว้ ยังไม่ได้โพสต์'**
+  String get tourListingsFiltersBody;
+
+  /// No description provided for @tourListingsFiltersTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แยกตามสถานะ'**
+  String get tourListingsFiltersTitle;
+
+  /// No description provided for @tourListingsItemBody.
+  ///
+  /// In th, this message translates to:
+  /// **'กดที่การ์ดเพื่อแก้ไขรูป รายละเอียด\nมูลค่า หรือลบประกาศ'**
+  String get tourListingsItemBody;
+
+  /// No description provided for @tourListingsItemTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'แก้ไขประกาศ'**
+  String get tourListingsItemTitle;
+
+  /// No description provided for @tourNavAddBody.
+  ///
+  /// In th, this message translates to:
+  /// **'กด + เพื่อลงของที่อยากแลก\nถ่ายรูปแล้วให้ AI ช่วยกรอกได้เลย'**
+  String get tourNavAddBody;
+
+  /// No description provided for @tourNavAddTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ลงของ'**
+  String get tourNavAddTitle;
+
+  /// No description provided for @tourPostAiBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มรูปแล้วกดที่นี่\nAI จะกรอกชื่อ รายละเอียด หมวดหมู่ สภาพ\nและประเมินมูลค่าให้ แก้ต่อเองได้ทุกช่อง'**
+  String get tourPostAiBody;
+
+  /// No description provided for @tourPostAiTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้ AI ช่วยกรอก'**
+  String get tourPostAiTitle;
+
+  /// No description provided for @tourPostPhotosBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เพิ่มได้สูงสุด 6 รูป จากกล้องหรืออัลบั้ม\nกดค้างแล้วลากเพื่อสลับลำดับ\nรูปแรกคือรูปหน้าปก'**
+  String get tourPostPhotosBody;
+
+  /// No description provided for @tourPostPhotosTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'รูปสิ่งของ'**
+  String get tourPostPhotosTitle;
+
+  /// No description provided for @tourPostValueBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ประมาณ 1 คอยน์ต่อ 1 บาทของราคามือสอง\nใช้เทียบว่าการแลกยุติธรรมไหม'**
+  String get tourPostValueBody;
+
+  /// No description provided for @tourPostValueTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'มูลค่า (คอยน์)'**
+  String get tourPostValueTitle;
+
+  /// No description provided for @tourProfileCoinsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ใช้จ่ายส่วนต่างตอนแลก\nกดเพื่อดูประวัติคอยน์เข้า-ออก'**
+  String get tourProfileCoinsBody;
+
+  /// No description provided for @tourProfileCoinsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'คอยน์ของคุณ'**
+  String get tourProfileCoinsTitle;
+
+  /// No description provided for @tourProfileRatingBody.
+  ///
+  /// In th, this message translates to:
+  /// **'หลังแลกเสร็จ ทั้งสองฝ่ายรีวิวกันได้\nคะแนนดีทำให้คนอยากแลกกับคุณ'**
+  String get tourProfileRatingBody;
+
+  /// No description provided for @tourProfileRatingTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'คะแนนรีวิว'**
+  String get tourProfileRatingTitle;
+
+  /// No description provided for @tourProfileSettingsBody.
+  ///
+  /// In th, this message translates to:
+  /// **'แก้โปรไฟล์ เปลี่ยนภาษา ตั้งการแจ้งเตือน\nดูคู่มือนี้อีกครั้ง และติดต่อทีมงาน'**
+  String get tourProfileSettingsBody;
+
+  /// No description provided for @tourProfileSettingsTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ตั้งค่า'**
+  String get tourProfileSettingsTitle;
 
   /// No description provided for @trade.
   ///
@@ -3727,6 +4015,42 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'รหัสผ่านอ่อนเกินไป (ต้อง 6 ตัวอักษรขึ้นไป)'**
   String get weakPassword;
+
+  /// No description provided for @welcomeMeetBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เมื่อตกลงกัน คอยน์จะพักไว้ที่กองกลางก่อน\nตอนเจอกันให้แลกรหัส 6 หลักกัน\nดีลจึงจะจบ และคอยน์ถึงมือผู้รับ'**
+  String get welcomeMeetBody;
+
+  /// No description provided for @welcomeMeetTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'นัดเจอ แล้วยืนยันด้วยรหัส'**
+  String get welcomeMeetTitle;
+
+  /// No description provided for @welcomeOfferBody.
+  ///
+  /// In th, this message translates to:
+  /// **'เลือกของของคุณไปแลกกับของที่ชอบ\nถ้ามูลค่าไม่เท่ากัน แถมหรือขอคอยน์เพิ่มได้\nหรือบอกสิ่งที่อยากได้ ให้ระบบหาคู่แลกให้'**
+  String get welcomeOfferBody;
+
+  /// No description provided for @welcomeOfferTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ยื่นข้อเสนอแลก'**
+  String get welcomeOfferTitle;
+
+  /// No description provided for @welcomePostBody.
+  ///
+  /// In th, this message translates to:
+  /// **'ถ่ายรูปของที่ไม่ได้ใช้แล้ว\nให้ AI ช่วยกรอกข้อมูล\nและประเมินมูลค่าเป็นคอยน์'**
+  String get welcomePostBody;
+
+  /// No description provided for @welcomePostTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ลงของที่ไม่ได้ใช้'**
+  String get welcomePostTitle;
 
   /// No description provided for @whatDoYouWant.
   ///

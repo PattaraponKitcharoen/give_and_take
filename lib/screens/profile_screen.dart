@@ -16,6 +16,7 @@ import '../models/listing_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/student_tag.dart';
 import '../widgets/profile_listing_card.dart';
+import '../widgets/ui/coach_tour.dart';
 import '../l10n/l10n.dart';
 
 class ProfileScreen extends StatefulWidget {
@@ -109,7 +110,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   title: Text(context.l10n.profile, style: AppText.title),
                   centerTitle: false,
                   titleSpacing: AppSpace.page),
-              body: Center(child: Text(context.l10n.errorWithDetail(state.message))),
+              body: Center(
+                  child: Text(context.l10n.errorWithDetail(state.message))),
             );
           }
 
@@ -136,16 +138,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // icons over the light page.
                 systemOverlayStyle: SystemUiOverlayStyle.dark,
                 actions: [
-                  IconButton(
-                    key: const Key('profile-settings'),
-                    tooltip: context.l10n.settings,
-                    icon: const Icon(Icons.settings_outlined,
-                        color: AppColors.ink),
-                    onPressed: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (_) => SettingsScreen(
-                                userId: currentUser?.uid ?? ''))),
+                  CoachTarget(
+                    id: 'profile.settings',
+                    child: IconButton(
+                      key: const Key('profile-settings'),
+                      tooltip: context.l10n.settings,
+                      icon: const Icon(Icons.settings_outlined,
+                          color: AppColors.ink),
+                      onPressed: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (_) => SettingsScreen(
+                                  userId: currentUser?.uid ?? ''))),
+                    ),
                   ),
                 ],
               ),
@@ -171,26 +176,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Stack(
                               alignment: Alignment.bottomRight,
                               children: [
-                            Container(
-                              width: 128,
-                              height: 128,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: AppColors.hairline,
-                                border:
-                                    Border.all(color: Colors.white, width: 4),
-                                image: profileImg.isNotEmpty
-                                    ? DecorationImage(
-                                        image: NetworkImage(profileImg),
-                                        fit: BoxFit.cover)
-                                    : null,
-                                boxShadow: AppShadows.lifted,
-                              ),
-                              child: profileImg.isEmpty
-                                  ? const Icon(Icons.person,
-                                      size: 64, color: Colors.white)
-                                  : null,
-                            ),
+                                Container(
+                                  width: 128,
+                                  height: 128,
+                                  decoration: BoxDecoration(
+                                    shape: BoxShape.circle,
+                                    color: AppColors.hairline,
+                                    border: Border.all(
+                                        color: Colors.white, width: 4),
+                                    image: profileImg.isNotEmpty
+                                        ? DecorationImage(
+                                            image: NetworkImage(profileImg),
+                                            fit: BoxFit.cover)
+                                        : null,
+                                    boxShadow: AppShadows.lifted,
+                                  ),
+                                  child: profileImg.isEmpty
+                                      ? const Icon(Icons.person,
+                                          size: 64, color: Colors.white)
+                                      : null,
+                                ),
                                 if (isEmailVerified)
                                   const AvatarVerifiedBadge(size: 20),
                               ],
@@ -242,14 +247,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                         strokeWidth: 2,
                                                         color: Colors
                                                             .orange.shade700))
-                                            : const Icon(Icons.warning_amber_rounded,
+                                            : const Icon(
+                                                Icons.warning_amber_rounded,
                                                 size: 14,
                                                 color: AppColors.warning),
                                         const SizedBox(width: 6),
                                         Text(
                                           isSendingEmail
                                               ? context.l10n.sending
-                                              : context.l10n.tapToSendVerifyEmail,
+                                              : context
+                                                  .l10n.tapToSendVerifyEmail,
                                           style: AppText.caption.copyWith(
                                               color: AppColors.warning,
                                               fontSize: 11.5,
@@ -277,28 +284,40 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
-                                _buildStatPill(Icons.inventory_2_outlined,
-                                    context.l10n.itemsCount(state.userListings.length)),
+                                Row(mainAxisSize: MainAxisSize.min, children: [
+                                  _buildStatPill(
+                                      Icons.inventory_2_outlined,
+                                      context.l10n.itemsCount(
+                                          state.userListings.length)),
+                                  const SizedBox(width: 8),
+                                  _buildStatPill(
+                                      Icons.swap_horiz,
+                                      context.l10n
+                                          .tradesCount(state.tradeCount)),
+                                ]),
                                 const SizedBox(width: 8),
-                                _buildStatPill(Icons.swap_horiz,
-                                    context.l10n.tradesCount(state.tradeCount)),
-                                const SizedBox(width: 8),
-                                GestureDetector(
-                                  onTap: () => Navigator.push(
-                                      context,
-                                      MaterialPageRoute(
-                                          builder: (context) =>
-                                              const WalletHistoryScreen())),
-                                  child: _buildStatPill(
-                                      Icons.monetization_on_outlined,
-                                      context.l10n.coinsCount('$coins'),
-                                      isHighlight: true),
+                                CoachTarget(
+                                  id: 'profile.coins',
+                                  child: GestureDetector(
+                                    onTap: () => Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                            builder: (context) =>
+                                                const WalletHistoryScreen())),
+                                    child: _buildStatPill(
+                                        Icons.monetization_on_outlined,
+                                        context.l10n.coinsCount('$coins'),
+                                        isHighlight: true),
+                                  ),
                                 ),
                               ],
                             ),
                             const SizedBox(height: 20),
-                            _buildRatingCard(
-                                rating, state.enrichedReviews.length),
+                            CoachTarget(
+                              id: 'profile.rating',
+                              child: _buildRatingCard(
+                                  rating, state.enrichedReviews.length),
+                            ),
                             const SizedBox(height: 20),
                             Padding(
                               padding:
@@ -545,7 +564,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label,
-              style: const TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
+              style:
+                  const TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
           Text(title,
               style: TextStyle(
                   fontSize: 11,
@@ -592,7 +612,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          Expanded(child: _buildItemSide(context, theirItem, context.l10n.partnerItem)),
+          Expanded(
+              child:
+                  _buildItemSide(context, theirItem, context.l10n.partnerItem)),
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
@@ -602,7 +624,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Icon(Icons.swap_horiz, size: 16, color: tealColor),
           ),
           Expanded(
-              child: _buildItemSide(context, myItem, context.l10n.myItem, isRight: true)),
+              child: _buildItemSide(context, myItem, context.l10n.myItem,
+                  isRight: true)),
         ],
       ),
     );
@@ -657,7 +680,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
+                border: Border.all(
+                    color: AppColors.hairline.withValues(alpha: 0.6)),
                 boxShadow: AppShadows.raised,
               ),
               child: Column(

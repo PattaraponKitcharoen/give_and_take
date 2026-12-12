@@ -12,7 +12,9 @@ import '../models/review_model.dart';
 import '../screens/item_detail_screen.dart';
 import '../theme/app_theme.dart';
 import 'ui/primary_button.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
 import '../l10n/l10n.dart';
+import 'ui/first_time_hint.dart';
 
 class SystemOfferCard extends StatelessWidget {
   final MessageModel msg;
@@ -267,6 +269,13 @@ class SystemOfferCard extends StatelessWidget {
                     return Column(
                       children: [
                         const SizedBox(height: 16),
+                        FirstTimeHint(
+                          guide: Guide.handover,
+                          icon: Icons.handshake_outlined,
+                          title: context.l10n.tipHandoverTitle,
+                          message: context.l10n.tipHandoverBody,
+                          margin: const EdgeInsets.only(bottom: 12),
+                        ),
                         Container(
                             width: double.infinity,
                             padding: const EdgeInsets.all(16),

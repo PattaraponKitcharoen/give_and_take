@@ -26,6 +26,9 @@ import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/empty_state.dart';
 import 'add_post_screen.dart';
 import '../l10n/l10n.dart';
+import '../widgets/ui/coach_tour.dart';
+import '../onboarding/tours.dart';
+import '../cubits/onboarding/onboarding_cubit.dart';
 import '../l10n/option_labels.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -40,7 +43,6 @@ class _HomeScreenState extends State<HomeScreen> {
   final Color bgColor = AppColors.background;
 
   String? get currentUserId => context.read<AuthRepository>().currentUser?.uid;
-
 
   final PageController _bannerPageController = PageController();
   int _currentBannerPage = 0;
@@ -99,10 +101,8 @@ class _HomeScreenState extends State<HomeScreen> {
     if (issue == null) return;
     _showSnackBar(switch (issue) {
       LocationIssue.serviceOff => context.l10n.gpsOff,
-      LocationIssue.denied =>
-        context.l10n.locationDenied,
-      LocationIssue.deniedForever =>
-        context.l10n.locationDeniedForever,
+      LocationIssue.denied => context.l10n.locationDenied,
+      LocationIssue.deniedForever => context.l10n.locationDeniedForever,
       LocationIssue.failed => context.l10n.locationFailed,
     });
   }
@@ -250,149 +250,159 @@ class _HomeScreenState extends State<HomeScreen> {
           listener: (context, loc) =>
               context.read<HomeCubit>().setUserLocation(loc.location),
           child: Scaffold(
-          backgroundColor: bgColor,
-          appBar: AppBar(
             backgroundColor: bgColor,
-            elevation: 0,
-            titleSpacing: AppSpace.page,
-            title: Row(
-              children: [
-                Image.asset('assets/logo.png',
-                    width: 34, height: 34, fit: BoxFit.contain),
-                const SizedBox(width: 8),
-                // The font's line box reserves room for Thai marks, so a
-                // Latin-only title sits ~3pt above the logo and buttons.
-                Transform.translate(
-                  offset: const Offset(0, 3),
-                  child: const Text('Give & Take',
-                      style: TextStyle(
-                          color: AppColors.ink,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: -0.5,
-                          fontSize: 21)),
+            appBar: AppBar(
+              backgroundColor: bgColor,
+              elevation: 0,
+              titleSpacing: AppSpace.page,
+              title: Row(
+                children: [
+                  Image.asset('assets/logo.png',
+                      width: 34, height: 34, fit: BoxFit.contain),
+                  const SizedBox(width: 8),
+                  // The font's line box reserves room for Thai marks, so a
+                  // Latin-only title sits ~3pt above the logo and buttons.
+                  Transform.translate(
+                    offset: const Offset(0, 3),
+                    child: const Text('Give & Take',
+                        style: TextStyle(
+                            color: AppColors.ink,
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: -0.5,
+                            fontSize: 21)),
+                  ),
+                ],
+              ),
+              actions: [
+                StreamBuilder<bool>(
+                  stream: currentUserId != null
+                      ? context
+                          .read<ChatRepository>()
+                          .hasUnreadNotifications(currentUserId!)
+                      : Stream.value(false),
+                  builder: (context, snapshot) {
+                    bool hasUnreadNoti = snapshot.data ?? false;
+
+                    return Container(
+                      margin: const EdgeInsets.only(right: 10),
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: AppColors.surface,
+                          border: Border.all(color: AppColors.hairline)),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        clipBehavior: Clip.none,
+                        children: [
+                          IconButton(
+                            padding: EdgeInsets.zero,
+                            constraints: const BoxConstraints(),
+                            icon: const Icon(Icons.notifications_none_rounded,
+                                color: AppColors.ink, size: 22),
+                            onPressed: () => Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                    builder: (context) =>
+                                        const NotificationScreen())),
+                          ),
+                          if (hasUnreadNoti)
+                            Positioned(
+                                right: 9,
+                                top: 9,
+                                child: Container(
+                                    width: 9,
+                                    height: 9,
+                                    decoration: BoxDecoration(
+                                        color: AppColors.danger,
+                                        shape: BoxShape.circle,
+                                        border: Border.all(
+                                            color: Colors.white, width: 1.5)))),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                StreamBuilder<UserModel>(
+                  stream: currentUserId != null
+                      ? context
+                          .read<UserRepository>()
+                          .getUserStream(currentUserId!)
+                      : const Stream.empty(),
+                  builder: (context, snapshot) {
+                    String profileImg = '';
+                    if (snapshot.hasData) {
+                      profileImg = snapshot.data!.profileImgUrl;
+                    }
+                    return GestureDetector(
+                      onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                              builder: (context) => const ProfileScreen())),
+                      child: Container(
+                        margin: const EdgeInsets.only(right: AppSpace.page - 8),
+                        width: 42,
+                        height: 42,
+                        padding: const EdgeInsets.all(2),
+                        decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            border: Border.all(color: AppColors.hairline)),
+                        child: CircleAvatar(
+                          backgroundColor: AppColors.surfaceMuted,
+                          backgroundImage: profileImg.isNotEmpty
+                              ? NetworkImage(profileImg)
+                              : null,
+                          child: profileImg.isEmpty
+                              ? const Icon(Icons.person,
+                                  color: AppColors.inkTertiary, size: 20)
+                              : null,
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ],
             ),
-            actions: [
-              StreamBuilder<bool>(
-                stream: currentUserId != null
-                    ? context
-                        .read<ChatRepository>()
-                        .hasUnreadNotifications(currentUserId!)
-                    : Stream.value(false),
-                builder: (context, snapshot) {
-                  bool hasUnreadNoti = snapshot.data ?? false;
-
-                  return Container(
-                    margin: const EdgeInsets.only(right: 10),
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: AppColors.surface,
-                        border: Border.all(color: AppColors.hairline)),
-                    child: Stack(
-                      alignment: Alignment.center,
-                      clipBehavior: Clip.none,
-                      children: [
-                        IconButton(
-                          padding: EdgeInsets.zero,
-                          constraints: const BoxConstraints(),
-                          icon: const Icon(Icons.notifications_none_rounded,
-                              color: AppColors.ink, size: 22),
-                          onPressed: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (context) =>
-                                      const NotificationScreen())),
+            // CustomScrollView + slivers instead of a SingleChildScrollView
+            // wrapping a Column: the product grid below is a SliverGrid, so
+            // only items actually scrolled into view get built, instead of
+            // every item in the feed being laid out up front (which is what
+            // GridView.builder's `shrinkWrap: true` was forcing to make it
+            // fit inside a box-constrained Column/ScrollView).
+            body: CustomScrollView(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _buildSearchBar(context),
+                      _buildLocationBar(),
+                      _buildBannerCarousel(),
+                      CoachTarget(
+                        id: 'home.categories',
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildSectionHeader(
+                                context.l10n.categories, context.l10n.seeAll,
+                                onTrailingTap: () =>
+                                    _showAllCategoriesPopup(context)),
+                            _buildCategoryChips(context),
+                          ],
                         ),
-                        if (hasUnreadNoti)
-                          Positioned(
-                              right: 9,
-                              top: 9,
-                              child: Container(
-                                  width: 9,
-                                  height: 9,
-                                  decoration: BoxDecoration(
-                                      color: AppColors.danger,
-                                      shape: BoxShape.circle,
-                                      border: Border.all(
-                                          color: Colors.white, width: 1.5)))),
-                      ],
-                    ),
-                  );
-                },
-              ),
-              StreamBuilder<UserModel>(
-                stream: currentUserId != null
-                    ? context
-                        .read<UserRepository>()
-                        .getUserStream(currentUserId!)
-                    : const Stream.empty(),
-                builder: (context, snapshot) {
-                  String profileImg = '';
-                  if (snapshot.hasData) {
-                    profileImg = snapshot.data!.profileImgUrl;
-                  }
-                  return GestureDetector(
-                    onTap: () => Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                            builder: (context) => const ProfileScreen())),
-                    child: Container(
-                      margin: const EdgeInsets.only(right: AppSpace.page - 8),
-                      width: 42,
-                      height: 42,
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          border: Border.all(color: AppColors.hairline)),
-                      child: CircleAvatar(
-                        backgroundColor: AppColors.surfaceMuted,
-                        backgroundImage: profileImg.isNotEmpty
-                            ? NetworkImage(profileImg)
-                            : null,
-                        child: profileImg.isEmpty
-                            ? const Icon(Icons.person,
-                                color: AppColors.inkTertiary, size: 20)
-                            : null,
                       ),
-                    ),
-                  );
-                },
-              ),
-            ],
-          ),
-          // CustomScrollView + slivers instead of a SingleChildScrollView
-          // wrapping a Column: the product grid below is a SliverGrid, so
-          // only items actually scrolled into view get built, instead of
-          // every item in the feed being laid out up front (which is what
-          // GridView.builder's `shrinkWrap: true` was forcing to make it
-          // fit inside a box-constrained Column/ScrollView).
-          body: CustomScrollView(
-            slivers: [
-              SliverToBoxAdapter(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    _buildSearchBar(context),
-                    _buildLocationBar(),
-                    _buildBannerCarousel(),
-                    _buildSectionHeader(context.l10n.categories, context.l10n.seeAll,
-                        onTrailingTap: () => _showAllCategoriesPopup(context)),
-                    _buildCategoryChips(context),
-                    // The grid follows the chips directly, no heading.
-                    const SizedBox(height: 16),
-                  ],
+                      // The grid follows the chips directly, no heading.
+                      const SizedBox(height: 16),
+                    ],
+                  ),
                 ),
-              ),
-              _buildProductGrid(context),
-              // 30 + room for the floating glass nav bar.
-              SliverToBoxAdapter(
-                  child: SizedBox(
-                      height: 30 + MediaQuery.paddingOf(context).bottom)),
-            ],
-          ),
+                _buildProductGrid(context),
+                // 30 + room for the floating glass nav bar.
+                SliverToBoxAdapter(
+                    child: SizedBox(
+                        height: 30 + MediaQuery.paddingOf(context).bottom)),
+              ],
+            ),
           ),
         );
       }),
@@ -407,39 +417,45 @@ class _HomeScreenState extends State<HomeScreen> {
       child: Row(
         children: [
           Expanded(
-            child: GestureDetector(
-              onTap: () =>
-                  showSearch(context: context, delegate: ItemSearchDelegate()),
-              child: Container(
-                height: height,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(
-                    color: AppColors.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                    border: Border.all(color: AppColors.hairline)),
-                child: Row(children: [
-                  const Icon(Icons.search_rounded,
-                      color: AppColors.inkSecondary, size: 20),
-                  const SizedBox(width: 8),
-                  Text(context.l10n.searchItems,
-                      style: AppText.bodySecondary
-                          .copyWith(color: AppColors.inkTertiary))
-                ]),
+            child: CoachTarget(
+              id: 'home.search',
+              child: GestureDetector(
+                onTap: () => showSearch(
+                    context: context, delegate: ItemSearchDelegate()),
+                child: Container(
+                  height: height,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(
+                      color: AppColors.surface,
+                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      border: Border.all(color: AppColors.hairline)),
+                  child: Row(children: [
+                    const Icon(Icons.search_rounded,
+                        color: AppColors.inkSecondary, size: 20),
+                    const SizedBox(width: 8),
+                    Text(context.l10n.searchItems,
+                        style: AppText.bodySecondary
+                            .copyWith(color: AppColors.inkTertiary))
+                  ]),
+                ),
               ),
             ),
           ),
           const SizedBox(width: 8),
-          GestureDetector(
-            key: const Key('home-filter'),
-            onTap: () => _showSortOptions(context),
-            child: Container(
-                width: height,
-                height: height,
-                decoration: const BoxDecoration(
-                    color: AppColors.ink, shape: BoxShape.circle),
-                child: const Icon(Icons.tune_rounded,
-                    color: Colors.white, size: 20)),
-          )
+          CoachTarget(
+            id: 'home.sort',
+            child: GestureDetector(
+              key: const Key('home-filter'),
+              onTap: () => _showSortOptions(context),
+              child: Container(
+                  width: height,
+                  height: height,
+                  decoration: const BoxDecoration(
+                      color: AppColors.ink, shape: BoxShape.circle),
+                  child: const Icon(Icons.tune_rounded,
+                      color: Colors.white, size: 20)),
+            ),
+          ),
         ],
       ),
     );
@@ -620,7 +636,10 @@ class _HomeScreenState extends State<HomeScreen> {
                 chip: context.l10n.bannerMatchChip,
                 headline: context.l10n.bannerMatchHeadline,
                 footer: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(unseen > 0 ? context.l10n.viewMatches : context.l10n.getStarted,
+                  Text(
+                      unseen > 0
+                          ? context.l10n.viewMatches
+                          : context.l10n.getStarted,
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12.5,
@@ -889,7 +908,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                 final here = state.userLocation;
                 final there = item.location;
-                return ListingGridCard(
+                final card = ListingGridCard(
                   item: item,
                   isWishlisted: isWishlisted,
                   distanceLabel: here != null && there != null
@@ -898,6 +917,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   onToggleWishlist: (item) =>
                       context.read<HomeCubit>().toggleWishlist(item),
                 );
+                return index == 0
+                    ? FirstCardTip(
+                        id: 'home.firstItem',
+                        guide: Guide.tipHomeItem,
+                        child: card)
+                    : card;
               },
             );
           }

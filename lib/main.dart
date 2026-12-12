@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'l10n/l10n.dart';
+import 'cubits/onboarding/onboarding_cubit.dart';
+import 'repositories/onboarding_store.dart';
 import 'cubits/locale/locale_cubit.dart';
 import 'repositories/locale_store.dart';
 import 'services/firebase_setup.dart';
@@ -77,6 +79,10 @@ class GiveAndTakeApp extends StatelessWidget {
               initialCode: initialLanguage,
             ),
           ),
+          // Which first-time guides this account has seen on this device.
+          BlocProvider(
+            create: (context) => OnboardingCubit(store: OnboardingStore()),
+          ),
           BlocProvider(
             create: (context) => AuthCubit(
               authRepository: context.read<AuthRepository>(),
@@ -127,9 +133,11 @@ class GiveAndTakeApp extends StatelessWidget {
           listenWhen: (a, b) =>
               b is Authenticated &&
               (a is! Authenticated || a.user.uid != b.user.uid),
-          listener: (context, state) => context
-              .read<LocaleCubit>()
-              .syncWithAccount((state as Authenticated).user.uid),
+          listener: (context, state) {
+            final uid = (state as Authenticated).user.uid;
+            context.read<LocaleCubit>().syncWithAccount(uid);
+            context.read<OnboardingCubit>().load(uid);
+          },
           child: BlocBuilder<LocaleCubit, Locale>(
             builder: (context, locale) => MaterialApp(
               title: 'Give & Take',
