@@ -23,6 +23,9 @@ class UserModel {
   // Set by an admin (status == 'banned'); bannedUntil null = permanent.
   final String banReason;
   final DateTime? bannedUntil;
+  // Push preferences (users.notification_prefs); missing = on.
+  final bool notifyOffers;
+  final bool notifyMatches;
 
   UserModel({
     required this.uid,
@@ -46,6 +49,8 @@ class UserModel {
     this.wishlist = const [],
     this.banReason = '',
     this.bannedUntil,
+    this.notifyOffers = true,
+    this.notifyMatches = true,
   });
 
   /// Same test as isBanned() in firestore.rules: a temporary ban stops
@@ -87,6 +92,8 @@ class UserModel {
       wishlist: List<String>.from(json['wishlist'] ?? []),
       banReason: json['ban_reason'] ?? '',
       bannedUntil: (json['banned_until'] as Timestamp?)?.toDate(),
+      notifyOffers: (json['notification_prefs'] as Map?)?['offers'] != false,
+      notifyMatches: (json['notification_prefs'] as Map?)?['matches'] != false,
     );
   }
 
@@ -157,6 +164,8 @@ class UserModel {
       // Admin-only fields: carried over, never set by the app.
       banReason: banReason,
       bannedUntil: bannedUntil,
+      notifyOffers: notifyOffers,
+      notifyMatches: notifyMatches,
     );
   }
 }

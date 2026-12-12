@@ -4,8 +4,7 @@ import '../widgets/star_rating.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart'; // 🟢 เพิ่ม BLoC
 import 'package:cloud_firestore/cloud_firestore.dart'; // For Timestamp in reviews
-import 'delete_account_screen.dart';
-import 'edit_profile_screen.dart';
+import 'settings_screen.dart';
 import 'wallet_history_screen.dart';
 import 'item_detail_screen.dart';
 import '../cubits/profile/profile_cubit.dart';
@@ -50,12 +49,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   void dispose() {
     _scrollController.dispose();
     super.dispose();
-  }
-
-  Future<void> _logout() async {
-    await context.read<AuthRepository>().signOut();
-    // The root shows LoginScreen once signed out; close what's on top.
-    if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
   }
 
   double _calculateRating(List<Map<String, dynamic>> enrichedReviews) {
@@ -139,57 +132,16 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 // icons over the light page.
                 systemOverlayStyle: SystemUiOverlayStyle.dark,
                 actions: [
-                  PopupMenuButton<String>(
-                    icon: const Icon(Icons.more_horiz_rounded,
+                  IconButton(
+                    key: const Key('profile-settings'),
+                    tooltip: 'ตั้งค่า',
+                    icon: const Icon(Icons.settings_outlined,
                         color: AppColors.ink),
-                    color: AppColors.surface,
-                    surfaceTintColor: Colors.transparent,
-                    shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(AppRadius.md)),
-                    onSelected: (value) {
-                      if (value == 'edit') {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    EditProfileScreen(currentUser: user)));
-                      } else if (value == 'delete') {
-                        Navigator.push(
-                            context,
-                            MaterialPageRoute(
-                                builder: (context) =>
-                                    const DeleteAccountScreen()));
-                      } else if (value == 'logout') {
-                        _logout();
-                      }
-                    },
-                    itemBuilder: (context) => [
-                      const PopupMenuItem(
-                          value: 'edit',
-                          child: Row(children: [
-                            Icon(Icons.edit_outlined,
-                                color: AppColors.ink, size: 20),
-                            SizedBox(width: 8),
-                            Text('แก้ไขโปรไฟล์')
-                          ])),
-                      const PopupMenuItem(
-                          value: 'delete',
-                          child: Row(children: [
-                            Icon(Icons.person_remove_outlined,
-                                color: AppColors.inkSecondary, size: 20),
-                            SizedBox(width: 8),
-                            Text('ลบบัญชี')
-                          ])),
-                      const PopupMenuItem(
-                          value: 'logout',
-                          child: Row(children: [
-                            Icon(Icons.logout_rounded,
-                                color: AppColors.danger, size: 20),
-                            SizedBox(width: 8),
-                            Text('ออกจากระบบ',
-                                style: TextStyle(color: AppColors.danger))
-                          ])),
-                    ],
+                    onPressed: () => Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                            builder: (_) => SettingsScreen(
+                                userId: currentUser?.uid ?? ''))),
                   ),
                 ],
               ),

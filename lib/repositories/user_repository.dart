@@ -102,6 +102,16 @@ class UserRepository {
     });
   }
 
+  /// Turns one kind of push on or off ([kind] = 'offers' or 'matches').
+  /// Stored in users.notification_prefs; Cloud Functions skip the push
+  /// when the value is false.
+  Future<void> setNotificationPref(String uid, String kind, bool on) async {
+    await _firestore.collection('users').doc(uid).update({
+      'notification_prefs.$kind': on,
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+  }
+
   /// Adds or removes [listingId] from [uid]'s `wishlist` array, depending
   /// on [isCurrentlyWishlisted] (the state before this call).
   Future<void> toggleWishlist(

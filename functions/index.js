@@ -1,4 +1,5 @@
 const functions = require("firebase-functions");
+const { wantsPush } = require("./notificationPrefs");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
@@ -819,6 +820,12 @@ exports.onNewOfferCreated = onDocumentCreated(
       return;
     }
     const owner = ownerSnap.data();
+    if (!wantsPush(owner, "offers")) {
+      logger.info(
+        `onNewOfferCreated: owner ${ownerId} turned off offer pushes, skipping.`
+      );
+      return;
+    }
     const fcmToken = owner.fcm_token;
     if (!fcmToken) {
       logger.info(

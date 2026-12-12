@@ -10,6 +10,7 @@
 // feed streams every listing, and a 768-number vector on each one would
 // make that stream several times heavier for nothing.
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { wantsPush } = require("./notificationPrefs");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
@@ -177,7 +178,8 @@ async function saveMatch(a, b) {
 async function notify(uid, myWant, matchId) {
   const ref = db().collection("users").doc(uid);
   const snap = await ref.get();
-  const token = snap.exists && snap.data().fcm_token;
+  if (!snap.exists || !wantsPush(snap.data(), "matches")) return;
+  const token = snap.data().fcm_token;
   if (!token) return;
   try {
     await admin.messaging().send({
