@@ -53,7 +53,7 @@ class GoogleSignInButton extends StatelessWidget {
                   letterSpacing: 0.25,
                   color: enabled
                       ? const Color(0xFF1F1F1F)
-                      : const Color(0xFF1F1F1F).withOpacity(0.38),
+                      : const Color(0xFF1F1F1F).withValues(alpha: 0.38),
                 ),
               ),
             ),

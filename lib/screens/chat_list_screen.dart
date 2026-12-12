@@ -65,7 +65,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
         child: SizeTransition(
           sizeFactor: animation,
           axis: Axis.horizontal,
-          axisAlignment: 1,
+          alignment: Alignment.centerRight,
           child: child,
         ),
       ),
@@ -285,12 +285,12 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             if (!canDelete) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
+                                    const SnackBar(
                                         content:
-                                            const Text(
+                                            Text(
                                                 'ไม่สามารถลบห้องสนทนานี้ได้'),
                                         behavior: SnackBarBehavior.floating,
-                                        margin: const EdgeInsets.only(
+                                        margin: EdgeInsets.only(
                                             bottom: 20, left: 16, right: 16),
                                         backgroundColor: AppColors.warning));
                               }

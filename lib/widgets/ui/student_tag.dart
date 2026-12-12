@@ -30,7 +30,7 @@ class AvatarVerifiedBadge extends StatelessWidget {
     return Container(
       key: const Key('avatar-verified-badge'),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
           color: Colors.white,
           shape: BoxShape.circle,
           boxShadow: AppShadows.raised),

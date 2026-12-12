@@ -46,12 +46,12 @@ class Glass extends StatelessWidget {
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [
-                  tint.withOpacity((opacity + 0.12).clamp(0, 1)),
-                  tint.withOpacity(opacity),
+                  tint.withValues(alpha: (opacity + 0.12).clamp(0, 1)),
+                  tint.withValues(alpha: opacity),
                 ],
               ),
               border: Border.all(
-                  color: Colors.white.withOpacity(0.55), width: 0.8),
+                  color: Colors.white.withValues(alpha: 0.55), width: 0.8),
             ),
             child: child,
           ),

@@ -92,16 +92,16 @@ class _MainLayoutState extends State<MainLayout>
                 // Both ends are light colours so the blend never passes
                 // through a dark grey (lerping from translucent ink did).
                 color: Color.lerp(const Color(0xFFE8E8E5),
-                    Colors.white.withOpacity(0.92), lift),
+                    Colors.white.withValues(alpha: 0.92), lift),
                 border: Border.all(
-                    color: Colors.white.withOpacity(0.9 * lift), width: 1),
+                    color: Colors.white.withValues(alpha: 0.9 * lift), width: 1),
                 boxShadow: [
                   BoxShadow(
-                      color: AppColors.ink.withOpacity(0.14 * lift),
+                      color: AppColors.ink.withValues(alpha: 0.14 * lift),
                       blurRadius: 18,
                       offset: Offset(0, 6 * lift)),
                   BoxShadow(
-                      color: AppColors.primary.withOpacity(0.12 * lift),
+                      color: AppColors.primary.withValues(alpha: 0.12 * lift),
                       blurRadius: 10,
                       spreadRadius: -2),
                 ],
@@ -237,12 +237,12 @@ class _MainLayoutState extends State<MainLayout>
           ),
           boxShadow: [
             BoxShadow(
-                color: AppColors.primary.withOpacity(0.30),
+                color: AppColors.primary.withValues(alpha: 0.30),
                 blurRadius: 26,
                 spreadRadius: 2,
                 offset: const Offset(0, 8)),
             BoxShadow(
-                color: AppColors.primary.withOpacity(0.18),
+                color: AppColors.primary.withValues(alpha: 0.18),
                 blurRadius: 10,
                 spreadRadius: 1),
           ],
@@ -354,7 +354,7 @@ class _MainLayoutState extends State<MainLayout>
                     filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.background.withOpacity(0.55),
+                        color: AppColors.background.withValues(alpha: 0.55),
                       ),
                     ),
                   ),

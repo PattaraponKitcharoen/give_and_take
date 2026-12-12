@@ -77,7 +77,7 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 0),
           backgroundColor: AppColors.surface,
-          side: BorderSide(color: btnColor.withOpacity(0.3)),
+          side: BorderSide(color: btnColor.withValues(alpha: 0.3)),
         ),
         child: FittedBox(
           fit: BoxFit.scaleDown,
@@ -97,10 +97,10 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
     Color activeThemeColor =
         offerType == 'give' ? AppColors.primary : AppColors.warning;
     Color activeBgColor = offerType == 'give'
-        ? AppColors.primary.withOpacity(0.05)
-        : AppColors.warningSoft.withOpacity(0.3);
+        ? AppColors.primary.withValues(alpha: 0.05)
+        : AppColors.warningSoft.withValues(alpha: 0.3);
     Color activeBorderColor = offerType == 'give'
-        ? AppColors.primary.withOpacity(0.3)
+        ? AppColors.primary.withValues(alpha: 0.3)
         : AppColors.warningSoft;
 
     return Dialog(
@@ -130,7 +130,7 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                         onPressed: () => Navigator.pop(context),
                         icon: Container(
                             padding: const EdgeInsets.all(8),
-                            decoration: BoxDecoration(
+                            decoration: const BoxDecoration(
                                 color: AppColors.surfaceMuted,
                                 shape: BoxShape.circle),
                             child: const Icon(Icons.close_rounded,
@@ -180,9 +180,9 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                                   fontSize: 36,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.ink),
-                              decoration: InputDecoration(
+                              decoration: const InputDecoration(
                                   hintText: '0',
-                                  hintStyle: const TextStyle(
+                                  hintStyle: TextStyle(
                                       color: AppColors.hairline),
                                   filled: false,
                                   border: InputBorder.none,

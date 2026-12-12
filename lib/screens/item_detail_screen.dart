@@ -195,12 +195,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
           // 50/50 split so top overscroll reveals teal and bottom
           // overscroll reveals white, matching the details section below.
           Container(
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
                 colors: [AppColors.background, AppColors.surface],
-                stops: const [0.5, 0.5],
+                stops: [0.5, 0.5],
               ),
             ),
             child: SingleChildScrollView(
@@ -270,25 +270,25 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               begin: Alignment.topCenter,
                               end: Alignment.bottomCenter,
                               colors: [
-                                Colors.black.withOpacity(0.4),
+                                Colors.black.withValues(alpha: 0.4),
                                 Colors.transparent,
-                                Colors.black.withOpacity(0.4)
+                                Colors.black.withValues(alpha: 0.4)
                               ],
                               stops: const [0.0, 0.5, 1.0],
                             )),
                           ),
                         ),
                         if (currentIsFromCamera)
-                          Positioned(
+                          const Positioned(
                             bottom: 40,
                             left: 16,
                             child: Glass(
                               tint: AppColors.ink,
                               opacity: 0.4,
                               blur: 12,
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
-                              child: const Row(
+                              child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Icon(Icons.camera_alt,
@@ -517,7 +517,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         color: Colors.white,
                         boxShadow: [
                           BoxShadow(
-                              color: Colors.black.withOpacity(0.05),
+                              color: Colors.black.withValues(alpha: 0.05),
                               blurRadius: 10,
                               offset: const Offset(0, -5))
                         ],
@@ -539,7 +539,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       BorderRadius.circular(AppRadius.md),
                                   border: Border.all(
                                       color: isLiked
-                                          ? AppColors.danger.withOpacity(0.25)
+                                          ? AppColors.danger.withValues(alpha: 0.25)
                                           : AppColors.hairline),
                                 ),
                                 child: IconButton(
@@ -617,13 +617,14 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                   .read<AuthRepository>()
                                                   .isEmailVerified();
                                               if (!isVerified) {
-                                                if (context.mounted)
+                                                if (context.mounted) {
                                                   showEmailVerificationDialog(
                                                     context,
                                                     message:
                                                         'คุณต้องยืนยันอีเมลก่อนจึงจะสามารถยื่นข้อเสนอได้ กรุณาตรวจสอบกล่องจดหมายของคุณ',
                                                     themeColor: tealColor,
                                                   );
+                                                }
                                                 return;
                                               }
 
@@ -669,12 +670,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                 }
                                                 return;
                                               }
-                                              if (context.mounted)
+                                              if (context.mounted) {
                                                 _showOfferBottomSheet(
                                                     context,
                                                     tealColor,
                                                     currentUserId,
                                                     listing);
+                                              }
                                             }
                                           : null,
                                       style: ElevatedButton.styleFrom(
@@ -830,7 +832,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+        border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
         boxShadow: AppShadows.raised,
       ),
       child: Material(
@@ -896,7 +898,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text('$tradeCount successful trades',
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                           color: AppColors.inkTertiary,
                                           fontSize: 11,
                                           height: 1.2)),
@@ -1014,9 +1016,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               .read<ListingRepository>()
                               .getUserActiveListings(currentUserId),
                           builder: (context, snapshot) {
-                            if (!snapshot.hasData)
+                            if (!snapshot.hasData) {
                               return const Center(
                                   child: CircularProgressIndicator());
+                            }
                             var items = snapshot.data!;
 
                             if (items.isEmpty) {
@@ -1059,7 +1062,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         BorderRadius.circular(AppRadius.lg),
                                     border: Border.all(
                                         color: AppColors.primary
-                                            .withOpacity(0.35)),
+                                            .withValues(alpha: 0.35)),
                                     boxShadow: AppShadows.raised),
                                 child: Row(
                                   children: [
@@ -1346,7 +1349,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               decoration: InputDecoration(
                                   hintText: '0',
                                   hintStyle:
-                                      TextStyle(color: AppColors.inkTertiary),
+                                      const TextStyle(color: AppColors.inkTertiary),
                                   filled: false,
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
@@ -1384,7 +1387,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         else
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 24),
-                            child: Center(
+                            child: const Center(
                                 child: Text(
                                     'ใช้สิ่งของแลกเปลี่ยนกันโดยตรง ไม่มีการใช้เหรียญ',
                                     style: TextStyle(

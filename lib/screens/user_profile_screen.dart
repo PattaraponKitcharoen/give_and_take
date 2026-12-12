@@ -91,14 +91,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               .read<UserRepository>()
               .getPublicProfileStream(widget.userId),
           builder: (context, userSnapshot) {
-            if (userSnapshot.hasError)
+            if (userSnapshot.hasError) {
               return const Center(child: Text('เกิดข้อผิดพลาด'));
-            if (userSnapshot.connectionState == ConnectionState.waiting)
+            }
+            if (userSnapshot.connectionState == ConnectionState.waiting) {
               return Center(child: CircularProgressIndicator(color: tealColor));
+            }
 
             final userData = userSnapshot.data;
-            if (userData == null)
+            if (userData == null) {
               return const Center(child: Text('ไม่พบข้อมูลผู้ใช้'));
+            }
 
             return NestedScrollView(
               headerSliverBuilder: (context, innerBoxIsScrolled) {
@@ -292,8 +295,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ],
                   )
                 else
-                  Text('ยังไม่มีรีวิว',
-                      key: const Key('rating-no-reviews'),
+                  const Text('ยังไม่มีรีวิว',
+                      key: Key('rating-no-reviews'),
                       style: AppText.subtitle),
                 const SizedBox(height: 4),
                 Text(
@@ -354,15 +357,17 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return StreamBuilder<List<ListingModel>>(
         stream: stream,
         builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting)
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return ListingGridSkeleton(
                 padding: const EdgeInsets.all(16),
                 showOwner: false,
                 gridDelegate: ProfileListingCard.gridDelegate(context));
-          if (!snapshot.hasData || snapshot.data!.isEmpty)
+          }
+          if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return Center(
                 child: Text(emptyText,
-                    style: TextStyle(color: AppColors.inkTertiary)));
+                    style: const TextStyle(color: AppColors.inkTertiary)));
+          }
 
           final listings = snapshot.data!;
           return GridView.builder(
@@ -405,7 +410,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label,
-              style: TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
+              style: const TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
           Text(title,
               style: TextStyle(
                   fontSize: 11,
@@ -456,7 +461,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
-                color: tealColor.withOpacity(0.1),
+                color: tealColor.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
                 border: Border.all(color: AppColors.hairline)),
             child: Icon(Icons.swap_horiz, size: 16, color: tealColor),
@@ -475,13 +480,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
 
     if (_reviewsData.isEmpty) {
-      return Center(
+      return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.chat_bubble_outline,
                 size: 40, color: AppColors.hairline),
-            const SizedBox(height: 12),
+            SizedBox(height: 12),
             Text('ยังไม่มีรีวิว',
                 style: TextStyle(color: AppColors.inkTertiary)),
           ],
@@ -522,7 +527,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           decoration: BoxDecoration(
             color: Colors.white,
             borderRadius: BorderRadius.circular(AppRadius.lg),
-            border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+            border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
             boxShadow: AppShadows.raised,
           ),
           child: Column(
@@ -557,7 +562,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis)),
                             Text(timeText,
-                                style: TextStyle(
+                                style: const TextStyle(
                                     color: AppColors.inkTertiary,
                                     fontSize: 11)),
                           ],
@@ -582,7 +587,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               if (comment.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(comment,
-                    style: TextStyle(
+                    style: const TextStyle(
                         color: AppColors.inkSecondary,
                         fontSize: 13,
                         height: 1.4)),

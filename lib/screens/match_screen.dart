@@ -134,7 +134,7 @@ class _MatchView extends StatelessWidget {
           ),
           Switch.adaptive(
             value: on,
-            activeColor: AppColors.primary,
+            activeTrackColor: AppColors.primary,
             onChanged: (v) => context.read<MatchCubit>().setEnabled(v),
           ),
         ],
@@ -174,13 +174,13 @@ class _MatchView extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.hairline),
           ),
-          child: Column(
+          child: const Column(
             children: [
-              const Icon(Icons.add_circle_outline_rounded,
+              Icon(Icons.add_circle_outline_rounded,
                   color: AppColors.primary, size: 28),
-              const SizedBox(height: 8),
-              const Text('บอกเราว่าอยากได้อะไร', style: AppText.label),
-              const SizedBox(height: 2),
+              SizedBox(height: 8),
+              Text('บอกเราว่าอยากได้อะไร', style: AppText.label),
+              SizedBox(height: 2),
               Text('เช่น "หูฟังบลูทูธ ใช้ออกกำลังกาย" หรือ "หนังสือเตรียมสอบ TOEIC"',
                   style: AppText.caption, textAlign: TextAlign.center),
             ],

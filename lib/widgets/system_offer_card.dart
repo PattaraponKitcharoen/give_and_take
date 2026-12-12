@@ -135,7 +135,7 @@ class SystemOfferCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: AppColors.primary.withOpacity(0.18)),
+            border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
             boxShadow: AppShadows.lifted,
           ),
           child: Column(

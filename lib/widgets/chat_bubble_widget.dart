@@ -50,7 +50,7 @@ class _ChatBubbleWidgetState extends State<ChatBubbleWidget> {
                   gradient: AppGradients.primary,
                   boxShadow: [
                     BoxShadow(
-                        color: AppColors.primary.withOpacity(0.18),
+                        color: AppColors.primary.withValues(alpha: 0.18),
                         blurRadius: 10,
                         offset: const Offset(0, 4)),
                   ],
@@ -76,17 +76,17 @@ class _ChatBubbleWidgetState extends State<ChatBubbleWidget> {
                     Padding(
                         padding: const EdgeInsets.only(top: 4),
                         child: Text(widget.timeStr,
-                            style: TextStyle(
+                            style: const TextStyle(
                                 color: AppColors.inkTertiary, fontSize: 10))),
                   if (widget.isLatestRead)
-                    Padding(
-                        padding: const EdgeInsets.only(top: 2),
+                    const Padding(
+                        padding: EdgeInsets.only(top: 2),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.done_all_rounded,
+                            Icon(Icons.done_all_rounded,
                                 size: 14, color: AppColors.primary),
-                            const SizedBox(width: 2),
+                            SizedBox(width: 2),
                             Text('อ่านแล้ว',
                                 style: TextStyle(
                                     color: AppColors.inkTertiary,
@@ -124,10 +124,11 @@ class _ChatBubbleWidgetState extends State<ChatBubbleWidget> {
                           .get(),
                       builder: (context, userSnap) {
                         String profileImg = '';
-                        if (userSnap.hasData && userSnap.data!.exists)
+                        if (userSnap.hasData && userSnap.data!.exists) {
                           profileImg = (userSnap.data!.data()
                                   as Map<String, dynamic>)['profile_img_url'] ??
                               '';
+                        }
                         return CircleAvatar(
                           radius: 14,
                           backgroundColor: AppColors.hairline,
@@ -175,7 +176,7 @@ class _ChatBubbleWidgetState extends State<ChatBubbleWidget> {
                       // 28 avatar + 8 gap
                       padding: const EdgeInsets.only(top: 4, left: 36),
                       child: Text(widget.timeStr,
-                          style: TextStyle(
+                          style: const TextStyle(
                               color: AppColors.inkTertiary, fontSize: 10)))
                   : const SizedBox.shrink(),
             ),

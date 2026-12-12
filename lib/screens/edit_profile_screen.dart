@@ -245,7 +245,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           ),
           child: DropdownButtonFormField<String>(
             isExpanded: true,
-            value: (value != null && items.contains(value)) ? value : null,
+            initialValue: (value != null && items.contains(value)) ? value : null,
             decoration: InputDecoration(
               hintText: hintText,
               prefixIcon: Icon(icon, color: AppColors.inkSecondary, size: 20),
@@ -267,7 +267,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               );
             }).toList(),
             onChanged: onChanged,
-            icon: Icon(Icons.keyboard_arrow_down_rounded,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded,
                 color: AppColors.inkTertiary),
             dropdownColor: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.md),
@@ -346,7 +346,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                                     child: DecoratedBox(
                                       decoration: BoxDecoration(
                                         shape: BoxShape.circle,
-                                        color: Colors.black.withOpacity(0.4),
+                                        color: Colors.black.withValues(alpha: 0.4),
                                       ),
                                       child: const Center(
                                         child: SizedBox(

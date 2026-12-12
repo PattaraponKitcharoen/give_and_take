@@ -57,7 +57,7 @@ class ProfileListingCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+              border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
             ),
             padding: const EdgeInsets.all(_cardPadding),
             child: Column(
@@ -76,7 +76,7 @@ class ProfileListingCard extends StatelessWidget {
                               ? Image.network(thumbnail,
                                   fit: BoxFit.cover,
                                   color: isTraded
-                                      ? Colors.black.withOpacity(0.35)
+                                      ? Colors.black.withValues(alpha: 0.35)
                                       : null,
                                   colorBlendMode:
                                       isTraded ? BlendMode.darken : null)
@@ -93,7 +93,7 @@ class ProfileListingCard extends StatelessWidget {
                                   horizontal: 8, vertical: 4),
                               decoration: BoxDecoration(
                                   color: isCompleted
-                                      ? Colors.black.withOpacity(0.6)
+                                      ? Colors.black.withValues(alpha: 0.6)
                                       : AppColors.warning,
                                   borderRadius:
                                       BorderRadius.circular(AppRadius.pill)),

@@ -282,9 +282,10 @@ class _ChatScreenState extends State<ChatScreen> {
             stream:
                 context.read<ChatRepository>().getChatRoomStream(widget.roomId),
             builder: (context, roomSnap) {
-              if (!roomSnap.hasData || roomSnap.data == null)
+              if (!roomSnap.hasData || roomSnap.data == null) {
                 return const Scaffold(
                     body: Center(child: CircularProgressIndicator()));
+              }
 
               final roomData = roomSnap.data!;
               final String? activeOfferId = roomData.activeOfferId;
@@ -292,8 +293,9 @@ class _ChatScreenState extends State<ChatScreen> {
               Map<String, dynamic> readTimestamps = roomData.readTimestamps;
               Timestamp? otherUserReadTime;
               readTimestamps.forEach((key, value) {
-                if (key != currentUserId && value is Timestamp)
+                if (key != currentUserId && value is Timestamp) {
                   otherUserReadTime = value;
+                }
               });
 
               final List<String> readBy = roomData.readBy;
@@ -391,9 +393,10 @@ class _ChatScreenState extends State<ChatScreen> {
                             .read<ChatRepository>()
                             .getMessagesStream(widget.roomId),
                         builder: (context, snapshot) {
-                          if (!snapshot.hasData)
+                          if (!snapshot.hasData) {
                             return const Center(
                                 child: CircularProgressIndicator());
+                          }
                           final messages = snapshot.data!;
 
                           int latestReadIndex = -1;

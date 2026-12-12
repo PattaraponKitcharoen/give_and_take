@@ -80,7 +80,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             toolbarWidgetColor: Colors.white,
             activeControlsWidgetColor: primaryColor,
             backgroundColor: Colors.black,
-            initAspectRatio: _Portrait3x4(),
+            initAspectRatio: const _Portrait3x4(),
             aspectRatioPresets: const [_Portrait3x4()],
             lockAspectRatio: true,
           ),
@@ -107,7 +107,7 @@ class MultiImagePickerWidget extends StatelessWidget {
       onChanged(updated);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: const Text('ไม่สามารถเลือกรูปภาพได้'), backgroundColor: AppColors.danger, behavior: SnackBarBehavior.floating));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ไม่สามารถเลือกรูปภาพได้'), backgroundColor: AppColors.danger, behavior: SnackBarBehavior.floating));
       }
     }
   }
@@ -177,7 +177,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             child: Text(
               'อัปโหลดได้สูงสุด $maxImages รูป · กดค้างที่รูปเพื่อลากจัดเรียง · รูปแรกจะเป็นรูปหน้าปก',
               maxLines: 1,
-              style: TextStyle(fontSize: 11, color: AppColors.inkSecondary),
+              style: const TextStyle(fontSize: 11, color: AppColors.inkSecondary),
             ),
           ),
         ),
@@ -191,7 +191,7 @@ class MultiImagePickerWidget extends StatelessWidget {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+        border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
         boxShadow: AppShadows.raised,
       ),
       child: Column(
@@ -318,7 +318,7 @@ class MultiImagePickerWidget extends StatelessWidget {
               child: ClipRRect(borderRadius: BorderRadius.circular(14), child: _buildThumbImage(entry)),
             ),
             if (isFromCamera)
-              Positioned(top: 6, left: 6, child: _buildBadge(Icons.camera_alt, 'Camera', Colors.black.withOpacity(0.6))),
+              Positioned(top: 6, left: 6, child: _buildBadge(Icons.camera_alt, 'Camera', Colors.black.withValues(alpha: 0.6))),
             if (index == 0)
               Positioned(
                 bottom: 6,

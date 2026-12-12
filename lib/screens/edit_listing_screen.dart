@@ -87,12 +87,14 @@ class _EditListingViewState extends State<_EditListingView> {
 
     _pickup = widget.itemData.location;
     _selectedCategory = widget.itemData.category;
-    if (!_categories.contains(_selectedCategory))
+    if (!_categories.contains(_selectedCategory)) {
       _categories.add(_selectedCategory);
+    }
 
     _selectedCondition = widget.itemData.condition;
-    if (!_conditions.contains(_selectedCondition))
+    if (!_conditions.contains(_selectedCondition)) {
       _conditions.add(_selectedCondition);
+    }
 
     // Prefer the full images array; fall back to the legacy single
     // thumbnailUrl for listings saved before multi-image upload existed
@@ -256,8 +258,9 @@ class _EditListingViewState extends State<_EditListingView> {
                             value: cat, child: Text(cat, style: AppText.body));
                       }).toList(),
                       onChanged: (newValue) {
-                        if (newValue != null)
+                        if (newValue != null) {
                           setState(() => _selectedCategory = newValue);
+                        }
                       },
                     ),
                   ),
@@ -277,8 +280,9 @@ class _EditListingViewState extends State<_EditListingView> {
                       label: Text(condition),
                       selected: isSelected,
                       onSelected: (selected) {
-                        if (selected)
+                        if (selected) {
                           setState(() => _selectedCondition = condition);
+                        }
                       },
                       selectedColor: AppColors.ink,
                       backgroundColor: AppColors.surface,

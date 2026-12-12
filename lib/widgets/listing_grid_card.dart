@@ -100,7 +100,7 @@ class ListingGridCard extends StatelessWidget {
           child: Container(
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(AppRadius.lg),
-              border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+              border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
             ),
             padding: const EdgeInsets.all(_cardPadding),
             child: Column(

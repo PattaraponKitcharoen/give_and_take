@@ -86,10 +86,12 @@ class _MyListingScreenState extends State<MyListingScreen> {
         stream:
             context.read<ListingRepository>().getUserListings(currentUserId),
         builder: (context, snapshot) {
-          if (snapshot.hasError)
+          if (snapshot.hasError) {
             return const Center(child: Text('เกิดข้อผิดพลาดในการดึงข้อมูล'));
-          if (snapshot.connectionState == ConnectionState.waiting)
+          }
+          if (snapshot.connectionState == ConnectionState.waiting) {
             return const ListRowSkeleton(leadingSize: 72);
+          }
 
           final docs = snapshot.data ?? [];
 
@@ -103,8 +105,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
           var filteredDocs = validDocs.where((doc) {
             final status = doc.status;
             if (_selectedFilter == 'Active' && status != 'active') return false;
-            if (_selectedFilter == 'In Progress' && status != 'in_progress')
+            if (_selectedFilter == 'In Progress' && status != 'in_progress') {
               return false;
+            }
             if (_query.isNotEmpty &&
                 !doc.title.toLowerCase().contains(_query)) {
               return false;
@@ -243,7 +246,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+          border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
           boxShadow: AppShadows.raised,
         ),
         child: Row(
@@ -320,9 +323,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
                   onTap: () => _confirmDeleteDraft(context, draft),
                   child: Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                         color: AppColors.dangerSoft, shape: BoxShape.circle),
-                    child: Icon(Icons.delete_outline,
+                    child: const Icon(Icons.delete_outline,
                         color: AppColors.danger, size: 18),
                   ),
                 ),
@@ -407,7 +410,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+        border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
         boxShadow: AppShadows.raised,
       ),
       child: Row(
@@ -490,7 +493,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    Text('TradeCoins',
+                    const Text('TradeCoins',
                         style: TextStyle(
                             color: AppColors.inkSecondary, fontSize: 12)),
                   ],
@@ -535,9 +538,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
                       context, item.listingId, tealColor),
                   child: Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                         color: AppColors.dangerSoft, shape: BoxShape.circle),
-                    child: Icon(Icons.delete_outline,
+                    child: const Icon(Icons.delete_outline,
                         color: AppColors.danger, size: 18),
                   ),
                 ),

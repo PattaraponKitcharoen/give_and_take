@@ -121,16 +121,25 @@ class _ReportSheetState extends State<_ReportSheet> {
         const Text('ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
             style: AppText.caption),
         const SizedBox(height: 12),
-        for (final r in reasons)
-          RadioListTile<String>(
-            value: r,
-            groupValue: _reason,
-            onChanged: submitting ? null : (v) => setState(() => _reason = v),
-            title: Text(r, style: AppText.body),
-            dense: true,
-            contentPadding: EdgeInsets.zero,
-            activeColor: AppColors.primary,
+        RadioGroup<String>(
+          groupValue: _reason,
+          onChanged: (v) {
+            if (!submitting) setState(() => _reason = v);
+          },
+          child: Column(
+            children: [
+              for (final r in reasons)
+                RadioListTile<String>(
+                  value: r,
+                  enabled: !submitting,
+                  title: Text(r, style: AppText.body),
+                  dense: true,
+                  contentPadding: EdgeInsets.zero,
+                  activeColor: AppColors.primary,
+                ),
+            ],
           ),
+        ),
         const SizedBox(height: 4),
         TextField(
           controller: _detail,

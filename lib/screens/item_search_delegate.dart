@@ -54,12 +54,12 @@ class ItemSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildSuggestions(BuildContext context) {
     if (query.trim().isEmpty) {
-      return Center(
+      return const Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Icon(Icons.search, size: 80, color: AppColors.hairline),
-            const SizedBox(height: 16),
+            SizedBox(height: 16),
             Text('ค้นหาจากชื่อ หมวดหมู่ หรือรายละเอียดของสิ่งของ', textAlign: TextAlign.center, style: TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
           ],
         ),

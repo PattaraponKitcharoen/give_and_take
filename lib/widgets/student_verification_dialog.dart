@@ -105,7 +105,7 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
           ),
           child: DropdownButtonFormField<String>(
             isExpanded: true,
-            value: (value != null && items.contains(value)) ? value : null,
+            initialValue: (value != null && items.contains(value)) ? value : null,
             decoration: InputDecoration(
               hintText: hintText,
               prefixIcon: Icon(icon, color: AppColors.inkSecondary, size: 20),
@@ -127,7 +127,7 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
               );
             }).toList(),
             onChanged: onChanged,
-            icon: Icon(Icons.keyboard_arrow_down_rounded,
+            icon: const Icon(Icons.keyboard_arrow_down_rounded,
                 color: AppColors.inkTertiary),
             dropdownColor: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.md),

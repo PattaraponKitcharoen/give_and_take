@@ -240,7 +240,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                 color: AppColors.ink)),
                         GestureDetector(
                           onTap: () => Navigator.pop(context),
-                          child: Icon(Icons.close, color: AppColors.inkSecondary),
+                          child: const Icon(Icons.close, color: AppColors.inkSecondary),
                         )
                       ],
                     ),
@@ -557,8 +557,12 @@ class _HomeScreenState extends State<HomeScreen> {
                     slot(const Icon(Icons.location_on_outlined,
                         color: AppColors.primary, size: 18)),
                     const SizedBox(width: 6),
+                    // First read: a grey bar where the place name will go
+                    // (the tiny spinner looked like a stray dot).
                     slot(loc.loading && loc.location == null
-                        ? spinner
+                        ? const Skeleton(
+                            key: Key('location-skeleton'),
+                            child: SkeletonBox(width: 110, height: 12))
                         : Text(label,
                             style: AppText.label.copyWith(height: 1.0),
                             textHeightBehavior: const TextHeightBehavior(
@@ -608,7 +612,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(AppRadius.xl),
         boxShadow: [
           BoxShadow(
-              color: color.withOpacity(0.22),
+              color: color.withValues(alpha: 0.22),
               blurRadius: 16,
               offset: const Offset(0, 6)),
         ],
@@ -629,7 +633,7 @@ class _HomeScreenState extends State<HomeScreen> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                    color: Colors.white.withOpacity(0.10), width: 22),
+                    color: Colors.white.withValues(alpha: 0.10), width: 22),
               ),
             ),
           ),
@@ -643,7 +647,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.14),
+                        color: Colors.white.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Icon(chipIcon, color: Colors.white, size: 12),
@@ -690,7 +694,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 footer: Row(mainAxisSize: MainAxisSize.min, children: [
                   Text(unseen > 0 ? 'ดูแมตช์' : 'เริ่มเลย',
                       style: TextStyle(
-                          color: Colors.white.withOpacity(0.9),
+                          color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12.5,
                           fontWeight: FontWeight.w600)),
                   const SizedBox(width: 4),
@@ -742,7 +746,7 @@ class _HomeScreenState extends State<HomeScreen> {
         footer: Row(mainAxisSize: MainAxisSize.min, children: [
           Text('ดูทั้งหมด',
               style: TextStyle(
-                  color: Colors.white.withOpacity(0.9),
+                  color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600)),
           const SizedBox(width: 4),

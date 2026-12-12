@@ -62,7 +62,7 @@ void main() {
           throw FirebaseFunctionsException(
               code: 'failed-precondition',
               message: 'active-trades',
-              details: {'count': 2}));
+              details: const {'count': 2}));
     },
     build: build,
     act: (cubit) => cubit.delete(password: 'pw'),

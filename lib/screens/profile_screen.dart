@@ -272,7 +272,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                           BorderRadius.circular(AppRadius.pill),
                                       border: Border.all(
                                           color: AppColors.warning
-                                              .withOpacity(0.35)),
+                                              .withValues(alpha: 0.35)),
                                     ),
                                     child: Row(
                                       mainAxisSize: MainAxisSize.min,
@@ -286,7 +286,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                                         strokeWidth: 2,
                                                         color: Colors
                                                             .orange.shade700))
-                                            : Icon(Icons.warning_amber_rounded,
+                                            : const Icon(Icons.warning_amber_rounded,
                                                 size: 14,
                                                 color: AppColors.warning),
                                         const SizedBox(width: 6),
@@ -446,8 +446,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   )
                 else
-                  Text('ยังไม่มีรีวิว',
-                      key: const Key('rating-no-reviews'),
+                  const Text('ยังไม่มีรีวิว',
+                      key: Key('rating-no-reviews'),
                       style: AppText.subtitle),
                 const SizedBox(height: 4),
                 Text(
@@ -509,7 +509,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         state.userListings.where((item) => item.status == 'active').toList();
 
     if (listings.isEmpty) {
-      return SliverFillRemaining(
+      return const SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
               child: Text('คุณยังไม่มีสิ่งของที่กำลังลงประกาศอยู่',
@@ -536,7 +536,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         state.userListings.where((item) => item.status != 'active').toList();
 
     if (listings.isEmpty) {
-      return SliverFillRemaining(
+      return const SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
               child: Text('คุณยังไม่มีประวัติการแลกเปลี่ยน',
@@ -584,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(label,
-              style: TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
+              style: const TextStyle(fontSize: 9, color: AppColors.inkTertiary)),
           Text(title,
               style: TextStyle(
                   fontSize: 11,
@@ -651,7 +651,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final reviews = state.enrichedReviews;
 
     if (reviews.isEmpty) {
-      return SliverFillRemaining(
+      return const SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
             child: Column(
@@ -659,7 +659,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Icon(Icons.chat_bubble_outline,
                     size: 40, color: AppColors.hairline),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 Text('ยังไม่มีรีวิว',
                     style: TextStyle(color: AppColors.inkTertiary)),
               ],
@@ -696,7 +696,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               decoration: BoxDecoration(
                 color: Colors.white,
                 borderRadius: BorderRadius.circular(AppRadius.lg),
-                border: Border.all(color: AppColors.hairline.withOpacity(0.6)),
+                border: Border.all(color: AppColors.hairline.withValues(alpha: 0.6)),
                 boxShadow: AppShadows.raised,
               ),
               child: Column(
@@ -731,7 +731,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis)),
                                 Text(timeText,
-                                    style: TextStyle(
+                                    style: const TextStyle(
                                         color: AppColors.inkTertiary,
                                         fontSize: 11)),
                               ],
@@ -756,7 +756,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   if (comment.isNotEmpty) ...[
                     const SizedBox(height: 12),
                     Text(comment,
-                        style: TextStyle(
+                        style: const TextStyle(
                             color: AppColors.inkSecondary,
                             fontSize: 13,
                             height: 1.4)),

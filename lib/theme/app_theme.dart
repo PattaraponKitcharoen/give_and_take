@@ -77,7 +77,7 @@ class AppShadows {
   /// Coloured glow under a gradient button/FAB.
   static List<BoxShadow> glow(Color color) => [
         BoxShadow(
-            color: color.withOpacity(0.32),
+            color: color.withValues(alpha: 0.32),
             blurRadius: 18,
             offset: const Offset(0, 8)),
       ];

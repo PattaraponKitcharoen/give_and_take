@@ -142,13 +142,15 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   .read<ChatRepository>()
                   .getChatRoomsStream(currentUserId),
               builder: (context, snapshot) {
-                if (snapshot.hasError)
+                if (snapshot.hasError) {
                   return const Center(
                       child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล',
                           style: TextStyle(color: AppColors.danger)));
-                if (snapshot.connectionState == ConnectionState.waiting)
+                }
+                if (snapshot.connectionState == ConnectionState.waiting) {
                   return const ListRowSkeleton(
                       leadingSize: 44, circleLeading: true);
+                }
 
                 final rawDocs = snapshot.data ?? [];
 
@@ -166,14 +168,22 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   if (_selectedFilter != 'All') {
                     if (_selectedFilter == 'Pending' &&
                         !(msgType == 'system_offer' ||
-                            msgType == 'system_counter')) return false;
+                            msgType == 'system_counter')) {
+                      return false;
+                    }
                     if (_selectedFilter == 'Accepted' &&
                         !(msgType == 'system_accept' ||
-                            msgType == 'system_confirm')) return false;
+                            msgType == 'system_confirm')) {
+                      return false;
+                    }
                     if (_selectedFilter == 'Rejected' &&
-                        msgType != 'system_reject') return false;
+                        msgType != 'system_reject') {
+                      return false;
+                    }
                     if (_selectedFilter == 'Cancelled' &&
-                        msgType != 'system_cancel') return false;
+                        msgType != 'system_cancel') {
+                      return false;
+                    }
                   }
 
                   return true;
@@ -230,7 +240,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                 borderRadius:
                                     BorderRadius.circular(AppRadius.lg),
                                 border: Border.all(
-                                    color: AppColors.hairline.withOpacity(0.6)),
+                                    color: AppColors.hairline.withValues(alpha: 0.6)),
                                 boxShadow: isUnread ? AppShadows.raised : [],
                               ),
                               child: IntrinsicHeight(
@@ -312,7 +322,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                             Container(
                                                                 width: 8,
                                                                 height: 8,
-                                                                decoration: BoxDecoration(
+                                                                decoration: const BoxDecoration(
                                                                     color: AppColors
                                                                         .primary,
                                                                     shape: BoxShape
@@ -344,8 +354,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                         color:
                                                             (styleData['color']
                                                                     as Color)
-                                                                .withOpacity(
-                                                                    0.1),
+                                                                .withValues(
+                                                                    alpha: 0.1),
                                                         borderRadius:
                                                             BorderRadius
                                                                 .circular(

@@ -73,8 +73,9 @@ class TransactionRepository {
         if (!txSnap.exists) throw Exception("ไม่พบข้อมูลสัญญากองกลาง");
         Map<String, dynamic> txData = txSnap.data() as Map<String, dynamic>;
 
-        if (txData['status'] != 'in_progress')
+        if (txData['status'] != 'in_progress') {
           throw Exception("สถานะดีลไม่ถูกต้อง");
+        }
 
         final List<dynamic> members = txData['members'] ?? [];
         if (!members.contains(userId)) {
@@ -104,8 +105,9 @@ class TransactionRepository {
           DocumentReference offerRef =
               _firestore.collection('offers').doc(offerId);
           DocumentSnapshot offerSnap = await transaction.get(offerRef);
-          if (!offerSnap.exists)
+          if (!offerSnap.exists) {
             throw Exception("ไม่พบข้อมูลข้อเสนอที่เกี่ยวข้อง");
+          }
           Map<String, dynamic> offerData =
               offerSnap.data() as Map<String, dynamic>;
 

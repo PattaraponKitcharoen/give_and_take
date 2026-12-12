@@ -75,20 +75,20 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
+                      const Text(
                         'นี่เป็นการเข้าใช้งานครั้งแรกของบัญชีนี้ '
                         'กรุณาอ่านข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวให้จบ '
                         'ก่อนกดยอมรับเพื่อสร้างบัญชี',
                         style: AppText.bodySecondary,
                       ),
                       const SizedBox(height: 20),
-                      Text('ข้อตกลงการใช้งาน (Terms of Service)',
+                      const Text('ข้อตกลงการใช้งาน (Terms of Service)',
                           style: AppText.subtitle),
                       const SizedBox(height: 8),
                       Text(AppTerms.termsOfService,
                           style: AppText.body.copyWith(fontSize: 14)),
                       const SizedBox(height: 24),
-                      Text('นโยบายความเป็นส่วนตัว (Privacy Policy)',
+                      const Text('นโยบายความเป็นส่วนตัว (Privacy Policy)',
                           style: AppText.subtitle),
                       const SizedBox(height: 8),
                       Text(AppTerms.privacyPolicy,

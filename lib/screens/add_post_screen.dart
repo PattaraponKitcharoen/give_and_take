@@ -166,8 +166,8 @@ class _AddPostViewState extends State<_AddPostView> {
       if (widget.draft != null) {
         Navigator.pop(context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-            content: const Text('ยังไม่มีข้อมูลให้บันทึก'),
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+            content: Text('ยังไม่มีข้อมูลให้บันทึก'),
             backgroundColor: AppColors.inkSecondary,
             behavior: SnackBarBehavior.floating));
       }
@@ -332,9 +332,9 @@ class _AddPostViewState extends State<_AddPostView> {
 
     // Every listing needs at least one photo.
     if (_pickedImages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          key: const Key('need-photo-snackbar'),
-          content: const Text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'),
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          key: Key('need-photo-snackbar'),
+          content: Text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -345,25 +345,25 @@ class _AddPostViewState extends State<_AddPostView> {
     final coinsText = _coinsController.text.trim();
 
     if (title.isEmpty || description.isEmpty || coinsText.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('กรุณากรอกข้อมูลให้ครบถ้วน'),
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('กรุณากรอกข้อมูลให้ครบถ้วน'),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
     }
 
     if (_selectedCategory.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('กรุณาเลือกหมวดหมู่'),
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('กรุณาเลือกหมวดหมู่'),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
     }
 
     if (_selectedCondition.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          key: const Key('need-condition-snackbar'),
-          content: const Text('กรุณาเลือกสภาพสินค้า'),
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          key: Key('need-condition-snackbar'),
+          content: Text('กรุณาเลือกสภาพสินค้า'),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -371,8 +371,8 @@ class _AddPostViewState extends State<_AddPostView> {
 
     final int? coins = int.tryParse(coinsText);
     if (coins == null || coins <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          content: const Text('กรุณากรอกราคาประเมินเป็นตัวเลข'),
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+          content: Text('กรุณากรอกราคาประเมินเป็นตัวเลข'),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -573,7 +573,7 @@ class _AddPostViewState extends State<_AddPostView> {
                   hasImages ? AppColors.studentSoft : AppColors.surface,
               side: BorderSide(
                   color: hasImages
-                      ? aiColor.withOpacity(0.35)
+                      ? aiColor.withValues(alpha: 0.35)
                       : AppColors.hairline),
             ),
           ),
@@ -740,8 +740,9 @@ class _AddPostViewState extends State<_AddPostView> {
                     key: Key('condition-$condition'),
                     label: Text(condition), selected: isSelected,
                     onSelected: (selected) {
-                      if (selected)
+                      if (selected) {
                         setState(() => _selectedCondition = condition);
+                      }
                     },
                     selectedColor: AppColors.ink,
                     backgroundColor: AppColors.surface,
