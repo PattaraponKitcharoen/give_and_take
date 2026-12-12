@@ -248,17 +248,17 @@ class ListingGridCard extends StatelessWidget {
                               ],
                             ),
                           ),
-                          const Icon(Icons.star_rounded,
-                              size: 13, color: AppColors.gold),
-                          const SizedBox(width: 2),
-                          Text(
-                              ratingScore > 0
-                                  ? ratingScore.toStringAsFixed(1)
-                                  : 'New',
-                              style: AppText.caption.copyWith(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w600,
-                                  color: AppColors.ink)),
+                          // No reviews yet: show nothing rather than "New".
+                          if (ratingScore > 0) ...[
+                            const Icon(Icons.star_rounded,
+                                size: 13, color: AppColors.gold),
+                            const SizedBox(width: 2),
+                            Text(ratingScore.toStringAsFixed(1),
+                                style: AppText.caption.copyWith(
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.w600,
+                                    color: AppColors.ink)),
+                          ],
                         ],
                       ),
                     ],

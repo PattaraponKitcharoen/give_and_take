@@ -15,6 +15,8 @@ import '../repositories/listing_repository.dart';
 import '../repositories/auth_repository.dart';
 import '../models/listing_model.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/student_tag.dart';
+import '../widgets/profile_listing_card.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -208,6 +210,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             // overlapping the bottom of the header.
                             SizedBox(
                                 height: MediaQuery.paddingOf(context).top - 8),
+                            // Email-verified check sits on the avatar's
+                            // bottom-right corner.
+                            Stack(
+                              alignment: Alignment.bottomRight,
+                              children: [
                             Container(
                               width: 128,
                               height: 128,
@@ -228,16 +235,22 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       size: 64, color: Colors.white)
                                   : null,
                             ),
+                                if (isEmailVerified)
+                                  const AvatarVerifiedBadge(size: 20),
+                              ],
+                            ),
                             const SizedBox(height: 16),
                             Row(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.center,
                               children: [
-                                Text(name, style: AppText.display),
-                                if (isEmailVerified) ...[
-                                  const SizedBox(width: 6),
-                                  const Icon(Icons.verified_rounded,
-                                      color: AppColors.primary, size: 22),
+                                Flexible(
+                                    child: Text(name,
+                                        style: AppText.display,
+                                        overflow: TextOverflow.ellipsis)),
+                                if (user.isStudent) ...[
+                                  const SizedBox(width: 8),
+                                  const StudentTag(),
                                 ]
                               ],
                             ),
@@ -328,7 +341,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               ],
                             ),
                             const SizedBox(height: 20),
-                            _buildRatingCard(rating),
+                            _buildRatingCard(
+                                rating, state.enrichedReviews.length),
                             const SizedBox(height: 20),
                             Padding(
                               padding:
@@ -395,7 +409,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildRatingCard(double rating) {
+  // Rating summary. With no reviews yet, say so instead of five empty
+  // stars.
+  Widget _buildRatingCard(double rating, int reviewCount) {
+    final hasReviews = reviewCount > 0 && rating > 0;
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       padding: const EdgeInsets.all(16),
@@ -420,36 +437,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
-                  children: [
-                    Text(rating > 0 ? rating.toStringAsFixed(1) : 'New',
-                        style: AppText.title),
-                    const SizedBox(width: 8),
-                    StarRating(rating: rating),
-                  ],
-                ),
+                if (hasReviews)
+                  Row(
+                    children: [
+                      Text(rating.toStringAsFixed(1), style: AppText.title),
+                      const SizedBox(width: 8),
+                      StarRating(rating: rating),
+                    ],
+                  )
+                else
+                  Text('ยังไม่มีรีวิว',
+                      key: const Key('rating-no-reviews'),
+                      style: AppText.subtitle),
                 const SizedBox(height: 4),
-                Text('Based on user reviews', style: AppText.caption),
+                Text(
+                    hasReviews
+                        ? 'จาก $reviewCount รีวิว'
+                        : 'รีวิวจะขึ้นหลังแลกของสำเร็จ',
+                    style: AppText.caption),
               ],
             ),
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(
-                color: AppColors.successSoft,
-                borderRadius: BorderRadius.circular(AppRadius.pill)),
-            child: Row(
-              children: [
-                Icon(Icons.help_outline, size: 12, color: AppColors.success),
-                const SizedBox(width: 4),
-                Text('Verified',
-                    style: AppText.caption.copyWith(
-                        color: AppColors.success,
-                        fontWeight: FontWeight.w600,
-                        fontSize: 11)),
-              ],
-            ),
-          )
         ],
       ),
     );
@@ -511,90 +519,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
           16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 0.75),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final item = listings[index];
-            return InkWell(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ItemDetailScreen(listing: item))),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border:
-                      Border.all(color: AppColors.hairline.withOpacity(0.6)),
-                  boxShadow: AppShadows.raised,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: AppColors.surfaceMuted,
-                          borderRadius: const BorderRadius.vertical(
-                              top: Radius.circular(16)),
-                          image: item.thumbnailUrl.isNotEmpty
-                              ? DecorationImage(
-                                  image: NetworkImage(item.thumbnailUrl),
-                                  fit: BoxFit.cover)
-                              : null,
-                        ),
-                        child: item.thumbnailUrl.isEmpty
-                            ? const Center(
-                                child: Icon(Icons.image,
-                                    color: AppColors.inkTertiary))
-                            : null,
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item.title,
-                              style: AppText.label.copyWith(fontSize: 14),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                                color: AppColors.primarySoft,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                const Icon(Icons.toll_rounded,
-                                    color: AppColors.primaryDark, size: 10),
-                                const SizedBox(width: 4),
-                                Text('${item.estimatedCoins}',
-                                    style: TextStyle(
-                                        color: AppColors.primaryDark,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-          childCount: listings.length,
-        ),
+      sliver: SliverGrid.builder(
+        gridDelegate: ProfileListingCard.gridDelegate(context),
+        itemCount: listings.length,
+        itemBuilder: (context, index) =>
+            ProfileListingCard(item: listings[index]),
       ),
     );
   }
@@ -617,122 +546,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
     return SliverPadding(
       padding: EdgeInsets.fromLTRB(
           16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
-      sliver: SliverGrid(
-        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-            crossAxisCount: 2,
-            crossAxisSpacing: 16,
-            mainAxisSpacing: 16,
-            childAspectRatio: 0.75),
-        delegate: SliverChildBuilderDelegate(
-          (context, index) {
-            final item = listings[index];
-            final isCompleted = item.status == 'completed';
-            final statusLabel = isCompleted ? 'แลกไปแล้ว' : 'กำลังแลกเปลี่ยน';
-
-            return InkWell(
-              onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                      builder: (context) => ItemDetailScreen(listing: item))),
-              child: Container(
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(AppRadius.lg),
-                  border:
-                      Border.all(color: AppColors.hairline.withOpacity(0.6)),
-                  boxShadow: AppShadows.raised,
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Expanded(
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          Container(
-                            decoration: BoxDecoration(
-                              color: AppColors.surfaceMuted,
-                              borderRadius: const BorderRadius.vertical(
-                                  top: Radius.circular(16)),
-                              image: item.thumbnailUrl.isNotEmpty
-                                  ? DecorationImage(
-                                      image: NetworkImage(item.thumbnailUrl),
-                                      fit: BoxFit.cover,
-                                      // Greyed out so it visually reads as no
-                                      // longer available, without needing a
-                                      // separate "sold" placeholder image.
-                                      colorFilter: ColorFilter.mode(
-                                          Colors.black.withOpacity(0.35),
-                                          BlendMode.darken))
-                                  : null,
-                            ),
-                            child: item.thumbnailUrl.isEmpty
-                                ? const Center(
-                                    child: Icon(Icons.image,
-                                        color: AppColors.inkTertiary))
-                                : null,
-                          ),
-                          Positioned(
-                            top: 8,
-                            left: 8,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 8, vertical: 4),
-                              decoration: BoxDecoration(
-                                  color: isCompleted
-                                      ? Colors.black.withOpacity(0.6)
-                                      : AppColors.warning,
-                                  borderRadius: BorderRadius.circular(8)),
-                              child: Text(statusLabel,
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.bold)),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.all(12),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(item.title,
-                              style: AppText.label.copyWith(fontSize: 14),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 6, vertical: 2),
-                            decoration: BoxDecoration(
-                                color: AppColors.surfaceMuted,
-                                borderRadius: BorderRadius.circular(8)),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(Icons.toll_rounded,
-                                    color: AppColors.inkSecondary, size: 10),
-                                const SizedBox(width: 4),
-                                Text('${item.estimatedCoins}',
-                                    style: TextStyle(
-                                        color: AppColors.inkSecondary,
-                                        fontSize: 10,
-                                        fontWeight: FontWeight.bold)),
-                              ],
-                            ),
-                          )
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            );
-          },
-          childCount: listings.length,
-        ),
+      sliver: SliverGrid.builder(
+        gridDelegate: ProfileListingCard.gridDelegate(context),
+        itemCount: listings.length,
+        itemBuilder: (context, index) =>
+            ProfileListingCard(item: listings[index]),
       ),
     );
   }

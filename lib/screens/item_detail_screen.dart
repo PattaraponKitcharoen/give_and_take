@@ -910,17 +910,21 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                     decoration: BoxDecoration(
-                        color: AppColors.warningSoft,
+                        color: ratingScore > 0
+                            ? AppColors.warningSoft
+                            : AppColors.surfaceMuted,
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Row(
                       children: [
-                        const Icon(Icons.star_rounded,
-                            color: AppColors.gold, size: 15),
-                        const SizedBox(width: 4),
+                        if (ratingScore > 0) ...[
+                          const Icon(Icons.star_rounded,
+                              color: AppColors.gold, size: 15),
+                          const SizedBox(width: 4),
+                        ],
                         Text(
                             ratingScore > 0
                                 ? ratingScore.toStringAsFixed(1)
-                                : 'New',
+                                : 'ยังไม่มีรีวิว',
                             style: AppText.label
                                 .copyWith(color: AppColors.ink, fontSize: 13)),
                       ],
