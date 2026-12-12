@@ -194,4 +194,11 @@ void main() {
     await openPage(tester);
     expect(find.text('เลือกหมวดหมู่'), findsOneWidget);
   });
+
+  testWidgets('no condition is picked for the user', (tester) async {
+    await openPage(tester);
+    final chips = tester.widgetList<ChoiceChip>(find.byType(ChoiceChip));
+    expect(chips, isNotEmpty);
+    expect(chips.where((c) => c.selected), isEmpty);
+  });
 }

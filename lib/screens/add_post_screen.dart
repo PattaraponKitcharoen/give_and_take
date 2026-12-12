@@ -95,7 +95,8 @@ class _AddPostViewState extends State<_AddPostView> {
     {'name': 'อื่นๆ (Miscellaneous)', 'icon': Icons.category_rounded},
   ];
 
-  String _selectedCondition = 'มือสองสภาพดี';
+  // Empty until the owner picks one (or the AI suggests one).
+  String _selectedCondition = '';
   final List<String> _conditions = [
     'มือหนึ่ง',
     'มือสองสภาพนางฟ้า',
@@ -359,6 +360,15 @@ class _AddPostViewState extends State<_AddPostView> {
       return;
     }
 
+    if (_selectedCondition.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const Key('need-condition-snackbar'),
+          content: const Text('กรุณาเลือกสภาพสินค้า'),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating));
+      return;
+    }
+
     final int? coins = int.tryParse(coinsText);
     if (coins == null || coins <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -578,7 +588,7 @@ class _AddPostViewState extends State<_AddPostView> {
     _coinsController.clear();
     setState(() {
       _selectedCategory = '';
-      _selectedCondition = 'มือสองสภาพดี';
+      _selectedCondition = '';
       _pickedImages = [];
     });
     context.read<ListingEstimateCubit>().reset();
@@ -727,6 +737,7 @@ class _AddPostViewState extends State<_AddPostView> {
                 children: _conditions.map((condition) {
                   bool isSelected = _selectedCondition == condition;
                   return ChoiceChip(
+                    key: Key('condition-$condition'),
                     label: Text(condition), selected: isSelected,
                     onSelected: (selected) {
                       if (selected)
