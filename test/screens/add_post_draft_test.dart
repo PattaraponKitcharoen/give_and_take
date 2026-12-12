@@ -6,6 +6,7 @@ import 'package:give_and_take/cubits/drafts/drafts_cubit.dart';
 import 'package:give_and_take/cubits/location/location_cubit.dart';
 import 'package:give_and_take/models/listing_draft.dart';
 import 'package:give_and_take/repositories/ai_repository.dart';
+import 'package:give_and_take/repositories/auth_repository.dart';
 import 'package:give_and_take/repositories/draft_repository.dart';
 import 'package:give_and_take/repositories/listing_repository.dart';
 import 'package:give_and_take/repositories/user_repository.dart';
@@ -19,6 +20,8 @@ class MockListingRepository extends Mock implements ListingRepository {}
 class MockUserRepository extends Mock implements UserRepository {}
 
 class MockAiRepository extends Mock implements AiRepository {}
+
+class MockAuthRepository extends Mock implements AuthRepository {}
 
 class MockLocationCubit extends MockCubit<LocationState>
     implements LocationCubit {}
@@ -39,6 +42,8 @@ void main() {
   });
 
   Future<void> openPage(WidgetTester tester, {ListingDraft? draft}) async {
+    final auth = MockAuthRepository();
+    when(() => auth.isEmailVerified()).thenAnswer((_) async => true);
     final location = MockLocationCubit();
     when(() => location.state).thenReturn(const LocationState());
     await tester.pumpWidget(MultiRepositoryProvider(
@@ -47,6 +52,7 @@ void main() {
             value: MockListingRepository()),
         RepositoryProvider<UserRepository>.value(value: MockUserRepository()),
         RepositoryProvider<AiRepository>.value(value: MockAiRepository()),
+        RepositoryProvider<AuthRepository>.value(value: auth),
       ],
       child: MultiBlocProvider(
         providers: [
@@ -172,5 +178,15 @@ void main() {
 
     expect(find.text('open'), findsOneWidget);
     expect(draftsCubit.state.drafts.single.title, 'พัดลม');
+  });
+
+  testWidgets('posting without a photo is blocked', (tester) async {
+    await openPage(tester);
+    await tester.enterText(titleField, 'โคมไฟ');
+    await tester.ensureVisible(find.text('Post Item'));
+    await tester.tap(find.text('Post Item'));
+    await tester.pump();
+
+    expect(find.text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'), findsOneWidget);
   });
 }

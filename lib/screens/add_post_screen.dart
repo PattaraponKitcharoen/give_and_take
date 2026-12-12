@@ -327,6 +327,16 @@ class _AddPostViewState extends State<_AddPostView> {
       return;
     }
 
+    // Every listing needs at least one photo.
+    if (_pickedImages.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const Key('need-photo-snackbar'),
+          content: const Text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating));
+      return;
+    }
+
     final title = _titleController.text.trim();
     final description = _descriptionController.text.trim();
     final coinsText = _coinsController.text.trim();
