@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../constants/firebase_config.dart';
 import '../models/listing_estimate.dart';
+import '../l10n/l10n.dart';
 
 class AiRepository {
   final FirebaseFunctions _functions;
@@ -40,11 +41,12 @@ class AiRepository {
         // can queue for a while at busy times).
         options: HttpsCallableOptions(timeout: const Duration(seconds: 120)),
       );
-      final result = await callable.call({'images': payload, 'hint': hint});
+      final result = await callable.call(
+          {'images': payload, 'hint': hint, 'language': L10n.t.localeName});
       return ListingEstimate.fromJson(
           Map<String, dynamic>.from(result.data as Map));
     } on FirebaseFunctionsException catch (e) {
-      throw Exception(e.message ?? 'ผู้ช่วย AI ประเมินไม่สำเร็จ กรุณาลองใหม่');
+      throw Exception(e.message ?? L10n.t.aiEstimateFailed);
     }
   }
 }

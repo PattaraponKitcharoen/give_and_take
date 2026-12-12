@@ -11,6 +11,7 @@ import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/primary_button.dart';
 import 'register_screen.dart';
 import 'terms_acceptance_screen.dart';
+import '../l10n/l10n.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -41,8 +42,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
     if (email.isEmpty || password.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน'),
+        SnackBar(
+            content: Text(context.l10n.fillEmailPassword),
             behavior: SnackBarBehavior.floating),
       );
       return;
@@ -59,23 +60,23 @@ class _LoginScreenState extends State<LoginScreen> {
       // The app's root switches to MainLayout on its own once signed in.
     } on FirebaseAuthException catch (e) {
       debugPrint('Login failed: code=${e.code}, message=${e.message}');
-      String message = 'เกิดข้อผิดพลาดในการเข้าสู่ระบบ';
+      String message = L10n.t.loginFailed;
       if (e.code == 'user-not-found' ||
           e.code == 'wrong-password' ||
           e.code == 'invalid-credential') {
         // Current Firebase Auth backends return 'invalid-credential' for both
         // a wrong password and a non-existent account (to avoid leaking which
         // one it is), instead of the older 'user-not-found'/'wrong-password'.
-        message = 'อีเมลหรือรหัสผ่านไม่ถูกต้อง';
+        message = L10n.t.wrongEmailOrPassword;
       } else if (e.code == 'invalid-email') {
-        message = 'รูปแบบอีเมลไม่ถูกต้อง';
+        message = L10n.t.invalidEmail;
       } else if (e.code == 'user-disabled') {
         message =
-            'บัญชีนี้ถูกระงับการใช้งานถาวร หากคิดว่าเป็นความผิดพลาด กรุณาติดต่อผู้ดูแลระบบ';
+            L10n.t.accountBannedPermanent;
       } else if (e.code == 'too-many-requests') {
-        message = 'พยายามเข้าสู่ระบบบ่อยเกินไป กรุณาลองใหม่ภายหลัง';
+        message = L10n.t.tooManyLogins;
       } else if (e.code == 'network-request-failed') {
-        message = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบการเชื่อมต่อ';
+        message = L10n.t.noInternet;
       }
 
       if (mounted) {
@@ -129,24 +130,24 @@ class _LoginScreenState extends State<LoginScreen> {
       context: context,
       builder: (dialogContext) => AppDialog(
         icon: Icons.lock_reset_rounded,
-        title: 'รีเซ็ตรหัสผ่าน',
-        message: 'กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้',
+        title: context.l10n.resetPassword,
+        message: context.l10n.resetPasswordMessage,
         body: TextField(
           controller: resetEmailController,
           keyboardType: TextInputType.emailAddress,
-          decoration: const InputDecoration(
-            hintText: 'Email address',
-            prefixIcon: Icon(Icons.mail_outline_rounded),
+          decoration: InputDecoration(
+            hintText: context.l10n.emailAddress,
+            prefixIcon: const Icon(Icons.mail_outline_rounded),
           ),
         ),
         actions: [
           AppDialogButton.primary(
-            label: 'ส่งลิงก์รีเซ็ต',
+            label: context.l10n.sendResetLink,
             onPressed: () =>
                 Navigator.pop(dialogContext, resetEmailController.text.trim()),
           ),
           AppDialogButton.secondary(
-            label: 'ยกเลิก',
+            label: context.l10n.cancel,
             onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
@@ -162,18 +163,18 @@ class _LoginScreenState extends State<LoginScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-                'ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ $email แล้ว กรุณาตรวจสอบอีเมล'),
+                L10n.t.resetLinkSent(email)),
             behavior: SnackBarBehavior.floating,
           ),
         );
       }
     } on FirebaseAuthException catch (e) {
       debugPrint('Password reset failed: code=${e.code}, message=${e.message}');
-      String message = 'ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้';
+      String message = L10n.t.resetEmailFailed;
       if (e.code == 'user-not-found') {
-        message = 'ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้';
+        message = L10n.t.noAccountForEmail;
       } else if (e.code == 'invalid-email') {
-        message = 'รูปแบบอีเมลไม่ถูกต้อง';
+        message = L10n.t.invalidEmail;
       }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -191,9 +192,9 @@ class _LoginScreenState extends State<LoginScreen> {
     final accepted = await TermsAcceptanceScreen.show(context);
     authCubit.respondToTerms(accepted);
     if (!accepted) {
-      messenger.showSnackBar(const SnackBar(
+      messenger.showSnackBar(SnackBar(
         content:
-            Text('ยังไม่ได้สร้างบัญชี ต้องยอมรับข้อตกลงก่อนจึงจะใช้งานได้'),
+            Text(L10n.t.accountNotCreatedTerms),
         behavior: SnackBarBehavior.floating,
       ));
     }
@@ -258,8 +259,8 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: AppText.display,
                         ),
                         const SizedBox(height: 8),
-                        const Text(
-                          'แลกเปลี่ยนสิ่งที่คุณมี กับสิ่งที่คุณต้องการ',
+                        Text(
+                          context.l10n.tagline,
                           textAlign: TextAlign.center,
                           style: AppText.bodySecondary,
                         ),
@@ -270,9 +271,9 @@ class _LoginScreenState extends State<LoginScreen> {
                           controller: _emailController,
                           keyboardType: TextInputType.emailAddress,
                           style: AppText.body,
-                          decoration: const InputDecoration(
-                            hintText: 'Email address',
-                            prefixIcon: Icon(Icons.mail_outline_rounded,
+                          decoration: InputDecoration(
+                            hintText: context.l10n.emailAddress,
+                            prefixIcon: const Icon(Icons.mail_outline_rounded,
                                 color: AppColors.inkSecondary, size: 21),
                           ),
                         ),
@@ -284,7 +285,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscureText: _obscureText,
                           style: AppText.body,
                           decoration: InputDecoration(
-                            hintText: 'Password',
+                            hintText: context.l10n.password,
                             prefixIcon: const Icon(Icons.lock_outline_rounded,
                                 color: AppColors.inkSecondary, size: 21),
                             suffixIcon: IconButton(
@@ -305,7 +306,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           alignment: Alignment.centerRight,
                           child: TextButton(
                             onPressed: _showForgotPasswordDialog,
-                            child: const Text('Forgot password?'),
+                            child: Text(context.l10n.forgotPassword),
                           ),
                         ),
                         const SizedBox(height: 12),
@@ -314,7 +315,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           key: const Key('login-submit'),
                           onPressed: _login,
                           isLoading: _isLoading,
-                          child: const Text('Login'),
+                          child: Text(context.l10n.login),
                         ),
 
                         const SizedBox(height: 28),
@@ -324,7 +325,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             Padding(
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 14),
-                              child: Text('or continue with',
+                              child: Text(context.l10n.orContinueWith,
                                   style: AppText.caption
                                       .copyWith(color: AppColors.inkTertiary)),
                             ),
@@ -355,7 +356,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
-                            const Text("Don't have an account? ",
+                            Text(context.l10n.noAccountYet,
                                 style: AppText.bodySecondary),
                             GestureDetector(
                               onTap: () {
@@ -365,7 +366,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                         builder: (context) =>
                                             const RegisterScreen()));
                               },
-                              child: Text('Sign up',
+                              child: Text(context.l10n.signUp,
                                   style: AppText.label.copyWith(
                                       color: AppColors.primary, fontSize: 14)),
                             ),

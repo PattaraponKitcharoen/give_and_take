@@ -4,6 +4,8 @@ import '../models/user_model.dart';
 import '../repositories/user_repository.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_dialog.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 class StudentVerificationDialog extends StatefulWidget {
   final UserModel user;
@@ -73,7 +75,7 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Error updating profile: $e')),
+          SnackBar(content: Text(L10n.t.profileUpdateFailed)),
         );
       }
     } finally {
@@ -121,7 +123,7 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
               return DropdownMenuItem(
                 value: item,
                 child: Text(
-                  item,
+                  optionLabel(context, item),
                   style: AppText.body,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -144,23 +146,23 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
     return AppDialog(
       icon: Icons.school_rounded,
       color: AppColors.student,
-      title: 'Student Verification',
-      message: 'Tell us more about your studies to unlock student features!',
+      title: context.l10n.studentDialogTitle,
+      message: context.l10n.studentDialogMessage,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           _buildDropdownField(
-            label: 'FACULTY',
+            label: context.l10n.facultyLabel,
             value: _selectedFaculty,
-            hintText: 'Select your faculty',
+            hintText: context.l10n.facultyHint,
             icon: Icons.school_outlined,
             items: _faculties,
             onChanged: (val) => setState(() => _selectedFaculty = val),
           ),
           _buildDropdownField(
-            label: 'ACADEMIC LEVEL',
+            label: context.l10n.academicLevelLabel,
             value: _selectedAcademicYear,
-            hintText: 'Select your year or degree level',
+            hintText: context.l10n.academicLevelHint,
             icon: Icons.calendar_today_outlined,
             items: _academicYears,
             onChanged: (val) => setState(() => _selectedAcademicYear = val),
@@ -169,7 +171,7 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
       ),
       actions: [
         AppDialogButton.primary(
-          label: 'Save',
+          label: context.l10n.save,
           color: AppColors.primary,
           onPressed: _isLoading ? null : _save,
           child: _isLoading
@@ -178,10 +180,10 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
                   height: 20,
                   child: CircularProgressIndicator(
                       color: Colors.white, strokeWidth: 2))
-              : const Text('Save'),
+              : Text(context.l10n.save),
         ),
         AppDialogButton.quiet(
-          label: 'Skip for now',
+          label: context.l10n.skipForNow,
           onPressed: _isLoading ? null : () => Navigator.pop(context, false),
         ),
       ],

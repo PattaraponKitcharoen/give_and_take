@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ui/primary_button.dart';
+import '../l10n/l10n.dart';
 
 class CounterOfferDialog extends StatefulWidget {
   final String offerId;
@@ -118,12 +119,12 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Column(
+                    Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Counter Offer', style: AppText.display),
-                          SizedBox(height: 4),
-                          Text('ปรับเปลี่ยนข้อเสนอของคุณ',
+                          Text(context.l10n.counterOfferTitle, style: AppText.display),
+                          const SizedBox(height: 4),
+                          Text(context.l10n.counterOfferSubtitle,
                               style: AppText.bodySecondary)
                         ]),
                     IconButton(
@@ -144,11 +145,11 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                       borderRadius: BorderRadius.circular(AppRadius.lg)),
                   padding: const EdgeInsets.all(5),
                   child: Row(children: [
-                    buildSegmentButton('Give Coins', Icons.payments_outlined,
+                    buildSegmentButton(context.l10n.giveCoins, Icons.payments_outlined,
                         'give', AppColors.primary),
-                    buildSegmentButton('Trade Only', Icons.handshake_outlined,
+                    buildSegmentButton(context.l10n.tradeOnly, Icons.handshake_outlined,
                         'none', AppColors.inkSecondary),
-                    buildSegmentButton('Ask Coins', Icons.request_page_outlined,
+                    buildSegmentButton(context.l10n.askCoins, Icons.request_page_outlined,
                         'ask', AppColors.warning)
                   ]),
                 ),
@@ -188,7 +189,7 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                                   border: InputBorder.none,
                                   enabledBorder: InputBorder.none,
                                   focusedBorder: InputBorder.none))),
-                      Text('COINS',
+                      Text(context.l10n.coinsUnit,
                           style: TextStyle(
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -215,17 +216,17 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                       decoration: BoxDecoration(
                           color: AppColors.primarySoft,
                           borderRadius: BorderRadius.circular(AppRadius.xl)),
-                      child: const Column(children: [
-                        Icon(Icons.swap_horiz_rounded,
+                      child: Column(children: [
+                        const Icon(Icons.swap_horiz_rounded,
                             size: 40, color: AppColors.primary),
-                        SizedBox(height: 12),
-                        Text('แลกของต่อของ',
-                            style: TextStyle(
+                        const SizedBox(height: 12),
+                        Text(context.l10n.itemForItem,
+                            style: const TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.primaryDark)),
-                        Text('ไม่มีการใช้เหรียญในข้อเสนอนี้',
-                            style: TextStyle(color: AppColors.inkSecondary))
+                        Text(context.l10n.noCoinsInOffer,
+                            style: const TextStyle(color: AppColors.inkSecondary))
                       ])),
                 const SizedBox(height: 32),
                 PrimaryButton(
@@ -237,7 +238,7 @@ class _CounterOfferDialogState extends State<CounterOfferDialog> {
                       Navigator.pop(context);
                       widget.onSubmit(amount, offerType == 'give');
                     },
-                    child: const Text('Send Counter Offer')),
+                    child: Text(context.l10n.sendCounterOffer)),
               ],
             ),
           ),

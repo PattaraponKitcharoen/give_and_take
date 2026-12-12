@@ -8,6 +8,7 @@ import '../repositories/user_repository.dart';
 import '../widgets/listing_grid_card.dart';
 import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// Destination of the home feed's "Student" banner — every active listing
 /// whose owner is a verified student (UserModel.isStudent), for people who
@@ -27,7 +28,7 @@ class StudentListingsScreen extends StatelessWidget {
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('สินค้าจากนักศึกษา'),
+          title: Text(context.l10n.studentItems),
           centerTitle: true,
         ),
         body: BlocBuilder<StudentListingsCubit, StudentListingsState>(
@@ -38,15 +39,15 @@ class StudentListingsScreen extends StatelessWidget {
                   horizontalPadding: 20);
             }
             if (state is StudentListingsError) {
-              return const Center(child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล'));
+              return Center(child: Text(context.l10n.loadError));
             }
             if (state is StudentListingsLoaded) {
               if (state.items.isEmpty) {
-                return const Center(
+                return Center(
                     child: Padding(
-                  padding: EdgeInsets.all(24.0),
+                  padding: const EdgeInsets.all(24.0),
                   child: Text(
-                    'ยังไม่มีสิ่งของจากนักศึกษาที่ยืนยันตัวตนในขณะนี้',
+                    context.l10n.noStudentItems,
                     textAlign: TextAlign.center,
                     style: AppText.bodySecondary,
                   ),

@@ -1,4 +1,5 @@
 const functions = require("firebase-functions");
+const { langOf, pushText, WORDS, withLocalizedErrors } = require("./i18n");
 const { wantsPush } = require("./notificationPrefs");
 const { setGlobalOptions } = require("firebase-functions/v2");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
@@ -54,7 +55,7 @@ function listingSnapshot(snap) {
  * `roomId` is optional — pass it to also post the "offer accepted" system
  * message into that chat room's timeline, same as the old client-side flow.
  */
-exports.acceptTradeOffer = onCall(async (request) => {
+exports.acceptTradeOffer = onCall(withLocalizedErrors(async (request) => {
   // a) Must be signed in.
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "กรุณาล็อกอินก่อนทำรายการ");
@@ -281,7 +282,7 @@ exports.acceptTradeOffer = onCall(async (request) => {
     logger.error(`acceptTradeOffer failed for offer ${offerId}: ${error.message}`);
     throw new HttpsError("internal", "เกิดข้อผิดพลาดในการรับข้อเสนอ");
   }
-});
+}));
 
 /**
  * Confirms a handover OTP code: the caller enters the code shown to their
@@ -304,7 +305,7 @@ exports.acceptTradeOffer = onCall(async (request) => {
  *   FirebaseFunctions.instance.httpsCallable('confirmHandoverOtp')
  *       .call({offerId, inputOtp});
  */
-exports.confirmHandoverOtp = onCall(async (request) => {
+exports.confirmHandoverOtp = onCall(withLocalizedErrors(async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "กรุณาล็อกอินก่อนทำรายการ");
   }
@@ -447,7 +448,7 @@ exports.confirmHandoverOtp = onCall(async (request) => {
     );
     throw new HttpsError("internal", "เกิดข้อผิดพลาดในการยืนยันรหัส");
   }
-});
+}));
 
 /**
  * Cancels an accepted (in-progress) deal: refunds any locked escrow coins to
@@ -460,7 +461,7 @@ exports.confirmHandoverOtp = onCall(async (request) => {
  *   FirebaseFunctions.instance.httpsCallable('cancelAcceptedTrade')
  *       .call({offerId, reason, roomId});
  */
-exports.cancelAcceptedTrade = onCall(async (request) => {
+exports.cancelAcceptedTrade = onCall(withLocalizedErrors(async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "กรุณาล็อกอินก่อนทำรายการ");
   }
@@ -588,7 +589,7 @@ exports.cancelAcceptedTrade = onCall(async (request) => {
     );
     throw new HttpsError("internal", "เกิดข้อผิดพลาดในการยกเลิกการแลกเปลี่ยน");
   }
-});
+}));
 
 /**
  * Submits a post-trade rating/review, updating the reviewee's running
@@ -608,7 +609,7 @@ exports.cancelAcceptedTrade = onCall(async (request) => {
  *   FirebaseFunctions.instance.httpsCallable('submitTradeReview')
  *       .call({revieweeId, transactionId, rating, comment});
  */
-exports.submitTradeReview = onCall(async (request) => {
+exports.submitTradeReview = onCall(withLocalizedErrors(async (request) => {
   if (!request.auth) {
     throw new HttpsError("unauthenticated", "กรุณาล็อกอินก่อนทำรายการ");
   }
@@ -753,7 +754,7 @@ exports.submitTradeReview = onCall(async (request) => {
     );
     throw new HttpsError("internal", "เกิดข้อผิดพลาดในการส่งรีวิว");
   }
-});
+}));
 
 /**
  * Notifies a listing's owner whenever someone makes a new offer on it.
@@ -836,18 +837,18 @@ exports.onNewOfferCreated = onDocumentCreated(
 
     // Best-effort personalization — a missing sender name/listing title
     // only makes the notification text blander, never breaks the send.
+    const lang = langOf(owner);
     const senderSnap = await db.collection("users").doc(senderId).get();
     const senderName = senderSnap.exists
-      ? senderSnap.data().name || "ผู้ใช้งาน"
-      : "ผู้ใช้งาน";
-    const listingTitle = listing.title || "สิ่งของของคุณ";
+      ? senderSnap.data().name || WORDS.user[lang]
+      : WORDS.user[lang];
+    const listingTitle = listing.title || WORDS.yourItem[lang];
 
     const message = {
       token: fcmToken,
-      notification: {
-        title: "มีข้อเสนอใหม่! 🎉",
-        body: `${senderName} ยื่นข้อเสนอแลกเปลี่ยนสำหรับ "${listingTitle}" ของคุณ`,
-      },
+      notification: pushText("new_offer", lang, {
+        sender: senderName, item: listingTitle,
+      }),
       data: {
         type: "new_offer",
         offer_id: offerId,
@@ -907,6 +908,9 @@ exports.liftExpiredBans = moderation.liftExpiredBans;
 const reports = require("./reports");
 exports.onReportCreated = reports.onReportCreated;
 exports.adminModerate = reports.adminModerate;
+
+// Push for new chat messages: chatPush.js
+exports.onChatMessageCreated = require("./chatPush").onChatMessageCreated;
 
 // Account deletion (and the deleted-email check on sign-up): account.js
 const account = require("./account");

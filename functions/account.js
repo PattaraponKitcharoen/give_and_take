@@ -18,6 +18,7 @@
 // checks it when that email signs up again: the new account starts with 0
 // coins instead of the sign-up 1,000, and an unfinished ban carries over.
 const crypto = require("crypto");
+const { withLocalizedErrors } = require("./i18n");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
 const logger = require("firebase-functions/logger");
@@ -167,7 +168,7 @@ async function deleteAccountCompletely(uid) {
   return result;
 }
 
-exports.deleteAccount = onCall(async (request) => {
+exports.deleteAccount = onCall(withLocalizedErrors(async (request) => {
   const uid = request.auth && request.auth.uid;
   if (!uid) throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบ");
   const authTime = request.auth.token && request.auth.token.auth_time;
@@ -182,7 +183,7 @@ exports.deleteAccount = onCall(async (request) => {
 
   await deleteAccountCompletely(uid);
   return { ok: true };
-});
+}));
 
 /** A deleted email signing up again: no second 1,000 coins, ban carries over. */
 exports.onUserProfileCreated = onDocumentCreated("users/{uid}", async (event) => {

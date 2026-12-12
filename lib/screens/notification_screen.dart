@@ -8,6 +8,8 @@ import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
+import '../l10n/l10n.dart';
+import '../l10n/system_messages.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -37,7 +39,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('อ่านการแจ้งเตือนทั้งหมดแล้ว'),
+            content: Text(L10n.t.allNotificationsRead),
             behavior: SnackBarBehavior.floating,
             backgroundColor: tealColor,
             margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
@@ -54,10 +56,10 @@ class _NotificationScreenState extends State<NotificationScreen> {
   String _getTimeAgo(DateTime? date) {
     if (date == null) return '';
     final duration = DateTime.now().difference(date);
-    if (duration.inMinutes < 1) return 'Just now';
-    if (duration.inMinutes < 60) return '${duration.inMinutes}m ago';
-    if (duration.inHours < 24) return '${duration.inHours}h ago';
-    if (duration.inDays < 7) return '${duration.inDays}d ago';
+    if (duration.inMinutes < 1) return context.l10n.justNow;
+    if (duration.inMinutes < 60) return context.l10n.minutesAgo(duration.inMinutes);
+    if (duration.inHours < 24) return context.l10n.hoursAgo(duration.inHours);
+    if (duration.inDays < 7) return context.l10n.daysAgo(duration.inDays);
     return '${date.day}/${date.month}/${date.year}';
   }
 
@@ -68,44 +70,44 @@ class _NotificationScreenState extends State<NotificationScreen> {
         return {
           'icon': Icons.description_outlined,
           'color': AppColors.warning,
-          'title': 'Offer Pending',
-          'btn': 'Review Offer'
+          'title': context.l10n.notiOfferPending,
+          'btn': context.l10n.notiReviewOffer
         };
       case 'system_counter':
         return {
           'icon': Icons.sync,
           'color': AppColors.student,
-          'title': 'Counter Offer',
-          'btn': 'Review'
+          'title': context.l10n.notiCounterOffer,
+          'btn': context.l10n.notiReview
         };
       case 'system_accept': // 🟢 2. ปรับสไตล์ให้เข้ากับคำว่า Accepted
       case 'system_confirm':
         return {
           'icon': Icons.check_circle_outline,
           'color': tealColor,
-          'title': 'Trade Accepted!',
-          'btn': 'View Details'
+          'title': context.l10n.notiTradeAccepted,
+          'btn': context.l10n.notiViewDetails
         };
       case 'system_reject':
         return {
           'icon': Icons.thumb_down_outlined,
           'color': AppColors.danger,
-          'title': 'Offer Rejected',
-          'btn': 'View Details'
+          'title': context.l10n.notiOfferRejected,
+          'btn': context.l10n.notiViewDetails
         };
       case 'system_cancel':
         return {
           'icon': Icons.cancel_outlined,
           'color': AppColors.inkSecondary,
-          'title': 'Deal Cancelled',
-          'btn': 'View Details'
+          'title': context.l10n.notiDealCancelled,
+          'btn': context.l10n.notiViewDetails
         };
       default:
         return {
           'icon': Icons.notifications_outlined,
           'color': AppColors.inkTertiary,
-          'title': 'System Update',
-          'btn': 'View'
+          'title': context.l10n.notiSystemUpdate,
+          'btn': context.l10n.notiView
         };
     }
   }
@@ -115,11 +117,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(
-        title: const Text('Notifications', style: AppText.title),
+        title: Text(context.l10n.notifications, style: AppText.title),
         actions: [
           TextButton(
             onPressed: () => _markAllAsRead(context),
-            child: const Text('Mark all as read'),
+            child: Text(context.l10n.markAllRead),
           ),
         ],
       ),
@@ -133,6 +135,13 @@ class _NotificationScreenState extends State<NotificationScreen> {
               filters: _filters,
               selected: _selectedFilter,
               keyPrefix: 'notification-filter',
+              labelFor: (f) => switch (f) {
+                'Pending' => context.l10n.filterPending,
+                'Accepted' => context.l10n.filterAccepted,
+                'Rejected' => context.l10n.filterRejected,
+                'Cancelled' => context.l10n.filterCancelled,
+                _ => context.l10n.filterAll,
+              },
               onSelected: (filter) => setState(() => _selectedFilter = filter),
             ),
           ),
@@ -143,9 +152,9 @@ class _NotificationScreenState extends State<NotificationScreen> {
                   .getChatRoomsStream(currentUserId),
               builder: (context, snapshot) {
                 if (snapshot.hasError) {
-                  return const Center(
-                      child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล',
-                          style: TextStyle(color: AppColors.danger)));
+                  return Center(
+                      child: Text(context.l10n.loadError,
+                          style: const TextStyle(color: AppColors.danger)));
                 }
                 if (snapshot.connectionState == ConnectionState.waiting) {
                   return const ListRowSkeleton(
@@ -190,11 +199,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 }).toList();
 
                 if (notiDocs.isEmpty) {
-                  return const EmptyState(
+                  return EmptyState(
                     icon: Icons.notifications_none_rounded,
-                    title: 'ยังไม่มีการแจ้งเตือน',
+                    title: context.l10n.noNotifications,
                     message:
-                        'ข้อเสนอใหม่ การตอบรับ และความคืบหน้าของดีลจะแจ้งที่นี่',
+                        context.l10n.noNotificationsHint,
                   );
                 }
 
@@ -206,8 +215,8 @@ class _NotificationScreenState extends State<NotificationScreen> {
                     final room = notiDocs[index];
                     final String roomId = room.id;
                     final String lastMessage = room.lastMessageText.isEmpty
-                        ? 'มีการอัปเดตใหม่ในดีลนี้'
-                        : room.lastMessageText;
+                        ? context.l10n.dealUpdated
+                        : chatText(context.l10n, room.lastMessageText);
                     final String msgType = room.lastMessageType.isEmpty
                         ? 'system_offer'
                         : room.lastMessageType;
@@ -334,7 +343,7 @@ class _NotificationScreenState extends State<NotificationScreen> {
                                                   ),
                                                   const SizedBox(height: 4),
                                                   Text(
-                                                    'สำหรับสิ่งของ: $itemName\n$lastMessage',
+                                                    '${context.l10n.forItem(itemName)}\n$lastMessage',
                                                     style: AppText.caption
                                                         .copyWith(
                                                             color: AppColors

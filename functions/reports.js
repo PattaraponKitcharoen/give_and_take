@@ -14,6 +14,7 @@
 // action, closes the related reports, logs it to admin_actions and notifies
 // the people involved.
 const { onDocumentCreated } = require("firebase-functions/v2/firestore");
+const { langOf, pushText } = require("./i18n");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
@@ -27,7 +28,8 @@ const MAX_REASON = 200;
 
 const millis = (t) => (t && typeof t.toMillis === "function" ? t.toMillis() : null);
 
-async function sendPush(uid, title, body, data) {
+/** Push `kind` (see i18n.js) to uid, in their language. */
+async function sendPush(uid, kind, params, data) {
   if (!uid) return;
   const ref = db().collection("users").doc(uid);
   const snap = await ref.get();
@@ -35,7 +37,7 @@ async function sendPush(uid, title, body, data) {
   if (!token) return;
   try {
     await admin.messaging().send({
-      token, notification: { title, body }, data,
+      token, notification: pushText(kind, langOf(snap.data()), params), data,
       android: { notification: { channelId: "give_and_take_channel" } },
     });
   } catch (e) {
@@ -178,8 +180,8 @@ exports.adminModerate = onCall(async (request) => {
         status: "banned", ban_reason: reason,
         hidden_by_user_ban: FieldValue.delete(), updated_at: FieldValue.serverTimestamp(),
       });
-      await sendPush(targetUserId, "ประกาศของคุณถูกระงับ",
-        `"${l.title || "ประกาศ"}" ถูกระงับ: ${reason}`, { type: "listing_banned", listing_id: listingId });
+      await sendPush(targetUserId, "listing_banned", { item: l.title, reason },
+        { type: "listing_banned", listing_id: listingId });
     } else {
       if (l.status !== "banned") throw new HttpsError("failed-precondition", "ประกาศนี้ไม่ได้ถูกระงับ");
       await ref.update({
@@ -203,8 +205,7 @@ exports.adminModerate = onCall(async (request) => {
         status: "banned", ban_reason: reason, banned_at: now,
         banned_until: until || FieldValue.delete(), updated_at: FieldValue.serverTimestamp(),
       });
-      await sendPush(userId, "บัญชีของคุณถูกระงับ",
-        `${days === null ? "ระงับถาวร" : `ระงับ ${days} วัน`}: ${reason}`, { type: "account_banned" });
+      await sendPush(userId, "account_banned", { days, reason }, { type: "account_banned" });
     } else {
       await ref.update({
         status: "active", ban_reason: FieldValue.delete(), banned_at: FieldValue.delete(),
@@ -270,8 +271,8 @@ exports.adminModerate = onCall(async (request) => {
     }
     // Reporters hear that it was looked at, not what happened to the other side.
     const reporters = new Set(closed.map((r) => r.data().reporter_id).filter(Boolean));
-    await Promise.all([...reporters].map((uid) => sendPush(uid, "เราตรวจสอบรายงานของคุณแล้ว",
-      "ขอบคุณที่ช่วยให้ Give & Take ปลอดภัยขึ้น", { type: "report_reviewed" })));
+    await Promise.all([...reporters].map((uid) => sendPush(uid, "report_reviewed", {},
+      { type: "report_reviewed" })));
   }
 
   await db().collection("admin_actions").add({

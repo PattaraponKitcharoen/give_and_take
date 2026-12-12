@@ -26,6 +26,7 @@ class UserModel {
   // Push preferences (users.notification_prefs); missing = on.
   final bool notifyOffers;
   final bool notifyMatches;
+  final bool notifyChats;
 
   UserModel({
     required this.uid,
@@ -51,6 +52,7 @@ class UserModel {
     this.bannedUntil,
     this.notifyOffers = true,
     this.notifyMatches = true,
+    this.notifyChats = true,
   });
 
   /// Same test as isBanned() in firestore.rules: a temporary ban stops
@@ -94,6 +96,7 @@ class UserModel {
       bannedUntil: (json['banned_until'] as Timestamp?)?.toDate(),
       notifyOffers: (json['notification_prefs'] as Map?)?['offers'] != false,
       notifyMatches: (json['notification_prefs'] as Map?)?['matches'] != false,
+      notifyChats: (json['notification_prefs'] as Map?)?['chats'] != false,
     );
   }
 
@@ -166,6 +169,7 @@ class UserModel {
       bannedUntil: bannedUntil,
       notifyOffers: notifyOffers,
       notifyMatches: notifyMatches,
+      notifyChats: notifyChats,
     );
   }
 }

@@ -1,6 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:give_and_take/cubits/locale/locale_cubit.dart';
+import 'package:give_and_take/l10n/l10n.dart';
+import 'package:give_and_take/repositories/locale_store.dart';
 import 'package:give_and_take/cubits/settings/settings_cubit.dart';
 import 'package:give_and_take/cubits/settings/settings_state.dart';
 import 'package:give_and_take/repositories/auth_repository.dart';
@@ -17,6 +21,7 @@ class MockAuthRepository extends Mock implements AuthRepository {}
 void main() {
   late MockUserRepository users;
   late MockAuthRepository auth;
+  late LocaleCubit locale;
 
   Future<void> open(WidgetTester tester) async {
     tester.view.physicalSize = const Size(390, 2400);
@@ -27,16 +32,29 @@ void main() {
         RepositoryProvider<UserRepository>.value(value: users),
         RepositoryProvider<AuthRepository>.value(value: auth),
       ],
-      child: MaterialApp(
-        home: SettingsScreen(
-          userId: 'u1',
-          createCubit: (_) => SettingsCubit(
-            userRepository: users,
-            authRepository: auth,
-            userId: 'u1',
-            loadVersion: () async => '1.0.0',
-            readDevicePush: () async => DevicePush.allowed,
-            requestDevicePush: () async => DevicePush.allowed,
+      child: BlocProvider.value(
+        value: locale,
+        child: BlocBuilder<LocaleCubit, Locale>(
+          builder: (context, current) => MaterialApp(
+            locale: current,
+            supportedLocales: AppLocalizations.supportedLocales,
+            localizationsDelegates: const [
+              AppLocalizations.delegate,
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            home: SettingsScreen(
+              userId: 'u1',
+              createCubit: (_) => SettingsCubit(
+                userRepository: users,
+                authRepository: auth,
+                userId: 'u1',
+                loadVersion: () async => '1.0.0',
+                readDevicePush: () async => DevicePush.allowed,
+                requestDevicePush: () async => DevicePush.allowed,
+              ),
+            ),
           ),
         ),
       ),
@@ -54,6 +72,33 @@ void main() {
     when(() => users.setNotificationPref(any(), any(), any()))
         .thenAnswer((_) async {});
     when(() => auth.signOut()).thenAnswer((_) async {});
+    when(() => users.setLanguage(any(), any())).thenAnswer((_) async {});
+    locale = LocaleCubit(store: _MemoryLocaleStore(), userRepository: users);
+  });
+
+  tearDown(() => L10n.use(const Locale('th')));
+
+  testWidgets('switching to English changes the screen and saves it',
+      (tester) async {
+    await open(tester);
+    expect(find.text('ไทย'), findsOneWidget);
+    await tester.tap(find.byKey(const Key('settings-language')));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('language-en')));
+    await tester.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Notifications'), findsOneWidget);
+    expect(find.text('English'), findsOneWidget);
+    verify(() => users.setLanguage('u1', 'en')).called(1);
+  });
+
+  testWidgets('turning off chat message pushes saves it', (tester) async {
+    await open(tester);
+    await tester.tap(find.descendant(
+        of: find.byKey(const Key('settings-notify-chats')),
+        matching: find.byType(Switch)));
+    await tester.pumpAndSettle();
+    verify(() => users.setNotificationPref('u1', 'chats', false)).called(1);
   });
 
   testWidgets('shows every section, the email status and the version',
@@ -92,4 +137,12 @@ void main() {
     await tester.pumpAndSettle();
     verify(() => auth.signOut()).called(1);
   });
+}
+
+class _MemoryLocaleStore extends LocaleStore {
+  String? code;
+  @override
+  Future<String?> read() async => code;
+  @override
+  Future<void> write(String code) async => this.code = code;
 }

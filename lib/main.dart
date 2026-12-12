@@ -1,5 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'l10n/l10n.dart';
+import 'cubits/locale/locale_cubit.dart';
+import 'repositories/locale_store.dart';
 import 'services/firebase_setup.dart';
 import 'screens/main_layout.dart';
 import 'screens/login_screen.dart';
@@ -37,11 +41,14 @@ void main() async {
   // Emulator runs (integration tests) skip push setup: no APNs/FCM there,
   // and its permission prompt would sit on top of the app under test.
   if (!useFirebaseEmulator) await NotificationService().initNotification();
-  runApp(const GiveAndTakeApp());
+  final language = await LocaleStore().read();
+  runApp(GiveAndTakeApp(initialLanguage: language));
 }
 
 class GiveAndTakeApp extends StatelessWidget {
-  const GiveAndTakeApp({super.key});
+  final String? initialLanguage;
+
+  const GiveAndTakeApp({super.key, this.initialLanguage});
 
   @override
   Widget build(BuildContext context) {
@@ -63,6 +70,13 @@ class GiveAndTakeApp extends StatelessWidget {
       ],
       child: MultiBlocProvider(
         providers: [
+          BlocProvider(
+            create: (context) => LocaleCubit(
+              store: LocaleStore(),
+              userRepository: context.read<UserRepository>(),
+              initialCode: initialLanguage,
+            ),
+          ),
           BlocProvider(
             create: (context) => AuthCubit(
               authRepository: context.read<AuthRepository>(),
@@ -109,35 +123,54 @@ class GiveAndTakeApp extends StatelessWidget {
             ),
           ),
         ],
-        child: MaterialApp(
-          title: 'Give & Take',
-          debugShowCheckedModeBanner: false,
-          theme: AppTheme.light,
-          // The only place that picks Login vs MainLayout: screens never
-          // push either, they just pop back to this route.
-          home: BlocBuilder<AuthCubit, AuthState>(
-            // Spinner only for the first auth check. Later AuthLoading
-            // (Google sign-in, sign-out) keeps the current screen, so
-            // LoginScreen stays mounted and can show its own error.
-            // AuthTermsRequired is answered on top of the current screen.
-            buildWhen: (previous, current) =>
-                (current is! AuthLoading || previous is AuthInitial) &&
-                current is! AuthTermsRequired,
-            builder: (context, state) {
-              if (state is AuthLoading || state is AuthInitial) {
-                return const Scaffold(
-                  body: Center(
-                    child: CircularProgressIndicator(color: AppColors.primary),
-                  ),
-                );
-              }
+        child: BlocListener<AuthCubit, AuthState>(
+          listenWhen: (a, b) =>
+              b is Authenticated &&
+              (a is! Authenticated || a.user.uid != b.user.uid),
+          listener: (context, state) => context
+              .read<LocaleCubit>()
+              .syncWithAccount((state as Authenticated).user.uid),
+          child: BlocBuilder<LocaleCubit, Locale>(
+            builder: (context, locale) => MaterialApp(
+              title: 'Give & Take',
+              debugShowCheckedModeBanner: false,
+              theme: AppTheme.light,
+              locale: locale,
+              supportedLocales: AppLocalizations.supportedLocales,
+              localizationsDelegates: const [
+                AppLocalizations.delegate,
+                GlobalMaterialLocalizations.delegate,
+                GlobalWidgetsLocalizations.delegate,
+                GlobalCupertinoLocalizations.delegate,
+              ],
+              // The only place that picks Login vs MainLayout: screens never
+              // push either, they just pop back to this route.
+              home: BlocBuilder<AuthCubit, AuthState>(
+                // Spinner only for the first auth check. Later AuthLoading
+                // (Google sign-in, sign-out) keeps the current screen, so
+                // LoginScreen stays mounted and can show its own error.
+                // AuthTermsRequired is answered on top of the current screen.
+                buildWhen: (previous, current) =>
+                    (current is! AuthLoading || previous is AuthInitial) &&
+                    current is! AuthTermsRequired,
+                builder: (context, state) {
+                  if (state is AuthLoading || state is AuthInitial) {
+                    return const Scaffold(
+                      body: Center(
+                        child:
+                            CircularProgressIndicator(color: AppColors.primary),
+                      ),
+                    );
+                  }
 
-              if (state is Authenticated) {
-                return const MainLayout();
-              }
+                  if (state is Authenticated) {
+                    return const MainLayout();
+                  }
 
-              return const LoginScreen();
-            },
+                  return const LoginScreen();
+                },
+              ),
+            ),
           ),
         ),
       ),

@@ -4,6 +4,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/user_model.dart';
 import '../repositories/auth_repository.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
+import 'package:intl/intl.dart';
 
 /// Shown instead of the app while the account is banned. The block itself
 /// is enforced by Firestore rules and the Cloud Functions; this screen
@@ -12,7 +14,10 @@ class BannedScreen extends StatelessWidget {
   final UserModel user;
   const BannedScreen({super.key, required this.user});
 
-  String _formatDate(DateTime d) {
+  String _formatDate(BuildContext context, DateTime d) {
+    if (context.l10n.localeName != 'th') {
+      return DateFormat('d MMM y, HH:mm', 'en').format(d.toLocal());
+    }
     const months = [
       'ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.',
       'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'
@@ -52,13 +57,13 @@ class BannedScreen extends StatelessWidget {
                     color: Colors.white, size: 40),
               ),
               const SizedBox(height: 24),
-              const Text('บัญชีของคุณถูกระงับ',
+              Text(context.l10n.accountSuspended,
                   style: AppText.display, textAlign: TextAlign.center),
               const SizedBox(height: 8),
               Text(
                 until == null
-                    ? 'ระงับถาวร'
-                    : 'ใช้งานได้อีกครั้งหลัง ${_formatDate(until)}',
+                    ? context.l10n.suspendedPermanent
+                    : context.l10n.suspendedUntil(_formatDate(context, until)),
                 style: AppText.bodySecondary,
                 textAlign: TextAlign.center,
               ),
@@ -74,19 +79,19 @@ class BannedScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('เหตุผล', style: AppText.overline),
+                    Text(context.l10n.reason, style: AppText.overline),
                     const SizedBox(height: 6),
                     Text(
                         user.banReason.isNotEmpty
                             ? user.banReason
-                            : 'ละเมิดข้อกำหนดการใช้งาน',
+                            : context.l10n.violatedTerms,
                         style: AppText.body),
                   ],
                 ),
               ),
               const SizedBox(height: 16),
-              const Text(
-                'ระหว่างนี้คุณจะลงของ ยื่นข้อเสนอ หรือส่งข้อความไม่ได้ ประกาศของคุณถูกซ่อนไว้และจะกลับมาเมื่อพ้นการระงับ\nหากคิดว่าเป็นความผิดพลาด กรุณาติดต่อผู้ดูแลระบบ',
+              Text(
+                context.l10n.suspendedExplain,
                 style: AppText.caption,
                 textAlign: TextAlign.center,
               ),
@@ -102,7 +107,7 @@ class BannedScreen extends StatelessWidget {
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(AppRadius.md)),
                   ),
-                  child: const Text('ออกจากระบบ'),
+                  child: Text(context.l10n.logout),
                 ),
               ),
               TextButton(
@@ -112,7 +117,7 @@ class BannedScreen extends StatelessWidget {
                         builder: (context) => const DeleteAccountScreen())),
                 style: TextButton.styleFrom(
                     foregroundColor: AppColors.inkSecondary),
-                child: const Text('ลบบัญชี'),
+                child: Text(context.l10n.deleteAccount),
               ),
               const SizedBox(height: 16),
             ],

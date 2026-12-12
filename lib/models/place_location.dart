@@ -1,4 +1,5 @@
 import 'dart:math' as math;
+import '../l10n/l10n.dart';
 
 /// A coarse place: coordinates rounded to ~1 km plus the district/province
 /// shown to people. Used for a listing's pickup point and the user's own
@@ -78,8 +79,8 @@ class PlaceLocation {
   /// "~1.2 กม." — both points are rounded to ~1 km, so anything closer
   /// than that is shown as "< 1 กม." rather than a fake-precise number.
   static String formatDistance(double km) {
-    if (km < 1) return '< 1 กม.';
-    if (km < 10) return '~${km.toStringAsFixed(1)} กม.';
-    return '~${km.round()} กม.';
+    if (km < 1) return L10n.t.distanceUnder1;
+    if (km < 10) return L10n.t.distanceKm(km.toStringAsFixed(1));
+    return L10n.t.distanceKm('${km.round()}');
   }
 }

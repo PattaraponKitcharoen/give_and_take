@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import '../models/wallet_entry.dart';
+import '../l10n/l10n.dart';
 
 class WalletRepository {
   final FirebaseFirestore _firestore;
@@ -60,8 +61,8 @@ class WalletRepository {
 
       return WalletDeal(
         offerId: offerId,
-        myItemTitle: myItem?['title'] ?? 'สิ่งของที่ถูกลบแล้ว',
-        theirItemTitle: theirItem?['title'] ?? 'สิ่งของที่ถูกลบแล้ว',
+        myItemTitle: myItem?['title'] ?? L10n.t.deletedItem,
+        theirItemTitle: theirItem?['title'] ?? L10n.t.deletedItem,
         theirItemThumbnail: theirItem?['thumbnail_url'] ?? '',
         partnerName: results[2] as String,
         roomId: results[3] as String?,
@@ -77,11 +78,11 @@ class WalletRepository {
   }
 
   Future<String> _userName(String id) async {
-    if (id.isEmpty) return 'ผู้ใช้งาน';
+    if (id.isEmpty) return L10n.t.defaultUserName;
     final data =
         (await _firestore.collection('public_profiles').doc(id).get()).data();
     final name = (data?['name'] as String?)?.trim() ?? '';
-    return name.isEmpty ? 'ผู้ใช้งาน' : name;
+    return name.isEmpty ? L10n.t.defaultUserName : name;
   }
 
   Future<String?> _roomId(String offerId, String userId) async {

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_dialog.dart';
+import '../l10n/l10n.dart';
 
 class HandoverOtpDialog extends StatelessWidget {
   final Function(String) onSubmit;
@@ -11,8 +12,8 @@ class HandoverOtpDialog extends StatelessWidget {
     final TextEditingController otpController = TextEditingController();
     return AppDialog(
       icon: Icons.lock_open_rounded,
-      title: 'ยืนยันการรับของ',
-      message: 'ขอรหัส 6 หลักจากอีกฝ่ายตอนได้รับของแล้ว',
+      title: context.l10n.handoverTitle,
+      message: context.l10n.handoverMessage,
       body: TextField(
         controller: otpController,
         keyboardType: TextInputType.number,
@@ -34,13 +35,13 @@ class HandoverOtpDialog extends StatelessWidget {
       ),
       actions: [
         AppDialogButton.primary(
-            label: 'ยืนยัน',
+            label: context.l10n.confirm,
             onPressed: () {
               Navigator.pop(context);
               onSubmit(otpController.text.trim());
             }),
         AppDialogButton.secondary(
-            label: 'ยกเลิก', onPressed: () => Navigator.pop(context)),
+            label: context.l10n.cancel, onPressed: () => Navigator.pop(context)),
       ],
     );
   }

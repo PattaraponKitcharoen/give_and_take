@@ -4,6 +4,7 @@ import '../../models/listing_model.dart';
 import '../../models/match_model.dart';
 import '../../repositories/match_repository.dart';
 import 'match_state.dart';
+import '../../l10n/l10n.dart';
 
 /// The "แลกตามความต้องการ" screen: my wants, the switch, and my matches
 /// with both items loaded.
@@ -46,7 +47,7 @@ class MatchCubit extends Cubit<MatchState> {
     // Show what we have instead of spinning forever.
     _wantsLoaded = true;
     _matchesLoaded = true;
-    _emit(state.copyWith(message: 'โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง'));
+    _emit(state.copyWith(message: L10n.t.loadFailedRetry));
   }
 
   Future<void> _resolveListings() async {
@@ -79,20 +80,20 @@ class MatchCubit extends Cubit<MatchState> {
     final t = text.trim();
     if (t.isEmpty) return false;
     if (t.length > 120) {
-      _emit(state.copyWith(message: 'พิมพ์ได้ไม่เกิน 120 ตัวอักษร'));
+      _emit(state.copyWith(message: L10n.t.wantTooLong));
       return false;
     }
     if (state.wants.length >= MatchRepository.maxWants) {
       _emit(state.copyWith(
           message:
-              'เพิ่มได้สูงสุด ${MatchRepository.maxWants} รายการ ลบอันเก่าก่อนนะ'));
+              L10n.t.wantLimit(MatchRepository.maxWants)));
       return false;
     }
     try {
       await matchRepository.addWant(userId, t);
       return true;
     } catch (_) {
-      _emit(state.copyWith(message: 'เพิ่มไม่สำเร็จ ลองใหม่อีกครั้ง'));
+      _emit(state.copyWith(message: L10n.t.addFailedRetry));
       return false;
     }
   }
@@ -101,7 +102,7 @@ class MatchCubit extends Cubit<MatchState> {
     try {
       await matchRepository.deleteWant(wantId);
     } catch (_) {
-      _emit(state.copyWith(message: 'ลบไม่สำเร็จ ลองใหม่อีกครั้ง'));
+      _emit(state.copyWith(message: L10n.t.deleteFailedRetry));
     }
   }
 
@@ -112,7 +113,7 @@ class MatchCubit extends Cubit<MatchState> {
       if (enabled) await rescan();
     } catch (_) {
       _emit(state.copyWith(
-          enabled: !enabled, message: 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'));
+          enabled: !enabled, message: L10n.t.saveFailedRetry));
     }
   }
 
@@ -126,10 +127,10 @@ class MatchCubit extends Cubit<MatchState> {
       final waitMinutes = await matchRepository.rescan();
       if (waitMinutes != null) {
         message =
-            'ระบบหาคู่ให้อัตโนมัติอยู่แล้ว ค้นหาซ้ำได้อีกครั้งในอีก $waitMinutes นาที';
+            L10n.t.rescanWait(waitMinutes);
       }
     } catch (_) {
-      message = 'ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง';
+      message = L10n.t.searchFailedRetry;
     }
     _emit(state.copyWith(rescanning: false, message: message));
   }

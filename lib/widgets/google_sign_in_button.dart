@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 /// "Continue with Google" button following Google's sign-in branding
 /// guidelines (light theme): white fill, #747775 outline, #1F1F1F label,
@@ -6,13 +7,13 @@ import 'package:flutter/material.dart';
 class GoogleSignInButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
-  final String label;
+  final String? label;
 
   const GoogleSignInButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
-    this.label = 'Continue with Google',
+    this.label,
   });
 
   @override
@@ -44,7 +45,7 @@ class GoogleSignInButton extends StatelessWidget {
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                label,
+                label ?? context.l10n.continueWithGoogle,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(

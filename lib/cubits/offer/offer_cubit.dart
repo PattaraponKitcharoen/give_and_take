@@ -5,6 +5,7 @@ import '../../repositories/offer_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../models/offer_model.dart';
 import 'offer_state.dart';
+import '../../l10n/l10n.dart';
 
 class OfferCubit extends Cubit<OfferState> {
   final OfferRepository _offerRepository;
@@ -77,7 +78,7 @@ class OfferCubit extends Cubit<OfferState> {
       final userName = user.name;
       await _offerRepository.cancelOffer(
           offerId, roomId, currentUserId, userName);
-      emit(const OfferSuccess('ยกเลิกข้อเสนอเรียบร้อยแล้ว'));
+      emit(OfferSuccess(L10n.t.offerWithdrawn));
     } catch (e) {
       emit(OfferError(e.toString().replaceAll('Exception: ', '')));
     }
@@ -91,7 +92,7 @@ class OfferCubit extends Cubit<OfferState> {
       final userName = user.name;
       await _offerRepository.rejectOffer(
           offerId, roomId, currentUserId, userName);
-      emit(const OfferSuccess('ปฏิเสธข้อเสนอเรียบร้อยแล้ว'));
+      emit(OfferSuccess(L10n.t.offerRejectedDone));
     } catch (e) {
       emit(OfferError(e.toString().replaceAll('Exception: ', '')));
     }
@@ -110,7 +111,7 @@ class OfferCubit extends Cubit<OfferState> {
       final userName = user.name;
       await _offerRepository.submitCounterOffer(offerId, offerData, amount,
           iWillPay, roomId, currentUserId, userName);
-      emit(const OfferSuccess('ส่งข้อเสนอต่อรองเรียบร้อยแล้ว'));
+      emit(OfferSuccess(L10n.t.counterSent));
     } catch (e) {
       emit(OfferError(e.toString().replaceAll('Exception: ', '')));
     }
@@ -126,7 +127,7 @@ class OfferCubit extends Cubit<OfferState> {
     emit(OfferSubmitting());
     try {
       await _offerRepository.acceptOffer(offerId, roomId);
-      emit(const OfferSuccess('ตกลงรับข้อเสนอเรียบร้อยแล้ว!'));
+      emit(OfferSuccess(L10n.t.offerAcceptedDone));
     } catch (e) {
       emit(OfferError(e.toString().replaceAll('Exception: ', '')));
     }

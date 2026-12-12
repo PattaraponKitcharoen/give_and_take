@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/notification_service.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/report_repository.dart';
@@ -25,6 +26,8 @@ import '../models/listing_model.dart';
 import '../models/public_profile.dart';
 import '../repositories/user_repository.dart';
 import 'item_detail_screen.dart';
+import '../l10n/l10n.dart';
+import '../l10n/system_messages.dart';
 
 class ChatScreen extends StatefulWidget {
   final String roomId;
@@ -60,11 +63,15 @@ class _ChatScreenState extends State<ChatScreen> {
   @override
   void initState() {
     super.initState();
+    NotificationService.openChatRoomId = widget.roomId;
     _markAsRead();
   }
 
   @override
   void dispose() {
+    if (NotificationService.openChatRoomId == widget.roomId) {
+      NotificationService.openChatRoomId = null;
+    }
     _messageController.dispose();
     super.dispose();
   }
@@ -79,13 +86,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
   String _formatTime(Timestamp? timestamp) {
     if (timestamp == null) return '';
-    final date = timestamp.toDate();
-    int hour = date.hour;
-    final min = date.minute.toString().padLeft(2, '0');
-    final ampm = hour >= 12 ? 'PM' : 'AM';
-    if (hour > 12) hour -= 12;
-    if (hour == 0) hour = 12;
-    return '$hour:$min $ampm';
+    return MaterialLocalizations.of(context)
+        .formatTimeOfDay(TimeOfDay.fromDateTime(timestamp.toDate()));
   }
 
   Future<Map<String, dynamic>> _getTargetItemInfo(String? offerId) async {
@@ -310,7 +312,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       future: _targetItemInfoFor(activeOfferId),
                       builder: (context, itemSnap) {
                         if (!itemSnap.hasData || itemSnap.data!.isEmpty) {
-                          return const Text('เจรจาแลกเปลี่ยน',
+                          return Text(context.l10n.negotiation,
                               style: AppText.subtitle);
                         }
                         final itemData = itemSnap.data!;
@@ -354,7 +356,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   // Who you're talking to, then the item.
                                   _ChatPartnerName(partnerId: partnerId),
                                   Text(
-                                      itemData['title'] ?? 'สิ่งของแลกเปลี่ยน',
+                                      itemData['title'] ?? context.l10n.tradeItemFallback,
                                       style: AppText.caption.copyWith(
                                           color: AppColors.inkTertiary,
                                           fontSize: 11.5),
@@ -371,14 +373,14 @@ class _ChatScreenState extends State<ChatScreen> {
                       icon: const Icon(Icons.more_vert_rounded),
                       onSelected: (_) => showReportSheet(context,
                           type: ReportTarget.chat, targetId: widget.roomId),
-                      itemBuilder: (_) => const [
+                      itemBuilder: (_) => [
                         PopupMenuItem(
                           value: 'report',
                           child: Row(children: [
-                            Icon(Icons.flag_outlined,
+                            const Icon(Icons.flag_outlined,
                                 color: AppColors.danger, size: 20),
-                            SizedBox(width: 10),
-                            Text('รายงานแชทนี้'),
+                            const SizedBox(width: 10),
+                            Text(context.l10n.reportChatTitle),
                           ]),
                         ),
                       ],
@@ -454,7 +456,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                         boxShadow: AppShadows.raised,
                                         borderRadius: BorderRadius.circular(
                                             AppRadius.lg)),
-                                    child: Text(msg.content,
+                                    child: Text(chatText(context.l10n, msg.content),
                                         textAlign: TextAlign.center,
                                         style: AppText.caption.copyWith(
                                             color: AppColors.inkSecondary,
@@ -479,7 +481,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   onVerifyOtp: () =>
                                       _showOtpDialog(context, activeOfferId!),
                                   onCancelDeal: () => _cancelAcceptedDeal(
-                                      activeOfferId!, 'เปลี่ยนใจไม่แลกแล้ว'),
+                                      activeOfferId!, context.l10n.changedMindReason),
                                   onOpenRating: (partnerId, txId) =>
                                       _showRatingDialog(
                                           context, partnerId, txId),
@@ -536,7 +538,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                 controller: _messageController,
                                 style: AppText.body,
                                 decoration: InputDecoration(
-                                    hintText: 'พิมพ์ข้อความ...',
+                                    hintText: context.l10n.typeMessage,
                                     filled: true,
                                     fillColor: AppColors.surfaceMuted,
                                     border: OutlineInputBorder(
@@ -612,7 +614,7 @@ class _ChatPartnerName extends StatelessWidget {
             ),
             const SizedBox(width: 6),
             Expanded(
-              child: Text(name.isEmpty ? 'คู่สนทนา' : name,
+              child: Text(name.isEmpty ? context.l10n.chatPartner : name,
                   key: const Key('chat-header-name'),
                   style: AppText.label.copyWith(fontSize: 14.5),
                   maxLines: 1,

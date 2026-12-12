@@ -1,6 +1,7 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/review_repository.dart';
 import 'review_state.dart';
+import '../../l10n/l10n.dart';
 
 class ReviewCubit extends Cubit<ReviewState> {
   final ReviewRepository _repository;
@@ -28,7 +29,7 @@ class ReviewCubit extends Cubit<ReviewState> {
         rating: rating,
         comment: comment,
       );
-      emit(const ReviewSuccess('ส่งรีวิวสำเร็จ ขอบคุณสำหรับความคิดเห็นของคุณ'));
+      emit(ReviewSuccess(L10n.t.reviewSent));
     } catch (e) {
       emit(ReviewError(e.toString().replaceAll('Exception: ', '')));
     }

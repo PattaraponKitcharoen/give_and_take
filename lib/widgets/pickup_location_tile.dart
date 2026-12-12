@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/place_location.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// "จุดรับของ" row on the post/edit listing forms: the listing's coarse
 /// pickup area plus a button that sets it to where the user is now.
@@ -38,12 +39,12 @@ class PickupLocationTile extends StatelessWidget {
               children: [
                 Text(
                     location == null
-                        ? 'ยังไม่ได้ระบุจุดรับของ'
-                        : (name.isNotEmpty ? name : 'ตำแหน่งปัจจุบัน'),
+                        ? context.l10n.pickupNotSet
+                        : (name.isNotEmpty ? name : context.l10n.currentLocation),
                     style: AppText.label),
                 const SizedBox(height: 2),
-                const Text(
-                    'คนอื่นจะเห็นเป็นระยะโดยประมาณ (~1 กม.) ไม่เห็นตำแหน่งจริง',
+                Text(
+                    context.l10n.approxLocationNote,
                     style: AppText.caption),
               ],
             ),

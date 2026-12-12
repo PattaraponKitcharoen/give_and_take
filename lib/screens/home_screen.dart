@@ -25,6 +25,8 @@ import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/empty_state.dart';
 import 'add_post_screen.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -96,12 +98,12 @@ class _HomeScreenState extends State<HomeScreen> {
     final issue = cubit.state.issue;
     if (issue == null) return;
     _showSnackBar(switch (issue) {
-      LocationIssue.serviceOff => 'กรุณาเปิดบริการตำแหน่ง (GPS) ในเครื่องของคุณ',
+      LocationIssue.serviceOff => context.l10n.gpsOff,
       LocationIssue.denied =>
-        'ไม่สามารถอัปเดตได้เนื่องจากคุณปฏิเสธการเข้าถึงตำแหน่ง',
+        context.l10n.locationDenied,
       LocationIssue.deniedForever =>
-        'การเข้าถึงตำแหน่งถูกปฏิเสธถาวร กรุณาไปเปิดในการตั้งค่าของเครื่อง',
-      LocationIssue.failed => 'หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง',
+        context.l10n.locationDeniedForever,
+      LocationIssue.failed => context.l10n.locationFailed,
     });
   }
 
@@ -134,21 +136,21 @@ class _HomeScreenState extends State<HomeScreen> {
             }
 
             return SheetFrame(
-              title: 'จัดเรียงตาม',
+              title: context.l10n.sortBy,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   SheetOption(
                     icon: Icons.schedule_rounded,
-                    label: 'โพสต์ล่าสุด',
+                    label: context.l10n.sortNewest,
                     selected: sortBy == 'newest',
                     onTap: () => pick('newest'),
                   ),
                   SheetOption(
                     icon: Icons.near_me_outlined,
-                    label: 'ใกล้ฉันที่สุด',
+                    label: context.l10n.sortNearest,
                     hint: state is HomeLoaded && state.userLocation == null
-                        ? 'ต้องเปิดตำแหน่งก่อน'
+                        ? context.l10n.needLocationFirst
                         : null,
                     selected: sortBy == 'nearest',
                     onTap: () {
@@ -161,13 +163,13 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                   SheetOption(
                     icon: Icons.trending_up_rounded,
-                    label: 'ราคาประเมิน: น้อยไปมาก',
+                    label: context.l10n.sortValueAsc,
                     selected: sortBy == 'coins_asc',
                     onTap: () => pick('coins_asc'),
                   ),
                   SheetOption(
                     icon: Icons.trending_down_rounded,
-                    label: 'ราคาประเมิน: มากไปน้อย',
+                    label: context.l10n.sortValueDesc,
                     selected: sortBy == 'coins_desc',
                     onTap: () => pick('coins_desc'),
                   ),
@@ -191,15 +193,15 @@ class _HomeScreenState extends State<HomeScreen> {
             final selectedCategories =
                 state is HomeLoaded ? state.selectedCategories : ['All'];
             return SheetFrame(
-              title: 'เลือกหมวดหมู่',
-              subtitle: 'เลือกได้มากกว่า 1 หมวด',
+              title: context.l10n.chooseCategories,
+              subtitle: context.l10n.chooseManyCategories,
               maxHeightFactor: 0.8,
               footer: ElevatedButton(
                 key: const Key('categories-done'),
                 onPressed: () => Navigator.pop(context),
                 style: ElevatedButton.styleFrom(
                     minimumSize: const Size.fromHeight(52)),
-                child: const Text('ตกลง'),
+                child: Text(context.l10n.done),
               ),
               child: SingleChildScrollView(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
@@ -208,7 +210,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   runSpacing: 10,
                   children: ['All', ..._allCategories]
                       .map((cat) => SheetChip(
-                            label: cat,
+                            label: optionLabel(context, cat),
                             selected: selectedCategories.contains(cat),
                             onTap: () => cubit.toggleCategory(cat),
                           ))
@@ -376,7 +378,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     _buildSearchBar(context),
                     _buildLocationBar(),
                     _buildBannerCarousel(),
-                    _buildSectionHeader('Categories', 'See all',
+                    _buildSectionHeader(context.l10n.categories, context.l10n.seeAll,
                         onTrailingTap: () => _showAllCategoriesPopup(context)),
                     _buildCategoryChips(context),
                     // The grid follows the chips directly, no heading.
@@ -419,7 +421,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   const Icon(Icons.search_rounded,
                       color: AppColors.inkSecondary, size: 20),
                   const SizedBox(width: 8),
-                  Text('ค้นหาสิ่งของ...',
+                  Text(context.l10n.searchItems,
                       style: AppText.bodySecondary
                           .copyWith(color: AppColors.inkTertiary))
                 ]),
@@ -454,8 +456,8 @@ class _HomeScreenState extends State<HomeScreen> {
               final label = name.isNotEmpty
                   ? name
                   : (loc.location != null
-                      ? 'ตำแหน่งปัจจุบัน'
-                      : 'แตะเพื่อใช้ตำแหน่งของคุณ');
+                      ? context.l10n.currentLocation
+                      : context.l10n.tapToUseLocation);
               // Pin, place name and refresh share one 20 px line, each
               // centred in it. The text drops the extra line height above
               // and below the glyphs (Thai fonts reserve a lot), otherwise
@@ -607,10 +609,10 @@ class _HomeScreenState extends State<HomeScreen> {
               child: _bannerShell(
                 color: AppColors.primary,
                 chipIcon: Icons.sync_alt_rounded,
-                chip: 'Match',
-                headline: 'แลกตามความต้องการ\nบอกสิ่งที่อยากได้ เราหาคู่แลกให้',
+                chip: context.l10n.bannerMatchChip,
+                headline: context.l10n.bannerMatchHeadline,
                 footer: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(unseen > 0 ? 'ดูแมตช์' : 'เริ่มเลย',
+                  Text(unseen > 0 ? context.l10n.viewMatches : context.l10n.getStarted,
                       style: TextStyle(
                           color: Colors.white.withValues(alpha: 0.9),
                           fontSize: 12.5,
@@ -633,7 +635,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(AppRadius.pill),
                     boxShadow: AppShadows.glow(AppColors.danger),
                   ),
-                  child: Text('$unseen แมตช์ใหม่',
+                  child: Text(context.l10n.newMatches(unseen),
                       style: const TextStyle(
                           color: Colors.white,
                           fontSize: 11.5,
@@ -659,10 +661,10 @@ class _HomeScreenState extends State<HomeScreen> {
       child: _bannerShell(
         color: AppColors.student,
         chipIcon: Icons.school_rounded,
-        chip: 'Student',
-        headline: 'ตลาดนักศึกษา\nแลกเปลี่ยนกับเพื่อนนักศึกษาเท่านั้น',
+        chip: context.l10n.bannerStudentChip,
+        headline: context.l10n.bannerStudentHeadline,
         footer: Row(mainAxisSize: MainAxisSize.min, children: [
-          Text('ดูทั้งหมด',
+          Text(context.l10n.seeAll,
               style: TextStyle(
                   color: Colors.white.withValues(alpha: 0.9),
                   fontSize: 12.5,
@@ -785,7 +787,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           size: 15,
                           color: isActive ? Colors.white : AppColors.ink),
                       const SizedBox(width: 7),
-                      Text(cat,
+                      Text(optionLabel(context, cat),
                           style: AppText.label.copyWith(
                               color: isActive ? Colors.white : AppColors.ink,
                               fontWeight: isActive
@@ -847,8 +849,8 @@ class _HomeScreenState extends State<HomeScreen> {
             return const SliverListingGridSkeleton();
           }
           if (state is HomeError) {
-            return const SliverToBoxAdapter(
-                child: Center(child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล')));
+            return SliverToBoxAdapter(
+                child: Center(child: Text(context.l10n.loadError)));
           }
           if (state is HomeLoaded) {
             final filteredDocs = state.filteredItems;
@@ -857,17 +859,17 @@ class _HomeScreenState extends State<HomeScreen> {
               return SliverToBoxAdapter(
                   child: EmptyState(
                       icon: Icons.inventory_2_outlined,
-                      title: 'ยังไม่มีของให้แลกตอนนี้',
-                      message: 'เริ่มเป็นคนแรก ลงของที่ไม่ได้ใช้แล้วให้คนอื่นเห็น',
-                      actionLabel: 'ลงของ',
+                      title: context.l10n.noItemsYet,
+                      message: context.l10n.noItemsYetHint,
+                      actionLabel: context.l10n.postItem,
                       onAction: () => AddPostScreen.open(context)));
             }
             if (filteredDocs.isEmpty) {
-              return const SliverToBoxAdapter(
+              return SliverToBoxAdapter(
                   child: EmptyState(
                       icon: Icons.search_off_rounded,
-                      title: 'ไม่พบของในหมวดนี้',
-                      message: 'ลองเลือกหมวดอื่น หรือปรับตัวกรอง'));
+                      title: context.l10n.noItemsInCategory,
+                      message: context.l10n.noItemsInCategoryHint));
             }
 
             return SliverGrid.builder(

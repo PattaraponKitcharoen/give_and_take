@@ -23,6 +23,8 @@ import '../widgets/ui/glass.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/app_dialog.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 /// [BouncingScrollPhysics] that hard-caps how far the user can pull down
 /// past the top, while leaving the bottom bounce completely normal.
@@ -97,8 +99,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     showNoticeDialog(
       context,
       icon: Icons.swap_horiz_rounded,
-      title: 'สินค้านี้กำลังแลกเปลี่ยนอยู่',
-      message: 'คุณมีข้อเสนอกับสินค้าชิ้นนี้ที่ยังไม่จบ ดูความคืบหน้าได้ในห้องแชต',
+      title: context.l10n.itemInTradeTitle,
+      message: context.l10n.itemInTradeMessage,
       okKey: const Key('in-trade-ok'),
     );
   }
@@ -137,7 +139,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final int coins = listing.estimatedCoins;
 
     final String condition =
-        listing.condition.isEmpty ? 'ไม่ระบุสภาพ' : listing.condition;
+        listing.condition.isEmpty
+            ? context.l10n.conditionUnknown
+            : optionLabel(context, listing.condition);
     final String ownerId = listing.ownerId;
     final String thumbnail = listing.thumbnailUrl;
 
@@ -156,13 +160,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
         imageCount > 0 && galleryImages[safeIndex].isFromCamera;
 
     // 🟢 แก้ไขการแสดงเวลาให้เป็นภาษาไทย
-    String listedText = 'โพสต์เมื่อไม่นานมานี้';
+    String listedText = context.l10n.postedRecently;
     if (listing.createdAt != null) {
       final int days = DateTime.now().difference(listing.createdAt!).inDays;
       if (days == 0) {
-        listedText = 'โพสต์วันนี้';
+        listedText = context.l10n.postedToday;
       } else {
-        listedText = 'โพสต์เมื่อ $days วันที่แล้ว';
+        listedText = context.l10n.postedDaysAgo(days);
       }
     }
 
@@ -269,23 +273,23 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           ),
                         ),
                         if (currentIsFromCamera)
-                          const Positioned(
+                          Positioned(
                             bottom: 40,
                             left: 16,
                             child: Glass(
                               tint: AppColors.ink,
                               opacity: 0.4,
                               blur: 12,
-                              padding: EdgeInsets.symmetric(
+                              padding: const EdgeInsets.symmetric(
                                   horizontal: 10, vertical: 6),
                               child: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Icon(Icons.camera_alt,
+                                  const Icon(Icons.camera_alt,
                                       size: 14, color: Colors.white),
-                                  SizedBox(width: 4),
-                                  Text('Camera',
-                                      style: TextStyle(
+                                  const SizedBox(width: 4),
+                                  Text(context.l10n.photoFromCamera,
+                                      style: const TextStyle(
                                           color: Colors.white,
                                           fontWeight: FontWeight.bold,
                                           fontSize: 12)),
@@ -351,7 +355,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               spacing: 8,
                               runSpacing: 8,
                               children: [
-                                _buildBadge(Icons.laptop_mac, category,
+                                _buildBadge(Icons.laptop_mac, optionLabel(context, category),
                                     lightTeal, tealColor),
                                 _buildBadge(Icons.star, condition, lightTeal,
                                     tealColor),
@@ -421,7 +425,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       ),
                                     ),
                                     const SizedBox(height: 6),
-                                    Text('Coin Value',
+                                    Text(context.l10n.coinValue,
                                         style: AppText.caption
                                             .copyWith(fontSize: 11)),
                                   ],
@@ -431,7 +435,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                             const SizedBox(height: 20),
                             _buildOwnerProfileCard(context, listing, tealColor),
                             const SizedBox(height: 24),
-                            const Text('About This Item', style: AppText.title),
+                            Text(context.l10n.aboutThisItem, style: AppText.title),
                             const SizedBox(height: 10),
                             Text(
                               description,
@@ -565,9 +569,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       if (context.mounted) {
                                         ScaffoldMessenger.of(context)
                                             .showSnackBar(
-                                          const SnackBar(
+                                          SnackBar(
                                             content: Text(
-                                                'บันทึกรายการโปรดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'),
+                                                L10n.t.favoriteSaveFailed),
                                             backgroundColor: AppColors.danger,
                                             behavior: SnackBarBehavior.floating,
                                           ),
@@ -611,7 +615,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                   showEmailVerificationDialog(
                                                     context,
                                                     message:
-                                                        'คุณต้องยืนยันอีเมลก่อนจึงจะสามารถยื่นข้อเสนอได้ กรุณาตรวจสอบกล่องจดหมายของคุณ',
+                                                        context.l10n.verifyEmailToOffer,
                                                     themeColor: tealColor,
                                                   );
                                                 }
@@ -626,9 +630,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                     context,
                                                     icon: Icons
                                                         .inventory_2_outlined,
-                                                    title: 'นี่คือของของคุณ',
+                                                    title: context.l10n.ownItemTitle,
                                                     message:
-                                                        'ยื่นข้อเสนอให้ของที่ตัวเองลงไว้ไม่ได้ ลองดูของชิ้นอื่นที่น่าสนใจได้เลย',
+                                                        context.l10n.ownItemMessage,
                                                   );
                                                 }
                                                 return;
@@ -671,10 +675,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                           const SizedBox(width: 8),
                                           Text(
                                               inTrade
-                                                  ? 'กำลังแลกเปลี่ยนอยู่'
+                                                  ? context.l10n.inTradeNow
                                                   : isActive
-                                                  ? 'Make an Offer'
-                                                  : 'Item Unavailable',
+                                                  ? context.l10n.makeOffer
+                                                  : context.l10n.itemUnavailable,
                                               style: AppText.subtitle.copyWith(
                                                   color: canOffer
                                                       ? Colors.white
@@ -700,14 +704,14 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     showAppSheet(
       context,
       builder: (sheetContext) => SheetFrame(
-        title: 'ต้องการรายงานอะไร',
-        subtitle: 'ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
+        title: context.l10n.reportWhat,
+        subtitle: context.l10n.reportAnonymous,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SheetOption(
               icon: Icons.flag_outlined,
-              label: 'รายงานประกาศนี้',
+              label: context.l10n.reportListingTitle,
               color: AppColors.danger,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -717,7 +721,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
             ),
             SheetOption(
               icon: Icons.person_off_outlined,
-              label: 'รายงานผู้ลงประกาศ',
+              label: context.l10n.reportOwner,
               color: AppColors.danger,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -779,7 +783,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     if (listing.ownerId.isEmpty) return const SizedBox();
 
     String ownerName =
-        listing.ownerName.trim().isEmpty ? 'ผู้ใช้งาน' : listing.ownerName;
+        listing.ownerName.trim().isEmpty ? context.l10n.defaultUserName : listing.ownerName;
 
     void openProfile() => Navigator.push(
         context,
@@ -856,7 +860,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               return Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  Text('$tradeCount successful trades',
+                                  Text(context.l10n.successfulTrades(tradeCount),
                                       style: const TextStyle(
                                           color: AppColors.inkTertiary,
                                           fontSize: 11,
@@ -885,7 +889,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         Text(
                             ratingScore > 0
                                 ? ratingScore.toStringAsFixed(1)
-                                : 'ยังไม่มีรีวิว',
+                                : context.l10n.noReviewsYet,
                             style: AppText.label
                                 .copyWith(color: AppColors.ink, fontSize: 13)),
                       ],
@@ -957,18 +961,18 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     color: AppColors.hairline,
                                     borderRadius: BorderRadius.circular(2)))),
                         const SizedBox(height: 24),
-                        const Center(
+                        Center(
                           child: Column(
                             children: [
-                              Text('Make an Offer', style: AppText.display),
-                              SizedBox(height: 4),
-                              Text('Propose a fair trade for this item',
+                              Text(context.l10n.makeOffer, style: AppText.display),
+                              const SizedBox(height: 4),
+                              Text(context.l10n.makeOfferSubtitle,
                                   style: AppText.bodySecondary),
                             ],
                           ),
                         ),
                         const SizedBox(height: 32),
-                        const Text('YOUR OFFER ITEM', style: AppText.overline),
+                        Text(context.l10n.yourOfferItem, style: AppText.overline),
                         const SizedBox(height: 12),
                         FutureBuilder<List<ListingModel>>(
                           future: context
@@ -988,9 +992,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                     color: AppColors.surfaceMuted,
                                     borderRadius:
                                         BorderRadius.circular(AppRadius.lg)),
-                                child: const Center(
-                                    child: Text('คุณยังไม่มีสิ่งของให้แลก',
-                                        style: TextStyle(
+                                child: Center(
+                                    child: Text(context.l10n.noItemsToTrade,
+                                        style: const TextStyle(
                                             color: AppColors.inkSecondary))),
                               );
                             }
@@ -1063,7 +1067,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         children: [
                                           Text(
                                               selectedMyItemData?['title'] ??
-                                                  'ไม่ระบุชื่อ',
+                                                  context.l10n.unnamed,
                                               style: AppText.subtitle,
                                               maxLines: 1,
                                               overflow: TextOverflow.ellipsis),
@@ -1160,7 +1164,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                           },
                         ),
                         const SizedBox(height: 24),
-                        const Text('BALANCE THE TRADE',
+                        Text(context.l10n.balanceTrade,
                             style: AppText.overline),
                         const SizedBox(height: 12),
                         Row(
@@ -1193,7 +1197,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                               ? Colors.white
                                               : AppColors.inkTertiary),
                                       const SizedBox(height: 4),
-                                      Text('แถมเหรียญ',
+                                      Text(context.l10n.addCoins,
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
@@ -1236,7 +1240,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                               ? Colors.white
                                               : AppColors.inkTertiary),
                                       const SizedBox(height: 4),
-                                      Text('แลกของเท่านั้น',
+                                      Text(context.l10n.itemsOnly,
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
@@ -1277,7 +1281,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                               ? Colors.white
                                               : AppColors.inkTertiary),
                                       const SizedBox(height: 4),
-                                      Text('ขอเหรียญเพิ่ม',
+                                      Text(context.l10n.askCoins,
                                           style: TextStyle(
                                               fontWeight: FontWeight.bold,
                                               fontSize: 12,
@@ -1330,11 +1334,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                           size: 16, color: Colors.white),
                                     ),
                                   ),
-                                  suffixIcon: const Padding(
+                                  suffixIcon: Padding(
                                     padding:
-                                        EdgeInsets.only(right: 20, top: 12),
-                                    child: Text('coins',
-                                        style: TextStyle(
+                                        const EdgeInsets.only(right: 20, top: 12),
+                                    child: Text(context.l10n.coinsUnit,
+                                        style: const TextStyle(
                                             fontSize: 14,
                                             color: AppColors.inkSecondary,
                                             fontWeight: FontWeight.bold)),
@@ -1346,10 +1350,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         else
                           Container(
                             padding: const EdgeInsets.symmetric(vertical: 24),
-                            child: const Center(
+                            child: Center(
                                 child: Text(
-                                    'ใช้สิ่งของแลกเปลี่ยนกันโดยตรง ไม่มีการใช้เหรียญ',
-                                    style: TextStyle(
+                                    context.l10n.directTradeNoCoins,
+                                    style: const TextStyle(
                                         color: AppColors.inkTertiary,
                                         fontSize: 13))),
                           ),
@@ -1357,8 +1361,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                         BlocConsumer<OfferCubit, OfferState>(
                             listener: (context, state) {
                           if (state is OfferSuccess &&
-                              state.message != 'ส่งข้อเสนอเรียบร้อยแล้ว' &&
-                              state.message != 'ตกลงรับข้อเสนอเรียบร้อยแล้ว!') {
+                              state.message != L10n.t.offerAcceptedDone) {
                             final navigator = Navigator.of(context);
                             if (context.mounted) {
                               navigator.pop();
@@ -1393,7 +1396,7 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         showEmailVerificationDialog(
                                           context,
                                           message:
-                                              'คุณต้องยืนยันอีเมลก่อนจึงจะสามารถยื่นข้อเสนอได้ กรุณาตรวจสอบกล่องจดหมายของคุณ',
+                                              context.l10n.verifyEmailToOffer,
                                           themeColor: tealColor,
                                         );
                                         return;
@@ -1401,9 +1404,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                                       if (selectedMyItemId == null) {
                                         ScaffoldMessenger.of(context)
-                                            .showSnackBar(const SnackBar(
+                                            .showSnackBar(SnackBar(
                                                 content: Text(
-                                                    'กรุณาเลือกสิ่งของของคุณก่อนยื่นข้อเสนอครับ'),
+                                                    context.l10n.pickYourItemFirst),
                                                 behavior:
                                                     SnackBarBehavior.floating));
                                         return;
@@ -1447,8 +1450,8 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                       color: Colors.white, size: 20),
                               label: Text(
                                   isSubmitting
-                                      ? 'กำลังส่งข้อเสนอ...'
-                                      : 'Confirm & Start Chat',
+                                      ? context.l10n.sendingOffer
+                                      : context.l10n.confirmStartChat,
                                   style: AppText.subtitle
                                       .copyWith(color: Colors.white)),
                               style: ElevatedButton.styleFrom(

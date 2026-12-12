@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../constants/firebase_config.dart';
 import '../models/review_model.dart';
+import '../l10n/l10n.dart';
 
 class ReviewRepository {
   final FirebaseFirestore _firestore;
@@ -52,9 +53,9 @@ class ReviewRepository {
         'comment': comment,
       });
     } on FirebaseFunctionsException catch (e) {
-      throw Exception(e.message ?? 'ไม่สามารถส่งรีวิวได้ กรุณาลองใหม่อีกครั้ง');
+      throw Exception(e.message ?? L10n.t.reviewSendFailed);
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการส่งรีวิว กรุณาลองใหม่อีกครั้ง');
+      throw Exception(L10n.t.reviewSendFailed);
     }
   }
 }

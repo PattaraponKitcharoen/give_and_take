@@ -12,6 +12,7 @@ import '../models/review_model.dart';
 import '../screens/item_detail_screen.dart';
 import '../theme/app_theme.dart';
 import 'ui/primary_button.dart';
+import '../l10n/l10n.dart';
 
 class SystemOfferCard extends StatelessWidget {
   final MessageModel msg;
@@ -112,20 +113,20 @@ class SystemOfferCard extends StatelessWidget {
         bool isMyTurn = (lastOfferBy != currentUserId);
         int currentOffset = currentOffer?.coinOffset ?? 0;
 
-        String offsetText = 'แลกของต่อของ (ไม่มีการเพิ่มเหรียญ)';
+        String offsetText = context.l10n.offerItemForItemNoCoins;
         Color offsetColor = AppColors.inkSecondary;
 
         if (currentOffset > 0) {
           bool iAmSender = (currentUserId == currentOffer?.senderId);
           offsetText = iAmSender
-              ? 'คุณเสนอจ่ายเพิ่ม $currentOffset Coins'
-              : 'อีกฝ่ายเสนอจ่ายเพิ่ม $currentOffset Coins';
+              ? context.l10n.offerYouPay(currentOffset)
+              : context.l10n.offerTheyPay(currentOffset);
           offsetColor = iAmSender ? AppColors.danger : AppColors.success;
         } else if (currentOffset < 0) {
           bool iAmSender = (currentUserId == currentOffer?.senderId);
           offsetText = iAmSender
-              ? 'คุณขอรับเงินเพิ่ม ${currentOffset.abs()} Coins'
-              : 'อีกฝ่ายขอรับเงินเพิ่ม ${currentOffset.abs()} Coins';
+              ? context.l10n.offerYouAsk(currentOffset.abs())
+              : context.l10n.offerTheyAsk(currentOffset.abs());
           offsetColor = iAmSender ? AppColors.success : AppColors.danger;
         }
 
@@ -146,7 +147,7 @@ class SystemOfferCard extends StatelessWidget {
                 decoration: BoxDecoration(
                     color: AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(AppRadius.pill)),
-                child: Text('ข้อเสนอแลกเปลี่ยน',
+                child: Text(context.l10n.tradeOffer,
                     style:
                         AppText.label.copyWith(color: AppColors.primaryDark)),
               ),
@@ -190,8 +191,8 @@ class SystemOfferCard extends StatelessWidget {
               if (offerStatus == 'pending') ...[
                 if (!isMyTurn)
                   Column(children: [
-                    const Text('รออีกฝ่ายพิจารณาข้อเสนอ...',
-                        style: TextStyle(
+                    Text(context.l10n.waitingForOther,
+                        style: const TextStyle(
                             color: AppColors.warning,
                             fontWeight: FontWeight.w600)),
                     const SizedBox(height: 12),
@@ -203,7 +204,7 @@ class SystemOfferCard extends StatelessWidget {
                                 foregroundColor: AppColors.danger,
                                 side:
                                     const BorderSide(color: AppColors.danger)),
-                            child: const Text('ยกเลิกข้อเสนอ'))),
+                            child: Text(context.l10n.withdrawOffer))),
                   ])
                 else
                   Column(
@@ -217,7 +218,7 @@ class SystemOfferCard extends StatelessWidget {
                                       foregroundColor: AppColors.danger,
                                       side: const BorderSide(
                                           color: AppColors.danger)),
-                                  child: const Text('ปฏิเสธ'))),
+                                  child: Text(context.l10n.reject))),
                           const SizedBox(width: 10),
                           Expanded(
                               child: PrimaryButton(
@@ -228,7 +229,7 @@ class SystemOfferCard extends StatelessWidget {
                                   },
                                   color: AppColors.warning,
                                   height: 48,
-                                  child: const Text('ต่อรอง'))),
+                                  child: Text(context.l10n.counter))),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -237,7 +238,7 @@ class SystemOfferCard extends StatelessWidget {
                           child: PrimaryButton(
                               onPressed: onAccept,
                               isLoading: isSubmitting,
-                              child: const Text('ยอมรับข้อเสนอ'))),
+                              child: Text(context.l10n.acceptOffer))),
                     ],
                   )
               ] else if (offerStatus == 'accepted' ||
@@ -248,7 +249,7 @@ class SystemOfferCard extends StatelessWidget {
                     decoration: BoxDecoration(
                         color: AppColors.successSoft,
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: Text('ตกลงแลกเปลี่ยนแล้ว',
+                    child: Text(context.l10n.dealAgreed,
                         style:
                             AppText.label.copyWith(color: AppColors.success))),
                 _dealProvider(BlocBuilder<TransactionCubit, TransactionState>(
@@ -274,7 +275,7 @@ class SystemOfferCard extends StatelessWidget {
                                 borderRadius:
                                     BorderRadius.circular(AppRadius.lg)),
                             child: Column(children: [
-                              Text('รหัสของคุณ (ให้อีกฝ่ายกรอก)',
+                              Text(context.l10n.yourCodeForOther,
                                   style: AppText.caption
                                       .copyWith(color: AppColors.primaryDark)),
                               const SizedBox(height: 4),
@@ -290,7 +291,7 @@ class SystemOfferCard extends StatelessWidget {
                             width: double.infinity,
                             child: PrimaryButton(
                                 onPressed: onVerifyOtp,
-                                child: const Text('กรอกรหัสของอีกฝ่าย'))),
+                                child: Text(context.l10n.enterOtherCode))),
                         const SizedBox(height: 8),
                         SizedBox(
                             width: double.infinity,
@@ -300,7 +301,7 @@ class SystemOfferCard extends StatelessWidget {
                                     foregroundColor: AppColors.danger,
                                     side: const BorderSide(
                                         color: AppColors.danger)),
-                                child: const Text('ยกเลิกดีลนี้'))),
+                                child: Text(context.l10n.cancelDeal))),
                       ],
                     );
                   }
@@ -308,8 +309,8 @@ class SystemOfferCard extends StatelessWidget {
                     return Column(
                       children: [
                         const SizedBox(height: 16),
-                        const Text('ไม่สามารถโหลดข้อมูลการแลกเปลี่ยนได้',
-                            style: TextStyle(
+                        Text(context.l10n.tradeLoadFailed,
+                            style: const TextStyle(
                                 color: AppColors.danger,
                                 fontWeight: FontWeight.bold)),
                         const SizedBox(height: 8),
@@ -329,7 +330,7 @@ class SystemOfferCard extends StatelessWidget {
                                 foregroundColor: AppColors.primary,
                                 side:
                                     const BorderSide(color: AppColors.primary)),
-                            child: const Text('ลองอีกครั้ง'),
+                            child: Text(context.l10n.tryAgain),
                           ),
                         ),
                       ],
@@ -350,10 +351,10 @@ class SystemOfferCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Text(
                         offerStatus == 'completed'
-                            ? 'แลกเปลี่ยนสำเร็จสมบูรณ์'
+                            ? context.l10n.tradeCompleted
                             : (offerStatus == 'rejected'
-                                ? 'ถูกปฏิเสธ'
-                                : 'ถูกยกเลิกแล้ว'),
+                                ? context.l10n.offerDeclined
+                                : context.l10n.offerCancelled),
                         style: TextStyle(
                             fontWeight: FontWeight.w600,
                             color: offerStatus == 'completed'
@@ -403,9 +404,9 @@ class SystemOfferCard extends StatelessWidget {
                                       color: AppColors.surfaceMuted,
                                       borderRadius:
                                           BorderRadius.circular(AppRadius.md)),
-                                  child: const Center(
-                                      child: Text('คุณได้รีวิวดีลนี้แล้ว',
-                                          style: TextStyle(
+                                  child: Center(
+                                      child: Text(context.l10n.alreadyReviewed,
+                                          style: const TextStyle(
                                               color: AppColors.inkSecondary,
                                               fontWeight: FontWeight.w600))),
                                 )
@@ -418,7 +419,7 @@ class SystemOfferCard extends StatelessWidget {
                                         icon: Icons.star_rounded,
                                         color: AppColors.gold,
                                         child:
-                                            const Text('จัดการคะแนน/รีวิว'))),
+                                            Text(context.l10n.manageReview))),
                             ],
                           );
                         },

@@ -55,7 +55,7 @@ void main() {
 
     // Published listings by default; drafts only under the Draft tab.
     expect(find.text('Item l1'), findsOneWidget);
-    expect(find.text('Draft (2)'), findsOneWidget);
+    expect(find.text('แบบร่าง (2)'), findsOneWidget);
     expect(find.text('โคมไฟ'), findsNothing);
 
     await tester.tap(find.byKey(const Key('my-listings-filter-Draft')));
@@ -71,7 +71,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('โคมไฟ'), findsNothing);
-    expect(find.text('Draft (1)'), findsOneWidget);
+    expect(find.text('แบบร่าง (1)'), findsOneWidget);
     verify(() => repo.deleteDraft('u1', 'd1')).called(1);
   });
 }

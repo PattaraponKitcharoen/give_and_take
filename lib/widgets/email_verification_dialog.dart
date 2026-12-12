@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/auth_repository.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_dialog.dart';
+import '../l10n/l10n.dart';
 
 /// The "you must verify your email before doing X" dialog, shown before
 /// gated actions (posting a listing, submitting an offer). Previously
@@ -21,11 +22,11 @@ void showEmailVerificationDialog(
       return AppDialog(
         icon: Icons.mark_email_unread_outlined,
         color: themeColor,
-        title: 'ยืนยันอีเมลของคุณ',
+        title: context.l10n.verifyEmailTitle,
         message: message,
         actions: [
           AppDialogButton.primary(
-            label: 'ส่งอีเมลยืนยันอีกครั้ง',
+            label: context.l10n.resendVerifyEmail,
             color: themeColor,
             onPressed: () async {
               try {
@@ -39,7 +40,7 @@ void showEmailVerificationDialog(
                 }
                 if (context.mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: const Text('ส่งอีเมลยืนยันใหม่อีกครั้งแล้ว'),
+                      content: Text(L10n.t.verifyEmailResent),
                       backgroundColor: themeColor,
                       behavior: SnackBarBehavior.floating));
                 }
@@ -54,7 +55,7 @@ void showEmailVerificationDialog(
             },
           ),
           AppDialogButton.secondary(
-            label: 'ปิด',
+            label: context.l10n.close,
             onPressed: () => Navigator.pop(dialogContext),
           ),
         ],

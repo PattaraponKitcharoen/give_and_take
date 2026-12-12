@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// The one dialog look used across the app: a soft tinted icon badge, a
 /// centred title and message, optional extra content, then full-width
@@ -163,7 +164,7 @@ Future<void> showNoticeDialog(
   required String title,
   required String message,
   Color color = AppColors.primary,
-  String okLabel = 'เข้าใจแล้ว',
+  String? okLabel,
   Key? okKey,
 }) {
   return showDialog<void>(
@@ -176,7 +177,7 @@ Future<void> showNoticeDialog(
       actions: [
         AppDialogButton.primary(
             key: okKey,
-            label: okLabel,
+            label: okLabel ?? context.l10n.ok,
             onPressed: () => Navigator.pop(dialogContext)),
       ],
     ),
@@ -191,7 +192,7 @@ Future<bool> showConfirmDialog(
   required String title,
   required String message,
   required String confirmLabel,
-  String cancelLabel = 'ยกเลิก',
+  String? cancelLabel,
   bool destructive = false,
   Key? confirmKey,
 }) async {
@@ -210,7 +211,7 @@ Future<bool> showConfirmDialog(
             color: color,
             onPressed: () => Navigator.pop(dialogContext, true)),
         AppDialogButton.secondary(
-            label: cancelLabel,
+            label: cancelLabel ?? context.l10n.cancel,
             onPressed: () => Navigator.pop(dialogContext, false)),
       ],
     ),

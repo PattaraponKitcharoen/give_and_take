@@ -5,6 +5,7 @@ import '../../models/user_model.dart';
 import '../../repositories/auth_repository.dart';
 import '../../repositories/user_repository.dart';
 import 'settings_state.dart';
+import '../../l10n/l10n.dart';
 
 /// Backs the Settings page: the user's own doc (live), push preferences,
 /// account actions that only send something, the app version and whether
@@ -74,7 +75,7 @@ class SettingsCubit extends Cubit<SettingsState> {
     try {
       await userRepository.setNotificationPref(userId, kind, on);
     } catch (_) {
-      emit(state.withMessage('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', error: true));
+      emit(state.withMessage(L10n.t.saveFailedRetry, error: true));
     }
   }
 
@@ -83,20 +84,20 @@ class SettingsCubit extends Cubit<SettingsState> {
     if (email == null || email.isEmpty) return;
     try {
       await authRepository.sendPasswordResetEmail(email);
-      emit(state.withMessage('ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ $email แล้ว'));
+      emit(state.withMessage(L10n.t.passwordResetSentTo(email)));
     } catch (_) {
-      emit(state.withMessage('ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง', error: true));
+      emit(state.withMessage(L10n.t.sendEmailFailed, error: true));
     }
   }
 
   Future<void> resendVerification() async {
     try {
       await authRepository.sendEmailVerification();
-      emit(state.withMessage('ส่งอีเมลยืนยันแล้ว กรุณาตรวจสอบกล่องจดหมาย'));
+      emit(state.withMessage(L10n.t.verifyEmailSentCheckInbox));
     } catch (e) {
       // AuthRepository throws Thai text for known cases (sent too often).
       emit(state.withMessage(
-          e is String ? e : 'ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง',
+          e is String ? e : L10n.t.sendEmailFailed,
           error: true));
     }
   }

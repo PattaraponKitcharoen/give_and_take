@@ -67,6 +67,7 @@ class SettingsState extends Equatable {
   List<Object?> get props => [
         user?.notifyOffers,
         user?.notifyMatches,
+        user?.notifyChats,
         user,
         emailVerified,
         hasPassword,

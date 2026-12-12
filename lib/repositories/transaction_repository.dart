@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../constants/firebase_config.dart';
 import '../models/transaction_model.dart';
+import '../l10n/l10n.dart';
 
 class TransactionRepository {
   final FirebaseFirestore _firestore;
@@ -70,26 +71,26 @@ class TransactionRepository {
             _firestore.collection('transactions').doc(transactionId);
         DocumentSnapshot txSnap = await transaction.get(txRef);
 
-        if (!txSnap.exists) throw Exception("ไม่พบข้อมูลสัญญากองกลาง");
+        if (!txSnap.exists) throw Exception(L10n.t.escrowNotFound);
         Map<String, dynamic> txData = txSnap.data() as Map<String, dynamic>;
 
         if (txData['status'] != 'in_progress') {
-          throw Exception("สถานะดีลไม่ถูกต้อง");
+          throw Exception(L10n.t.dealStatusInvalid);
         }
 
         final List<dynamic> members = txData['members'] ?? [];
         if (!members.contains(userId)) {
-          throw Exception("คุณไม่มีสิทธิ์ยืนยันดีลนี้");
+          throw Exception(L10n.t.notAllowedConfirmDeal);
         }
 
         Map<String, dynamic> codes = txData['verification_codes'] ?? {};
         String partnerId = members.firstWhere(
           (id) => id != userId,
-          orElse: () => throw Exception("ไม่พบคู่สัญญาในดีลนี้"),
+          orElse: () => throw Exception(L10n.t.partnerNotFound),
         );
         String partnerCode = codes[partnerId] ?? '';
 
-        if (inputOtp != partnerCode) throw Exception("รหัสยืนยันไม่ถูกต้อง");
+        if (inputOtp != partnerCode) throw Exception(L10n.t.wrongCode);
 
         List<dynamic> confirmedByIds =
             List.from(txData['confirmed_by_user_ids'] ?? []);
@@ -106,7 +107,7 @@ class TransactionRepository {
               _firestore.collection('offers').doc(offerId);
           DocumentSnapshot offerSnap = await transaction.get(offerRef);
           if (!offerSnap.exists) {
-            throw Exception("ไม่พบข้อมูลข้อเสนอที่เกี่ยวข้อง");
+            throw Exception(L10n.t.offerNotFound);
           }
           Map<String, dynamic> offerData =
               offerSnap.data() as Map<String, dynamic>;
@@ -132,7 +133,7 @@ class TransactionRepository {
 
             receiverRef = _firestore.collection('users').doc(receiverId);
             DocumentSnapshot receiverSnap = await transaction.get(receiverRef);
-            if (!receiverSnap.exists) throw Exception("ไม่พบบัญชีผู้รับเหรียญ");
+            if (!receiverSnap.exists) throw Exception(L10n.t.receiverNotFound);
 
             double currentBalance = ((receiverSnap.data()
                         as Map<String, dynamic>)['coins_balance'] ??
@@ -209,9 +210,9 @@ class TransactionRepository {
       };
     } on FirebaseFunctionsException catch (e) {
       throw Exception(
-          e.message ?? 'ไม่สามารถยืนยันรหัสได้ กรุณาลองใหม่อีกครั้ง');
+          e.message ?? L10n.t.otpConfirmFailed);
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการยืนยันรหัส กรุณาลองใหม่อีกครั้ง');
+      throw Exception(L10n.t.otpConfirmFailed);
     }
   }
 
@@ -230,10 +231,10 @@ class TransactionRepository {
       });
     } on FirebaseFunctionsException catch (e) {
       throw Exception(
-          e.message ?? 'ไม่สามารถยกเลิกการแลกเปลี่ยนได้ กรุณาลองใหม่อีกครั้ง');
+          e.message ?? L10n.t.cancelTradeFailed);
     } catch (e) {
       throw Exception(
-          'เกิดข้อผิดพลาดในการยกเลิกการแลกเปลี่ยน กรุณาลองใหม่อีกครั้ง');
+          L10n.t.cancelTradeFailed);
     }
   }
 }

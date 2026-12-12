@@ -8,6 +8,9 @@ enum NotificationDestination {
 
   /// My Listings, e.g. after one of them was banned.
   myListings,
+
+  /// A chat room, after someone sent a message.
+  chatRoom,
 }
 
 /// A tapped notification, parsed from the FCM `data` payload the Cloud
@@ -15,8 +18,9 @@ enum NotificationDestination {
 class NotificationTarget {
   final NotificationDestination destination;
   final String? offerId;
+  final String? roomId;
 
-  const NotificationTarget(this.destination, {this.offerId});
+  const NotificationTarget(this.destination, {this.offerId, this.roomId});
 
   /// Null for types with nothing to open: `account_banned` (MainLayout
   /// already shows the ban screen) and `report_reviewed`.
@@ -26,6 +30,11 @@ class NotificationTarget {
         final offerId = data['offer_id'];
         return NotificationTarget(NotificationDestination.offerChat,
             offerId: offerId is String && offerId.isNotEmpty ? offerId : null);
+      case 'chat_message':
+        final roomId = data['room_id'];
+        if (roomId is! String || roomId.isEmpty) return null;
+        return NotificationTarget(NotificationDestination.chatRoom,
+            roomId: roomId);
       case 'new_match':
         return const NotificationTarget(NotificationDestination.matches);
       case 'listing_banned':

@@ -14,6 +14,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
+import '../l10n/l10n.dart';
 
 class MyListingScreen extends StatefulWidget {
   const MyListingScreen({super.key});
@@ -60,8 +61,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
                 textInputAction: TextInputAction.search,
                 onChanged: (_) => setState(() {}),
                 style: AppText.body,
-                decoration: const InputDecoration(
-                  hintText: 'ค้นหาชื่อของของฉัน',
+                decoration: InputDecoration(
+                  hintText: context.l10n.searchMyItems,
                   border: InputBorder.none,
                   enabledBorder: InputBorder.none,
                   focusedBorder: InputBorder.none,
@@ -69,11 +70,11 @@ class _MyListingScreenState extends State<MyListingScreen> {
                   isDense: true,
                 ),
               )
-            : const Text('My Listings', style: AppText.title),
+            : Text(context.l10n.myListings, style: AppText.title),
         centerTitle: false, // จัดซ้ายตามภาพ
         actions: [
           IconButton(
-            tooltip: _searching ? 'ปิดการค้นหา' : 'ค้นหา',
+            tooltip: _searching ? context.l10n.closeSearch : context.l10n.search,
             icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded,
                 color: AppColors.ink),
             onPressed: _searching
@@ -87,7 +88,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
             context.read<ListingRepository>().getUserListings(currentUserId),
         builder: (context, snapshot) {
           if (snapshot.hasError) {
-            return const Center(child: Text('เกิดข้อผิดพลาดในการดึงข้อมูล'));
+            return Center(child: Text(context.l10n.fetchError));
           }
           if (snapshot.connectionState == ConnectionState.waiting) {
             return const ListRowSkeleton(leadingSize: 72);
@@ -150,26 +151,26 @@ class _MyListingScreenState extends State<MyListingScreen> {
     if (_query.isNotEmpty) {
       return EmptyState(
         icon: Icons.search_off_rounded,
-        title: 'ไม่พบของที่ค้นหา',
-        message: 'ไม่มีของที่ชื่อตรงกับ "${_searchController.text.trim()}"',
+        title: context.l10n.noSearchItems,
+        message: context.l10n.noItemNamed(_searchController.text.trim()),
       );
     }
     return switch (_selectedFilter) {
-      'Active' => const EmptyState(
+      'Active' => EmptyState(
           icon: Icons.storefront_outlined,
-          title: 'ไม่มีของที่กำลังประกาศ',
-          message: 'ของที่ลงไว้และยังรอคนมาแลกจะอยู่ตรงนี้',
+          title: context.l10n.noActiveListings,
+          message: context.l10n.noActiveListingsHint,
         ),
-      'In Progress' => const EmptyState(
+      'In Progress' => EmptyState(
           icon: Icons.handshake_outlined,
-          title: 'ยังไม่มีของที่กำลังแลก',
-          message: 'เมื่อตอบรับข้อเสนอแล้ว ของชิ้นนั้นจะย้ายมาอยู่ตรงนี้',
+          title: context.l10n.noInProgress,
+          message: context.l10n.noInProgressHint,
         ),
       _ => EmptyState(
           icon: Icons.inventory_2_outlined,
-          title: 'ยังไม่มีของที่ลงไว้',
-          message: 'ลงของที่ไม่ได้ใช้แล้ว เพื่อแลกกับของที่คุณอยากได้',
-          actionLabel: 'ลงของชิ้นแรก',
+          title: context.l10n.noListingsYet,
+          message: context.l10n.noListingsYetHint,
+          actionLabel: context.l10n.postFirstItem,
           onAction: () => AddPostScreen.open(context),
         ),
     };
@@ -186,9 +187,13 @@ class _MyListingScreenState extends State<MyListingScreen> {
         filters: filters,
         selected: _selectedFilter,
         keyPrefix: 'my-listings-filter',
-        labelFor: (filter) => filter == 'Draft' && draftCount > 0
-            ? 'Draft ($draftCount)'
-            : filter,
+        labelFor: (filter) => switch (filter) {
+          'Draft' when draftCount > 0 => context.l10n.draftWithCount(draftCount),
+          'Draft' => context.l10n.statusDraft,
+          'Active' => context.l10n.statusActive,
+          'In Progress' => context.l10n.statusInProgress,
+          _ => context.l10n.filterAll,
+        },
         onSelected: (filter) => setState(() => _selectedFilter = filter),
       ),
     );
@@ -209,15 +214,15 @@ class _MyListingScreenState extends State<MyListingScreen> {
           return _query.isNotEmpty
               ? EmptyState(
                   icon: Icons.search_off_rounded,
-                  title: 'ไม่พบแบบร่างที่ค้นหา',
+                  title: context.l10n.noDraftFound,
                   message:
-                      'ไม่มีแบบร่างที่ชื่อตรงกับ "${_searchController.text.trim()}"',
+                      context.l10n.noDraftNamed(_searchController.text.trim()),
                 )
-              : const EmptyState(
+              : EmptyState(
                   icon: Icons.edit_note_rounded,
-                  title: 'ยังไม่มีแบบร่าง',
+                  title: context.l10n.noDrafts,
                   message:
-                      'ตอนลงของแล้วกดย้อนกลับ เลือก "บันทึกแบบร่าง" ของจะถูกเก็บไว้ที่นี่',
+                      context.l10n.noDraftsHint,
                 );
         }
         return ListView.builder(
@@ -236,7 +241,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
     final t = draft.updatedAt;
     String two(int n) => n.toString().padLeft(2, '0');
     final edited =
-        'แก้ไขล่าสุด ${t.day}/${t.month}/${t.year} ${two(t.hour)}:${two(t.minute)}';
+        context.l10n.lastEdited(
+            '${t.day}/${t.month}/${t.year} ${two(t.hour)}:${two(t.minute)}');
     return GestureDetector(
       key: Key('draft-card-${draft.id}'),
       onTap: () => AddPostScreen.open(context, draft: draft),
@@ -270,7 +276,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(draft.title.isEmpty ? 'ยังไม่ได้ตั้งชื่อ' : draft.title,
+                  Text(draft.title.isEmpty ? context.l10n.untitledDraft : draft.title,
                       style: AppText.subtitle.copyWith(
                           fontSize: 15,
                           color: draft.title.isEmpty
@@ -285,14 +291,14 @@ class _MyListingScreenState extends State<MyListingScreen> {
                     decoration: BoxDecoration(
                         color: AppColors.warningSoft,
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: const Row(
+                    child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Icon(Icons.edit_note_rounded,
+                        const Icon(Icons.edit_note_rounded,
                             size: 12, color: AppColors.warning),
-                        SizedBox(width: 4),
-                        Text('Draft',
-                            style: TextStyle(
+                        const SizedBox(width: 4),
+                        Text(context.l10n.statusDraft,
+                            style: const TextStyle(
                                 color: AppColors.warning,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600)),
@@ -341,9 +347,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
     final yes = await showConfirmDialog(
       context,
       icon: Icons.delete_outline_rounded,
-      title: 'ลบแบบร่างนี้?',
-      message: 'แบบร่างและรูปในแบบร่างนี้จะถูกลบออกจากเครื่อง',
-      confirmLabel: 'ลบแบบร่าง',
+      title: context.l10n.deleteDraftTitle,
+      message: context.l10n.deleteDraftMessage,
+      confirmLabel: context.l10n.deleteDraft,
       destructive: true,
       confirmKey: const Key('draft-delete-confirm'),
     );
@@ -354,7 +360,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
 
   // 🟢 3. การ์ดแสดงสินค้า (Item Card)
   Widget _buildItemCard(BuildContext context, ListingModel item) {
-    final String title = item.title.isEmpty ? 'ไม่มีชื่อสินค้า' : item.title;
+    final String title = item.title.isEmpty ? context.l10n.untitledListing : item.title;
     final int coins = item.estimatedCoins;
     final String status = item.status;
     final String thumbnail = item.thumbnailUrl;
@@ -362,33 +368,33 @@ class _MyListingScreenState extends State<MyListingScreen> {
     // ตั้งค่าสีและข้อความของ Status Badge
     Color statusBgColor = AppColors.surfaceMuted;
     Color statusTextColor = AppColors.inkSecondary;
-    String statusText = 'Draft';
+    String statusText = context.l10n.statusDraft;
     IconData statusIcon = Icons.insert_drive_file;
 
     if (status == 'active') {
       statusBgColor = AppColors.successSoft;
       statusTextColor = AppColors.success;
-      statusText = 'Active';
+      statusText = context.l10n.statusActive;
       statusIcon = Icons.check_circle;
     } else if (status == 'in_progress') {
       statusBgColor = AppColors.surfaceMuted;
       statusTextColor = AppColors.inkSecondary;
-      statusText = 'In Progress';
+      statusText = context.l10n.statusInProgress;
       statusIcon = Icons.handshake;
     } else if (status == 'banned') {
       statusBgColor = AppColors.dangerSoft;
       statusTextColor = AppColors.danger;
-      statusText = 'ถูกระงับ';
+      statusText = context.l10n.statusBanned;
       statusIcon = Icons.block_rounded;
     }
     // Why it's suspended, shown under the badge.
     final String? banNote = status != 'banned'
         ? null
         : item.hiddenByUserBan
-            ? 'ซ่อนไว้ระหว่างที่บัญชีของคุณถูกระงับ'
+            ? context.l10n.hiddenWhileBanned
             : (item.banReason.isNotEmpty
-                ? 'เหตุผล: ${item.banReason}'
-                : 'ถูกระงับโดยผู้ดูแลระบบ');
+                ? context.l10n.reasonWithText(item.banReason)
+                : context.l10n.bannedByAdmin);
 
     void openEdit() => Navigator.push(
         context,
@@ -489,8 +495,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
                       ),
                     ),
                     const SizedBox(width: 6),
-                    const Text('TradeCoins',
-                        style: TextStyle(
+                    Text(context.l10n.coinsUnit,
+                        style: const TextStyle(
                             color: AppColors.inkSecondary, fontSize: 12)),
                   ],
                 ),
@@ -501,9 +507,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
           // other side agreed to this item as it is, and the rules refuse
           // deleting it until the deal is finished or cancelled.
           if (status == 'in_progress')
-            const Tooltip(
-              message: 'อยู่ระหว่างแลกเปลี่ยน แก้ไขหรือลบไม่ได้',
-              child: Padding(
+            Tooltip(
+              message: context.l10n.inTradeLocked,
+              child: const Padding(
                 padding: EdgeInsets.all(8),
                 child: Icon(Icons.lock_outline_rounded,
                     color: AppColors.inkTertiary, size: 18),
@@ -547,9 +553,9 @@ class _MyListingScreenState extends State<MyListingScreen> {
     final confirmed = await showConfirmDialog(
       context,
       icon: Icons.delete_outline_rounded,
-      title: 'ลบสิ่งของชิ้นนี้?',
-      message: 'ข้อเสนอที่เกี่ยวข้องทั้งหมดจะถูกยกเลิกด้วย และกู้คืนไม่ได้',
-      confirmLabel: 'ลบสิ่งของ',
+      title: context.l10n.deleteItemTitle,
+      message: context.l10n.deleteItemMessage,
+      confirmLabel: context.l10n.deleteItem,
       destructive: true,
     );
     if (!confirmed || !context.mounted) return;
@@ -561,7 +567,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content:
-                const Text('ลบสิ่งของและยกเลิกข้อเสนอที่เกี่ยวข้องเรียบร้อย'),
+                Text(L10n.t.itemDeletedOffersCancelled),
             behavior: SnackBarBehavior.floating,
             margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
             backgroundColor: tealColor,
@@ -574,7 +580,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('เกิดข้อผิดพลาด: $e'),
+            content: Text(L10n.t.errorWithDetail('$e')),
             behavior: SnackBarBehavior.floating,
             margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
             backgroundColor: AppColors.danger,

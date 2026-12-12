@@ -13,6 +13,7 @@ import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/student_tag.dart';
 import '../widgets/profile_listing_card.dart';
+import '../l10n/l10n.dart';
 
 class UserProfileScreen extends StatefulWidget {
   final String userId;
@@ -73,13 +74,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               icon: const Icon(Icons.more_vert_rounded),
               onSelected: (_) => showReportSheet(context,
                   type: ReportTarget.user, targetId: widget.userId),
-              itemBuilder: (_) => const [
+              itemBuilder: (_) => [
                 PopupMenuItem(
                   value: 'report',
                   child: Row(children: [
-                    Icon(Icons.flag_outlined, color: AppColors.danger, size: 20),
-                    SizedBox(width: 10),
-                    Text('รายงานผู้ใช้นี้'),
+                    const Icon(Icons.flag_outlined, color: AppColors.danger, size: 20),
+                    const SizedBox(width: 10),
+                    Text(context.l10n.reportUserTitle),
                   ]),
                 ),
               ],
@@ -92,7 +93,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               .getPublicProfileStream(widget.userId),
           builder: (context, userSnapshot) {
             if (userSnapshot.hasError) {
-              return const Center(child: Text('เกิดข้อผิดพลาด'));
+              return Center(child: Text(context.l10n.somethingWrong));
             }
             if (userSnapshot.connectionState == ConnectionState.waiting) {
               return Center(child: CircularProgressIndicator(color: tealColor));
@@ -100,7 +101,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
 
             final userData = userSnapshot.data;
             if (userData == null) {
-              return const Center(child: Text('ไม่พบข้อมูลผู้ใช้'));
+              return Center(child: Text(context.l10n.userNotFound));
             }
 
             return NestedScrollView(
@@ -158,7 +159,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 32),
                             child: userData.bio.trim().isEmpty
-                                ? Text('ผู้ใช้นี้ยังไม่ได้เพิ่มไบโอ',
+                                ? Text(context.l10n.userNoBio,
                                     textAlign: TextAlign.center,
                                     style: AppText.bodySecondary
                                         .copyWith(color: AppColors.inkTertiary))
@@ -178,7 +179,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                     int itemCount = itemSnap.data ?? 0;
                                     return _buildStatPill(
                                         Icons.inventory_2_outlined,
-                                        '$itemCount Items');
+                                        context.l10n.itemsCount(itemCount));
                                   }),
                               const SizedBox(width: 8),
                               FutureBuilder<int>(
@@ -188,7 +189,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                   builder: (context, tradeSnap) {
                                     int tradeCount = tradeSnap.data ?? 0;
                                     return _buildStatPill(
-                                        Icons.swap_horiz, '$tradeCount Trades');
+                                        Icons.swap_horiz, context.l10n.tradesCount(tradeCount));
                                   }),
                             ],
                           ),
@@ -224,7 +225,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     context
                         .read<ListingRepository>()
                         .getUserActiveListingsStream(widget.userId),
-                    'ผู้ใช้นี้ยังไม่มีสิ่งของ'),
+                    context.l10n.userNoItems),
                 'Reviews' => _buildReviewsList(),
                 // Items this user has already traded away — public, so anyone
                 // can check their history before making an offer.
@@ -232,7 +233,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     context
                         .read<ListingRepository>()
                         .getUserListings(widget.userId, status: 'completed'),
-                    'ยังไม่มีประวัติการแลกเปลี่ยน',
+                    context.l10n.noTradeHistory,
                     traded: true),
               },
             );
@@ -295,14 +296,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                     ],
                   )
                 else
-                  const Text('ยังไม่มีรีวิว',
-                      key: Key('rating-no-reviews'),
+                  Text(context.l10n.noReviewsYet,
+                      key: const Key('rating-no-reviews'),
                       style: AppText.subtitle),
                 const SizedBox(height: 4),
                 Text(
                     hasReviews
-                        ? 'จาก $reviewCount รีวิว'
-                        : 'รีวิวจะขึ้นหลังแลกของสำเร็จ',
+                        ? context.l10n.fromReviews(reviewCount)
+                        : context.l10n.reviewsAfterTrade,
                     style: AppText.caption),
               ],
             ),
@@ -337,7 +338,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 color: isSelected ? AppColors.primary : AppColors.inkTertiary),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(title,
+              child: Text(
+                  switch (title) {
+                    'Active' => context.l10n.tabActive,
+                    'Reviews' => context.l10n.tabReviews,
+                    _ => context.l10n.tabTraded,
+                  },
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.label.copyWith(
@@ -384,7 +390,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   Widget _buildItemSide(
       BuildContext context, Map<String, dynamic>? item, String label,
       {bool isRight = false}) {
-    final title = item?['title'] ?? 'ถูกลบไปแล้ว';
+    final title = item?['title'] ?? context.l10n.deletedShort;
     final img = item?['thumbnail_url'] ?? '';
 
     Widget imageWidget = Container(
@@ -457,7 +463,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       ),
       child: Row(
         children: [
-          Expanded(child: _buildItemSide(context, reviewerItem, 'ของคู่เทรด')),
+          Expanded(child: _buildItemSide(context, reviewerItem, context.l10n.partnerItem)),
           Container(
             padding: const EdgeInsets.all(8),
             decoration: BoxDecoration(
@@ -467,7 +473,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             child: Icon(Icons.swap_horiz, size: 16, color: tealColor),
           ),
           Expanded(
-              child: _buildItemSide(context, ownerItem, 'ของเจ้าของโปรไฟล์',
+              child: _buildItemSide(context, ownerItem, context.l10n.ownerItem,
                   isRight: true)),
         ],
       ),
@@ -480,15 +486,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
 
     if (_reviewsData.isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.chat_bubble_outline,
+            const Icon(Icons.chat_bubble_outline,
                 size: 40, color: AppColors.hairline),
-            SizedBox(height: 12),
-            Text('ยังไม่มีรีวิว',
-                style: TextStyle(color: AppColors.inkTertiary)),
+            const SizedBox(height: 12),
+            Text(context.l10n.noReviewsYet,
+                style: const TextStyle(color: AppColors.inkTertiary)),
           ],
         ),
       );
@@ -516,7 +522,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           timeText = '${time.day}/${time.month}/${time.year}';
         }
 
-        String reviewerName = entry['name'] ?? 'ผู้ใช้งาน';
+        String reviewerName = entry['name'] ?? context.l10n.defaultUserName;
         String reviewerImg = entry['img'] ?? '';
         Map<String, dynamic>? ownerItem = entry['myItem'];
         Map<String, dynamic>? reviewerItem = entry['theirItem'];

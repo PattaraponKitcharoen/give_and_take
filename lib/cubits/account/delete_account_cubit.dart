@@ -3,6 +3,7 @@ import 'package:equatable/equatable.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/auth_repository.dart';
+import '../../l10n/l10n.dart';
 
 enum DeleteAccountStep { idle, working, done, failed }
 
@@ -48,37 +49,37 @@ class DeleteAccountCubit extends Cubit<DeleteAccountState> {
     } on FirebaseFunctionsException catch (e) {
       emit(DeleteAccountState(DeleteAccountStep.failed, _serverMessage(e)));
     } catch (_) {
-      emit(const DeleteAccountState(
-          DeleteAccountStep.failed, 'ลบบัญชีไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'));
+      emit(DeleteAccountState(
+          DeleteAccountStep.failed, L10n.t.deleteAccountFailed));
     }
   }
 
   static String _authMessage(String code) => switch (code) {
-        'wrong-password' || 'invalid-credential' => 'รหัสผ่านไม่ถูกต้อง',
+        'wrong-password' || 'invalid-credential' => L10n.t.wrongPassword,
         'user-mismatch' =>
-          'กรุณาเลือกบัญชี Google เดียวกับที่ใช้เข้าสู่ระบบอยู่',
+          L10n.t.wrongGoogleAccount,
         'too-many-requests' =>
-          'ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่',
+          L10n.t.tooManyAttempts,
         'network-request-failed' =>
-          'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบการเชื่อมต่อ',
-        _ => 'ยืนยันตัวตนไม่สำเร็จ ($code)',
+          L10n.t.noInternet,
+        _ => L10n.t.reauthFailed(code),
       };
 
   static String _serverMessage(FirebaseFunctionsException e) {
     if (e.code == 'failed-precondition' && e.message == 'active-trades') {
       final details = e.details;
       final count = details is Map ? details['count'] : null;
-      return 'คุณยังมีการแลกที่ตกลงแล้วแต่ยังไม่เสร็จ'
-          '${count is int ? ' $count รายการ' : ''} '
-          'กรุณาส่งมอบหรือยกเลิกให้เรียบร้อยก่อนลบบัญชี';
+      return count is int
+          ? L10n.t.activeTradesBlockDeleteCount(count)
+          : L10n.t.activeTradesBlockDelete;
     }
     if (e.code == 'failed-precondition' &&
         e.message == 'requires-recent-login') {
-      return 'การยืนยันตัวตนหมดเวลา กรุณาลองใหม่อีกครั้ง';
+      return L10n.t.reauthTimeout;
     }
     if (e.code == 'unavailable' || e.code == 'deadline-exceeded') {
-      return 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง';
+      return L10n.t.serverUnreachable;
     }
-    return 'ลบบัญชีไม่สำเร็จ กรุณาลองใหม่อีกครั้ง';
+    return L10n.t.deleteAccountFailed;
   }
 }

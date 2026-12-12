@@ -22,6 +22,10 @@ class NotificationService {
       StreamController<NotificationTarget>.broadcast();
   static NotificationTarget? _launchTarget;
 
+  /// The chat room on screen right now, if any. A push for a message in it
+  /// is not shown while the app is open (Android; iOS shows it anyway).
+  static String? openChatRoomId;
+
   /// Notifications tapped while the app is running (foreground or
   /// background).
   static Stream<NotificationTarget> get taps => _taps.stream;
@@ -110,7 +114,9 @@ class NotificationService {
       RemoteNotification? notification = message.notification;
       AndroidNotification? android = message.notification?.android;
 
-      if (notification != null && android != null) {
+      final isOpenChat = message.data['type'] == 'chat_message' &&
+          message.data['room_id'] == openChatRoomId;
+      if (notification != null && android != null && !isOpenChat) {
         _localNotificationsPlugin.show(
           notification.hashCode,
           notification.title,

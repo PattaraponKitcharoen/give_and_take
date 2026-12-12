@@ -6,13 +6,14 @@ import 'item_detail_screen.dart';
 import '../models/listing_model.dart';
 import '../theme/app_theme.dart';
 import '../utils/listing_search.dart';
+import '../l10n/l10n.dart';
 
 class ItemSearchDelegate extends SearchDelegate<String> {
   final Color tealColor = AppColors.primary;
 
   // เปลี่ยนคำใบ้ในช่องค้นหา
   @override
-  String get searchFieldLabel => 'ค้นหาจากชื่อหรือรายละเอียด';
+  String get searchFieldLabel => L10n.t.searchFieldLabel;
 
   // One listings stream for the whole search session, made on first use.
   // Building a new one on every keystroke re-opened the Firestore listener
@@ -54,13 +55,13 @@ class ItemSearchDelegate extends SearchDelegate<String> {
   @override
   Widget buildSuggestions(BuildContext context) {
     if (query.trim().isEmpty) {
-      return const Center(
+      return Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search, size: 80, color: AppColors.hairline),
-            SizedBox(height: 16),
-            Text('ค้นหาจากชื่อ หมวดหมู่ หรือรายละเอียดของสิ่งของ', textAlign: TextAlign.center, style: TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
+            const Icon(Icons.search, size: 80, color: AppColors.hairline),
+            const SizedBox(height: 16),
+            Text(context.l10n.searchHint, textAlign: TextAlign.center, style: const TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
           ],
         ),
       );
@@ -84,10 +85,10 @@ class ItemSearchDelegate extends SearchDelegate<String> {
           return const Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return const Center(child: Text('เกิดข้อผิดพลาดในการโหลดข้อมูล'));
+          return Center(child: Text(context.l10n.loadError));
         }
         if (!snapshot.hasData || snapshot.data!.isEmpty) {
-          return const Center(child: Text('ไม่พบสิ่งของในระบบ'));
+          return Center(child: Text(context.l10n.noItemsInSystem));
         }
 
         final filteredDocs = searchListings(snapshot.data!, query,
@@ -95,7 +96,7 @@ class ItemSearchDelegate extends SearchDelegate<String> {
 
         if (filteredDocs.isEmpty) {
           return Center(
-            child: Text('ไม่พบผลลัพธ์สำหรับ "$query"', style: const TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
+            child: Text(context.l10n.noResultsFor(query), style: const TextStyle(color: AppColors.inkTertiary, fontSize: 16)),
           );
         }
 

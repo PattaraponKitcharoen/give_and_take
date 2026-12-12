@@ -21,6 +21,8 @@ import '../widgets/ui/primary_button.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/app_dialog.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 class AddPostScreen extends StatelessWidget {
   /// The draft to continue, or null for a new listing.
@@ -168,8 +170,8 @@ class _AddPostViewState extends State<_AddPostView> {
       if (widget.draft != null) {
         Navigator.pop(context);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-            content: Text('ยังไม่มีข้อมูลให้บันทึก'),
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+            content: Text(context.l10n.nothingToSave),
             backgroundColor: AppColors.inkSecondary,
             behavior: SnackBarBehavior.floating));
       }
@@ -179,8 +181,8 @@ class _AddPostViewState extends State<_AddPostView> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(ok
-            ? 'บันทึกแบบร่างแล้ว ดูได้ที่ My Listings > Draft'
-            : 'บันทึกแบบร่างไม่สำเร็จ ลองใหม่อีกครั้ง'),
+            ? L10n.t.draftSaved
+            : L10n.t.draftSaveFailed),
         backgroundColor: ok ? primaryTeal : AppColors.danger,
         behavior: SnackBarBehavior.floating));
     if (ok) Navigator.pop(context);
@@ -195,25 +197,25 @@ class _AddPostViewState extends State<_AddPostView> {
       builder: (dialogContext) => AppDialog(
         icon: Icons.edit_note_rounded,
         title: editingDraft
-            ? 'บันทึกการแก้ไขแบบร่างไหม?'
-            : 'เก็บเป็นแบบร่างไว้ไหม?',
+            ? context.l10n.saveDraftChangesTitle
+            : context.l10n.keepAsDraftTitle,
         message: editingDraft
-            ? 'ถ้าไม่บันทึก แบบร่างจะกลับไปเป็นเหมือนก่อนแก้'
-            : 'ของชิ้นนี้ยังไม่ได้โพสต์ เก็บเป็นแบบร่างไว้แล้วกลับมาโพสต์ทีหลังได้ หรือจะลบทิ้งก็ได้',
+            ? context.l10n.saveDraftChangesMessage
+            : context.l10n.keepAsDraftMessage,
         actions: [
           AppDialogButton.primary(
             key: const Key('draft-save'),
-            label: editingDraft ? 'บันทึกการแก้ไข' : 'บันทึกแบบร่าง',
+            label: editingDraft ? context.l10n.saveChanges : context.l10n.saveDraft,
             onPressed: () => Navigator.pop(dialogContext, 'save'),
           ),
           AppDialogButton.secondary(
             key: const Key('draft-keep-editing'),
-            label: 'แก้ต่อ',
+            label: context.l10n.keepEditing,
             onPressed: () => Navigator.pop(dialogContext),
           ),
           AppDialogButton.quiet(
             key: const Key('draft-discard'),
-            label: editingDraft ? 'ไม่บันทึกการแก้ไข' : 'ลบทิ้ง',
+            label: editingDraft ? context.l10n.discardChanges : context.l10n.discard,
             color: AppColors.danger,
             onPressed: () => Navigator.pop(dialogContext, 'discard'),
           ),
@@ -249,7 +251,7 @@ class _AddPostViewState extends State<_AddPostView> {
     showAppSheet(
       context,
       builder: (context) => SheetFrame(
-        title: 'เลือกหมวดหมู่',
+        title: context.l10n.chooseCategory,
         maxHeightFactor: 0.75,
         child: ListView.builder(
           shrinkWrap: true,
@@ -258,7 +260,7 @@ class _AddPostViewState extends State<_AddPostView> {
             final cat = _categories[index];
             return SheetOption(
               icon: cat['icon'],
-              label: cat['name'],
+              label: optionLabel(context, cat['name']),
               selected: _selectedCategory == cat['name'],
               onTap: () {
                 setState(() => _selectedCategory = cat['name']);
@@ -280,7 +282,7 @@ class _AddPostViewState extends State<_AddPostView> {
       showEmailVerificationDialog(
         context,
         message:
-            'คุณต้องยืนยันอีเมลก่อนจึงจะสามารถลงประกาศสิ่งของได้ กรุณาตรวจสอบกล่องจดหมายของคุณ',
+            context.l10n.verifyEmailToPost,
         themeColor: primaryTeal,
       );
       return;
@@ -288,9 +290,9 @@ class _AddPostViewState extends State<_AddPostView> {
 
     // Every listing needs at least one photo.
     if (_pickedImages.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          key: Key('need-photo-snackbar'),
-          content: Text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const Key('need-photo-snackbar'),
+          content: Text(context.l10n.addPhotoFirst),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -301,25 +303,25 @@ class _AddPostViewState extends State<_AddPostView> {
     final coinsText = _coinsController.text.trim();
 
     if (title.isEmpty || description.isEmpty || coinsText.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('กรุณากรอกข้อมูลให้ครบถ้วน'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.fillAllInfo),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
     }
 
     if (_selectedCategory.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('กรุณาเลือกหมวดหมู่'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.chooseCategoryFirst),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
     }
 
     if (_selectedCondition.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          key: Key('need-condition-snackbar'),
-          content: Text('กรุณาเลือกสภาพสินค้า'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          key: const Key('need-condition-snackbar'),
+          content: Text(context.l10n.chooseConditionFirst),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -327,8 +329,8 @@ class _AddPostViewState extends State<_AddPostView> {
 
     final int? coins = int.tryParse(coinsText);
     if (coins == null || coins <= 0) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('กรุณากรอกราคาประเมินเป็นตัวเลข'),
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.valueMustBeNumber),
           backgroundColor: AppColors.danger,
           behavior: SnackBarBehavior.floating));
       return;
@@ -403,8 +405,8 @@ class _AddPostViewState extends State<_AddPostView> {
         if (state is ListingEstimateSuccess) {
           _applyEstimate(state.estimate);
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-              content: const Text(
-                  'AI กรอกข้อมูลให้แล้ว ตรวจสอบและแก้ไขได้ก่อนโพสต์'),
+              content: Text(
+                  context.l10n.aiFilled),
               backgroundColor: primaryTeal,
               behavior: SnackBarBehavior.floating));
         } else if (state is ListingEstimateError) {
@@ -431,17 +433,17 @@ class _AddPostViewState extends State<_AddPostView> {
             margin: const EdgeInsets.only(top: 12),
             padding: const EdgeInsets.all(16),
             decoration: aiDecoration,
-            child: const Row(children: [
-              SizedBox(
+            child: Row(children: [
+              const SizedBox(
                   width: 18,
                   height: 18,
                   child: CircularProgressIndicator(
                       strokeWidth: 2, color: aiColor)),
-              SizedBox(width: 12),
+              const SizedBox(width: 12),
               Expanded(
                   child: Text(
-                      'AI กำลังดูรูปและประเมินมูลค่า… อาจใช้เวลาสักครู่',
-                      style: TextStyle(
+                      context.l10n.aiWorking,
+                      style: const TextStyle(
                           color: aiColor,
                           fontSize: 13.5,
                           fontWeight: FontWeight.w500))),
@@ -451,9 +453,9 @@ class _AddPostViewState extends State<_AddPostView> {
         if (state is ListingEstimateSuccess) {
           final e = state.estimate;
           final confidence = switch (e.confidence) {
-            'high' => 'มั่นใจสูง',
-            'medium' => 'มั่นใจปานกลาง',
-            _ => 'มั่นใจต่ำ ควรตรวจสอบ',
+            'high' => context.l10n.confidenceHigh,
+            'medium' => context.l10n.confidenceMedium,
+            _ => context.l10n.confidenceLow,
           };
           return Container(
             margin: const EdgeInsets.only(top: 12),
@@ -477,8 +479,8 @@ class _AddPostViewState extends State<_AddPostView> {
                   Expanded(
                     child: Text(
                         e.hasPrice
-                            ? 'AI แนะนำ ${e.coinsSuggested} เหรียญ (ช่วง ${e.coinsMin}–${e.coinsMax})'
-                            : 'AI ประเมินมูลค่าไม่ได้',
+                            ? context.l10n.aiSuggests(e.coinsSuggested, e.coinsMin, e.coinsMax)
+                            : context.l10n.aiNoEstimate,
                         style: AppText.label
                             .copyWith(color: aiColor, fontSize: 14.5)),
                   ),
@@ -498,8 +500,8 @@ class _AddPostViewState extends State<_AddPostView> {
                   TextButton.icon(
                     onPressed: _requestEstimate,
                     icon: const Icon(Icons.refresh, size: 16, color: aiColor),
-                    label: const Text('ประเมินใหม่',
-                        style: TextStyle(color: aiColor, fontSize: 12)),
+                    label: Text(context.l10n.reEstimate,
+                        style: const TextStyle(color: aiColor, fontSize: 12)),
                     style: TextButton.styleFrom(
                         padding: EdgeInsets.zero,
                         minimumSize: const Size(0, 32)),
@@ -518,8 +520,8 @@ class _AddPostViewState extends State<_AddPostView> {
                 size: 18, color: hasImages ? aiColor : AppColors.inkTertiary),
             label: Text(
                 hasImages
-                    ? 'ให้ AI ช่วยกรอกข้อมูลและประเมินมูลค่า'
-                    : 'เพิ่มรูปเพื่อให้ AI ช่วยกรอกข้อมูล',
+                    ? context.l10n.aiHelpFill
+                    : context.l10n.addPhotoForAi,
                 style: AppText.label.copyWith(
                     fontSize: 14,
                     color: hasImages ? aiColor : AppColors.inkTertiary)),
@@ -606,13 +608,13 @@ class _AddPostViewState extends State<_AddPostView> {
                   onPressed: _onBack),
             ),
           ),
-          title: Text(widget.draft != null ? 'แบบร่าง' : 'Add Item',
+          title: Text(widget.draft != null ? context.l10n.draft : context.l10n.addItem,
               style: AppText.subtitle),
           actions: [
             TextButton(
               key: const Key('draft-save-action'),
               onPressed: _saveDraftAndLeave,
-              child: Text('บันทึกร่าง',
+              child: Text(context.l10n.saveDraftShort,
                   style: AppText.label.copyWith(color: primaryTeal)),
             ),
             const SizedBox(width: 8),
@@ -623,7 +625,7 @@ class _AddPostViewState extends State<_AddPostView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _buildSectionTitle('Photos'),
+              _buildSectionTitle(context.l10n.photos),
               MultiImagePickerWidget(
                 images: _pickedImages,
                 onChanged: (updated) {
@@ -633,17 +635,17 @@ class _AddPostViewState extends State<_AddPostView> {
                 primaryColor: primaryTeal,
               ),
               _buildAiAssist(),
-              _buildSectionTitle('Item Details'),
+              _buildSectionTitle(context.l10n.itemDetails),
               TextField(
                   controller: _titleController,
                   decoration: _buildInputDecoration(
-                      'ชื่อสิ่งของ', Icons.edit_outlined)),
+                      context.l10n.itemName, Icons.edit_outlined)),
               const SizedBox(height: 12),
               TextField(
                   controller: _descriptionController,
                   maxLines: 4,
                   decoration: _buildInputDecoration(
-                      'อธิบายสิ่งของของคุณ เช่น แบรนด์, อายุการใช้งาน, ตำหนิ...',
+                      context.l10n.describeItemHint,
                       Icons.description_outlined)),
               const SizedBox(height: 12),
               GestureDetector(
@@ -671,8 +673,8 @@ class _AddPostViewState extends State<_AddPostView> {
                       Expanded(
                           child: Text(
                         _selectedCategory.isEmpty
-                            ? 'เลือกหมวดหมู่'
-                            : _selectedCategory,
+                            ? context.l10n.chooseCategory
+                            : optionLabel(context, _selectedCategory),
                         key: const Key('category-field'),
                         style: _selectedCategory.isEmpty
                             ? AppText.body
@@ -685,7 +687,7 @@ class _AddPostViewState extends State<_AddPostView> {
                   ),
                 ),
               ),
-              _buildSectionTitle('Condition'),
+              _buildSectionTitle(context.l10n.condition),
               Wrap(
                 spacing: 8.0,
                 runSpacing: 8.0,
@@ -693,7 +695,7 @@ class _AddPostViewState extends State<_AddPostView> {
                   bool isSelected = _selectedCondition == condition;
                   return ChoiceChip(
                     key: Key('condition-$condition'),
-                    label: Text(condition), selected: isSelected,
+                    label: Text(optionLabel(context, condition)), selected: isSelected,
                     onSelected: (selected) {
                       if (selected) {
                         setState(() => _selectedCondition = condition);
@@ -729,31 +731,33 @@ class _AddPostViewState extends State<_AddPostView> {
                     const SizedBox(width: 8),
                     Expanded(
                         child: Text(
-                            'การระบุสภาพตามจริงจะช่วยให้การแลกเปลี่ยนเป็นไปอย่างราบรื่น',
+                            context.l10n.conditionTip,
                             style: AppText.caption
                                 .copyWith(color: AppColors.primaryDark))),
                   ],
                 ),
               ),
-              _buildSectionTitle('Estimated Value'),
+              _buildSectionTitle(context.l10n.estimatedValue),
               TextField(
                 controller: _coinsController,
                 keyboardType: TextInputType.number,
                 decoration: _buildInputDecoration(
-                    'ราคาประเมิน (Coins)', Icons.monetization_on_outlined),
+                    context.l10n.estimatedValueCoins, Icons.monetization_on_outlined),
               ),
-              const Padding(
-                padding: EdgeInsets.only(top: 8, left: 4),
+              Padding(
+                padding: const EdgeInsets.only(top: 8, left: 4),
                 child: Text(
-                    'ช่วยให้ผู้อื่นคำนวณการใช้เหรียญเพื่อชดเชยส่วนต่างได้',
+                    context.l10n.estimatedValueHint,
                     style: AppText.caption),
               ),
-              _buildSectionTitle('Pickup Location'),
+              _buildSectionTitle(context.l10n.pickupLocation),
               BlocBuilder<LocationCubit, LocationState>(
                 builder: (context, loc) => PickupLocationTile(
                   location: loc.location,
                   loading: loc.loading,
-                  actionLabel: loc.location == null ? 'ใช้ตำแหน่ง' : 'อัปเดต',
+                  actionLabel: loc.location == null
+                      ? context.l10n.useLocation
+                      : context.l10n.update,
                   onUseCurrent: () => context
                       .read<LocationCubit>()
                       .refresh(askPermission: true),
@@ -776,7 +780,7 @@ class _AddPostViewState extends State<_AddPostView> {
                   }
                   _resetForm();
                   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                      content: const Text('โพสต์สิ่งของสำเร็จ!'),
+                      content: Text(context.l10n.postedSuccess),
                       backgroundColor: primaryTeal,
                       behavior: SnackBarBehavior.floating));
                   Navigator.pop(context);
@@ -794,7 +798,7 @@ class _AddPostViewState extends State<_AddPostView> {
                   isLoading: isSubmitting,
                   icon: Icons.send_rounded,
                   height: 56,
-                  child: const Text('Post Item'),
+                  child: Text(context.l10n.postItemButton),
                 );
               },
             ),

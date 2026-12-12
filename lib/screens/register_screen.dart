@@ -13,6 +13,7 @@ import '../constants/app_terms.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/primary_button.dart';
+import '../l10n/l10n.dart';
 
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
@@ -66,19 +67,19 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password.isEmpty ||
         confirmPassword.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('กรุณากรอกข้อมูลให้ครบทุกช่อง')));
+          SnackBar(content: Text(context.l10n.fillAllFields)));
       return;
     }
 
     if (password != confirmPassword) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.passwordsDontMatch)));
       return;
     }
 
     if (!_agreeToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('กรุณายอมรับเงื่อนไขและข้อตกลงการใช้งาน')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.acceptTermsFirst)));
       return;
     }
 
@@ -116,13 +117,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
       // Signed in now: the root shows MainLayout under this screen.
       if (mounted) Navigator.of(context).popUntil((route) => route.isFirst);
     } on FirebaseAuthException catch (e) {
-      String message = 'เกิดข้อผิดพลาดในการสมัครสมาชิก';
+      String message = L10n.t.signUpFailed;
       if (e.code == 'weak-password') {
-        message = 'รหัสผ่านอ่อนเกินไป (ต้อง 6 ตัวอักษรขึ้นไป)';
+        message = L10n.t.weakPassword;
       } else if (e.code == 'email-already-in-use') {
-        message = 'อีเมลนี้ถูกใช้งานในระบบแล้ว';
+        message = L10n.t.emailInUse;
       } else if (e.code == 'invalid-email') {
-        message = 'รูปแบบอีเมลไม่ถูกต้อง';
+        message = L10n.t.invalidEmail;
       }
 
       if (mounted) {
@@ -217,8 +218,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                       Flexible(
                         child: Text(
                             currentReadStatus
-                                ? 'อ่านจบแล้ว กดปิดได้เลย'
-                                : 'เลื่อนอ่านให้จบก่อนปิด',
+                                ? context.l10n.readDoneClose
+                                : context.l10n.scrollToEndToClose,
                             style: AppText.caption.copyWith(
                                 color: currentReadStatus
                                     ? AppColors.success
@@ -231,7 +232,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               ),
               actions: [
                 AppDialogButton.primary(
-                  label: 'ปิด',
+                  label: context.l10n.close,
                   onPressed:
                       currentReadStatus ? () => Navigator.pop(context) : null,
                 ),
@@ -299,8 +300,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Future<void> _signUpWith(Future<void> Function(AuthCubit cubit) signIn,
       void Function(bool loading) setLoading) async {
     if (!_agreeToTerms) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-          content: Text('กรุณายอมรับเงื่อนไขและข้อตกลงการใช้งาน')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.acceptTermsFirst)));
       return;
     }
     setState(() => setLoading(true));
@@ -343,31 +344,31 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
               ),
               const SizedBox(height: 20),
-              const Text(
-                'Create an Account',
+              Text(
+                context.l10n.createAccount,
                 textAlign: TextAlign.center,
                 style: AppText.display,
               ),
               const SizedBox(height: 6),
-              const Text(
-                'Join the marketplace. Trade what you have.',
+              Text(
+                context.l10n.createAccountSubtitle,
                 textAlign: TextAlign.center,
                 style: AppText.bodySecondary,
               ),
               const SizedBox(height: 28),
 
               _buildLabeledTextField(
-                  label: 'FULL NAME',
+                  label: context.l10n.fullNameLabel,
                   controller: _nameController,
-                  hintText: 'John Doe',
+                  hintText: context.l10n.fullNameHint,
                   icon: Icons.person_outline),
               _buildLabeledTextField(
-                  label: 'EMAIL ADDRESS',
+                  label: context.l10n.emailLabel,
                   controller: _emailController,
-                  hintText: 'email@example.com',
+                  hintText: context.l10n.emailHint,
                   icon: Icons.mail_outline),
               _buildLabeledTextField(
-                  label: 'PASSWORD',
+                  label: context.l10n.passwordLabel,
                   controller: _passwordController,
                   hintText: '••••••••',
                   icon: Icons.lock_outline,
@@ -376,7 +377,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onToggleObscure: () =>
                       setState(() => _obscureText = !_obscureText)),
               _buildLabeledTextField(
-                  label: 'CONFIRM PASSWORD',
+                  label: context.l10n.confirmPasswordLabel,
                   controller: _confirmPasswordController,
                   hintText: '••••••••',
                   icon: Icons.lock_outline,
@@ -401,9 +402,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           if (!_hasReadTerms || !_hasReadPrivacy) {
                             // ถ้ายังอ่านไม่ครบ โชว์ SnackBar แจ้งเตือนและเด้งออก
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
+                              SnackBar(
                                 content: Text(
-                                    'กรุณากดเข้าไปอ่าน Terms of Service และ Privacy Policy ให้จบก่อนกดยอมรับ'),
+                                    context.l10n.readTermsFirst),
                                 backgroundColor: AppColors.warning,
                               ),
                             );
@@ -416,11 +417,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   Expanded(
                     child: Text.rich(
                       TextSpan(
-                        text: 'I agree to the ',
+                        text: context.l10n.iAgreeTo,
                         style: AppText.caption.copyWith(fontSize: 13),
                         children: [
                           TextSpan(
-                            text: 'Terms of Service',
+                            text: context.l10n.termsOfService,
                             style: TextStyle(
                               color: _hasReadTerms
                                   ? AppColors.primary
@@ -432,14 +433,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () => _showTermsDialog(
-                                  'Terms of Service',
-                                  AppTerms.termsOfService,
+                                  context.l10n.termsOfService,
+                                  AppTerms.termsOfServiceFor(context.l10n.localeName),
                                   true // ส่ง true บอกว่าเป็นไฟล์ Terms
                                   ),
                           ),
-                          const TextSpan(text: ' and '),
+                          TextSpan(text: context.l10n.and),
                           TextSpan(
-                            text: 'Privacy Policy',
+                            text: context.l10n.privacyPolicy,
                             style: TextStyle(
                               color: _hasReadPrivacy
                                   ? AppColors.primary
@@ -451,8 +452,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ),
                             recognizer: TapGestureRecognizer()
                               ..onTap = () => _showTermsDialog(
-                                  'Privacy Policy',
-                                  AppTerms.privacyPolicy,
+                                  context.l10n.privacyPolicy,
+                                  AppTerms.privacyPolicyFor(context.l10n.localeName),
                                   false // ส่ง false บอกว่าเป็นไฟล์ Privacy
                                   ),
                           ),
@@ -468,7 +469,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
               PrimaryButton(
                 onPressed: _register,
                 isLoading: _isLoading,
-                child: const Text('Sign Up'),
+                child: Text(context.l10n.signUp),
               ),
               const SizedBox(height: 24),
 
@@ -477,7 +478,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const Expanded(child: Divider()),
                   Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 14),
-                      child: Text('OR CONTINUE WITH',
+                      child: Text(context.l10n.orContinueWithCaps,
                           style: AppText.caption
                               .copyWith(color: AppColors.inkTertiary))),
                   const Expanded(child: Divider()),
@@ -490,7 +491,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   onPressed:
                       _isLoading || _isGoogleLoading ? null : _signUpWithApple,
                   isLoading: _isAppleLoading,
-                  label: 'Sign up with Apple',
+                  label: context.l10n.signUpWithApple,
                 ),
                 const SizedBox(height: 12),
               ],
@@ -498,18 +499,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 onPressed:
                     _isLoading || _isAppleLoading ? null : _signUpWithGoogle,
                 isLoading: _isGoogleLoading,
-                label: 'Sign up with Google',
+                label: context.l10n.signUpWithGoogle,
               ),
               const SizedBox(height: 20),
 
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Text('Already have an account? ',
+                  Text(context.l10n.haveAccount,
                       style: AppText.bodySecondary),
                   GestureDetector(
                     onTap: () => Navigator.pop(context),
-                    child: Text('Log In',
+                    child: Text(context.l10n.login,
                         style: AppText.label
                             .copyWith(color: AppColors.primary, fontSize: 14)),
                   ),

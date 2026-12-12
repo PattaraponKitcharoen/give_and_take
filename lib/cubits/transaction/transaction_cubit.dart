@@ -4,6 +4,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/transaction_repository.dart';
 import '../../models/transaction_model.dart';
 import 'transaction_state.dart';
+import '../../l10n/l10n.dart';
 
 class TransactionCubit extends Cubit<TransactionState> {
   final TransactionRepository _repository;
@@ -82,12 +83,12 @@ class TransactionCubit extends Cubit<TransactionState> {
       bool isCompleted = result['isCompleted'];
       emit(TransactionSuccess(
           isCompleted
-              ? 'ยืนยันรหัสสำเร็จ ดีลจบสมบูรณ์'
-              : 'ยืนยันรหัสสำเร็จ รออีกฝ่ายยืนยัน',
+              ? L10n.t.otpDealDone
+              : L10n.t.otpWaitOther,
           isCompleted: isCompleted));
       _restoreLoaded();
     } catch (e) {
-      emit(TransactionError('เกิดข้อผิดพลาด: $e'));
+      emit(TransactionError(L10n.t.errorWithDetail(e.toString().replaceFirst('Exception: ', ''))));
       _restoreLoaded();
     }
   }
@@ -101,8 +102,8 @@ class TransactionCubit extends Cubit<TransactionState> {
       bool isCompleted = result['isCompleted'];
       emit(TransactionSuccess(
           isCompleted
-              ? 'ยืนยันรหัสสำเร็จ ดีลจบสมบูรณ์'
-              : 'ยืนยันรหัสสำเร็จ รออีกฝ่ายยืนยัน',
+              ? L10n.t.otpDealDone
+              : L10n.t.otpWaitOther,
           isCompleted: isCompleted));
       _restoreLoaded();
     } catch (e) {
@@ -123,7 +124,7 @@ class TransactionCubit extends Cubit<TransactionState> {
       // _userRepository.getUser lookup that used to happen here is gone.
       await _repository.cancelAcceptedDeal(
           offerId, reason, currentUserId, roomId);
-      emit(const TransactionSuccess('ยกเลิกการแลกเปลี่ยนสำเร็จ',
+      emit(TransactionSuccess(L10n.t.tradeCancelledDone,
           isCompleted: false));
       _restoreLoaded();
     } catch (e) {

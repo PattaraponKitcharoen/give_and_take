@@ -16,6 +16,10 @@ import '../widgets/ui/app_dialog.dart';
 import 'delete_account_screen.dart';
 import 'edit_profile_screen.dart';
 import 'safety_tips_screen.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
+import '../cubits/locale/locale_cubit.dart';
+import '../widgets/ui/app_sheet.dart';
 
 const supportEmail = 'support.giveandtake@gmail.com';
 
@@ -109,8 +113,8 @@ class _SettingsViewState extends State<_SettingsView>
     } catch (_) {}
     if (!ok && mounted) {
       _snack(uri.scheme == 'mailto'
-          ? 'ไม่พบแอปอีเมล ส่งมาที่ $supportEmail ได้เลย'
-          : 'เปิดหน้าเว็บไม่สำเร็จ ลองใหม่อีกครั้ง');
+          ? context.l10n.noEmailApp(supportEmail)
+          : context.l10n.openWebFailed);
     }
   }
 
@@ -121,17 +125,43 @@ class _SettingsViewState extends State<_SettingsView>
     if (Platform.isIOS) {
       await _open(Uri.parse('app-settings:'), external: true);
     } else {
-      _snack('เปิดได้ที่ การตั้งค่าเครื่อง › แอป › Give & Take › การแจ้งเตือน');
+      _snack(context.l10n.androidNotifPath);
     }
+  }
+
+  void _pickLanguage(String? uid) {
+    final locale = context.read<LocaleCubit>();
+    showAppSheet(
+      context,
+      builder: (sheetContext) {
+        Widget option(String code, String label) => SheetOption(
+              key: Key('language-$code'),
+              icon: Icons.translate_rounded,
+              label: label,
+              selected: locale.state.languageCode == code,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                locale.setLanguage(code, uid: uid);
+              },
+            );
+        return SheetFrame(
+          title: sheetContext.l10n.language,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [option('th', 'ไทย'), option('en', 'English')],
+          ),
+        );
+      },
+    );
   }
 
   Future<void> _confirmLogout() async {
     final yes = await showConfirmDialog(
       context,
       icon: Icons.logout_rounded,
-      title: 'ออกจากระบบ?',
-      message: 'ออกจากบัญชีนี้บนเครื่องนี้ เข้าสู่ระบบใหม่ได้ทุกเมื่อ',
-      confirmLabel: 'ออกจากระบบ',
+      title: context.l10n.logoutConfirmTitle,
+      message: context.l10n.logoutConfirmMessage,
+      confirmLabel: context.l10n.logout,
       destructive: true,
       confirmKey: const Key('logout-confirm'),
     );
@@ -150,18 +180,18 @@ class _SettingsViewState extends State<_SettingsView>
         final cubit = context.read<SettingsCubit>();
         final user = state.user;
         return Scaffold(
-          appBar: AppBar(title: const Text('ตั้งค่า')),
+          appBar: AppBar(title: Text(context.l10n.settings)),
           body: ListView(
             padding: const EdgeInsets.fromLTRB(
                 AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xxxl),
             children: [
-              const _SectionLabel('บัญชี'),
+              _SectionLabel(context.l10n.account),
               _Group(children: [
                 _Row(
                   key: const Key('settings-edit-profile'),
                   icon: Icons.person_outline_rounded,
-                  title: 'แก้ไขโปรไฟล์',
-                  subtitle: 'ชื่อ รูป แนะนำตัว เบอร์โทร',
+                  title: context.l10n.editProfile,
+                  subtitle: context.l10n.editProfileSubtitle,
                   onTap: user == null
                       ? null
                       : () => Navigator.push(
@@ -173,10 +203,12 @@ class _SettingsViewState extends State<_SettingsView>
                 _Row(
                   key: const Key('settings-email'),
                   icon: Icons.mail_outline_rounded,
-                  title: 'อีเมล',
+                  title: context.l10n.email,
                   subtitle: user?.email ?? '',
                   trailing: _Badge(
-                    text: state.emailVerified ? 'ยืนยันแล้ว' : 'ยังไม่ยืนยัน',
+                    text: state.emailVerified
+                        ? context.l10n.verified
+                        : context.l10n.notVerified,
                     color: state.emailVerified
                         ? AppColors.success
                         : AppColors.warning,
@@ -187,23 +219,24 @@ class _SettingsViewState extends State<_SettingsView>
                   _Row(
                     key: const Key('settings-password'),
                     icon: Icons.lock_outline_rounded,
-                    title: 'เปลี่ยนรหัสผ่าน',
-                    subtitle: 'ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมล',
+                    title: context.l10n.changePassword,
+                    subtitle: context.l10n.changePasswordSubtitle,
                     onTap: cubit.sendPasswordReset,
                   ),
                 _Row(
                   key: const Key('settings-student'),
                   icon: Icons.school_outlined,
                   color: AppColors.student,
-                  title: 'สถานะนักศึกษา',
+                  title: context.l10n.studentStatus,
                   subtitle: user == null
                       ? ''
                       : user.isStudent
                           ? [user.faculty, user.academicYear]
                               .whereType<String>()
                               .where((s) => s.isNotEmpty)
+                              .map((s) => optionLabel(context, s))
                               .join(' · ')
-                          : 'ยังไม่ได้ระบุ',
+                          : context.l10n.notSpecified,
                   onTap: user == null
                       ? null
                       : () => Navigator.push(
@@ -213,16 +246,26 @@ class _SettingsViewState extends State<_SettingsView>
                                   EditProfileScreen(currentUser: user))),
                 ),
               ]),
-              const _SectionLabel('การแจ้งเตือน'),
+              _SectionLabel(context.l10n.language),
+              _Group(children: [
+                _Row(
+                  key: const Key('settings-language'),
+                  icon: Icons.translate_rounded,
+                  title: context.l10n.language,
+                  subtitle: context.l10n.localeName == 'th' ? 'ไทย' : 'English',
+                  onTap: () => _pickLanguage(user?.uid),
+                ),
+              ]),
+              _SectionLabel(context.l10n.notifications),
               _Group(children: [
                 _Row(
                   key: const Key('settings-device-push'),
                   icon: Icons.notifications_none_rounded,
-                  title: 'การแจ้งเตือนของเครื่อง',
+                  title: context.l10n.deviceNotifications,
                   subtitle: switch (state.devicePush) {
-                    DevicePush.allowed => 'เปิดอยู่',
-                    DevicePush.denied => 'ปิดอยู่ แตะเพื่อไปเปิด',
-                    DevicePush.notAsked => 'ยังไม่ได้อนุญาต แตะเพื่อเปิด',
+                    DevicePush.allowed => context.l10n.notifOn,
+                    DevicePush.denied => context.l10n.notifOffTap,
+                    DevicePush.notAsked => context.l10n.notifNotAsked,
                     DevicePush.unknown => '',
                   },
                   onTap: state.devicePush == DevicePush.allowed
@@ -233,8 +276,8 @@ class _SettingsViewState extends State<_SettingsView>
                 _SwitchRow(
                   key: const Key('settings-notify-offers'),
                   icon: Icons.local_offer_outlined,
-                  title: 'ข้อเสนอใหม่',
-                  subtitle: 'เมื่อมีคนยื่นข้อเสนอขอแลกของของคุณ',
+                  title: context.l10n.notifyOffersTitle,
+                  subtitle: context.l10n.notifyOffersSubtitle,
                   value: user?.notifyOffers ?? true,
                   onChanged:
                       user == null ? null : (v) => cubit.setNotify('offers', v),
@@ -242,72 +285,81 @@ class _SettingsViewState extends State<_SettingsView>
                 _SwitchRow(
                   key: const Key('settings-notify-matches'),
                   icon: Icons.swap_horiz_rounded,
-                  title: 'เจอคู่แลก (Match)',
-                  subtitle: 'เมื่อระบบเจอคนที่อยากแลกกับคุณ',
+                  title: context.l10n.notifyMatchesTitle,
+                  subtitle: context.l10n.notifyMatchesSubtitle,
                   value: user?.notifyMatches ?? true,
                   onChanged: user == null
                       ? null
                       : (v) => cubit.setNotify('matches', v),
                 ),
+                _SwitchRow(
+                  key: const Key('settings-notify-chats'),
+                  icon: Icons.chat_bubble_outline_rounded,
+                  title: context.l10n.notifyChatsTitle,
+                  subtitle: context.l10n.notifyChatsSubtitle,
+                  value: user?.notifyChats ?? true,
+                  onChanged:
+                      user == null ? null : (v) => cubit.setNotify('chats', v),
+                ),
               ]),
-              const Padding(
-                padding: EdgeInsets.fromLTRB(4, 8, 4, 0),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
                 child: Text(
-                    'ผลการรายงานและการแจ้งเตือนเกี่ยวกับบัญชีจะส่งถึงคุณเสมอ',
+                    context.l10n.alwaysSentNote,
                     style: AppText.caption),
               ),
-              const _SectionLabel('ความเป็นส่วนตัวและความปลอดภัย'),
+              _SectionLabel(context.l10n.privacySafety),
               _Group(children: [
-                const _Row(
+                _Row(
                   icon: Icons.location_on_outlined,
-                  title: 'ตำแหน่งของคุณ',
+                  title: context.l10n.yourLocation,
                   subtitle:
-                      'คนอื่นเห็นแค่ระยะทางโดยประมาณ (~1 กม.) ไม่เห็นตำแหน่งจริง',
+                      context.l10n.yourLocationNote,
                   showChevron: false,
                 ),
                 _Row(
                   key: const Key('settings-safety'),
                   icon: Icons.verified_user_outlined,
-                  title: 'แลกเปลี่ยนอย่างปลอดภัย',
-                  subtitle: 'คำแนะนำและคำถามที่พบบ่อย',
+                  title: context.l10n.tradeSafely,
+                  subtitle: context.l10n.tradeSafelySubtitle,
                   onTap: () => Navigator.push(
                       context,
                       MaterialPageRoute(
                           builder: (_) => const SafetyTipsScreen())),
                 ),
               ]),
-              const _SectionLabel('ช่วยเหลือ'),
+              _SectionLabel(context.l10n.help),
               _Group(children: [
                 _Row(
                   key: const Key('settings-contact'),
                   icon: Icons.support_agent_rounded,
-                  title: 'ติดต่อทีมงาน',
+                  title: context.l10n.contactTeam,
                   subtitle: supportEmail,
                   onTap: () => _open(
                       Uri(
                         scheme: 'mailto',
                         path: supportEmail,
-                        query: 'subject=${Uri.encodeComponent('Give & Take: สอบถาม/แจ้งปัญหา'
-                            '${state.version.isEmpty ? '' : ' (v${state.version})'}')}',
+                        query: 'subject=${Uri.encodeComponent(
+                            '${context.l10n.supportSubject}${state.version.isEmpty ? '' : ' (v${state.version})'}')}',
                       ),
                       external: true),
                 ),
               ]),
-              const _SectionLabel('เกี่ยวกับ'),
+              _SectionLabel(context.l10n.about),
               _Group(children: [
                 _Row(
                   icon: Icons.description_outlined,
-                  title: 'ข้อกำหนดการใช้งาน',
+                  title: context.l10n.termsOfUse,
                   onTap: () => _open(Uri.parse(AppTerms.termsUrl)),
                 ),
                 _Row(
                   icon: Icons.privacy_tip_outlined,
-                  title: 'นโยบายความเป็นส่วนตัว',
+                  title: context.l10n.privacyPolicy,
                   onTap: () => _open(Uri.parse(AppTerms.privacyPolicyUrl)),
                 ),
                 _Row(
                   icon: Icons.code_rounded,
-                  title: 'สัญญาอนุญาตโอเพนซอร์ส',
+                  title: context.l10n.openSourceLicenses,
                   onTap: () => showLicensePage(
                     context: context,
                     applicationName: 'Give & Take',
@@ -325,7 +377,7 @@ class _SettingsViewState extends State<_SettingsView>
                   key: const Key('settings-logout'),
                   icon: Icons.logout_rounded,
                   color: AppColors.danger,
-                  title: 'ออกจากระบบ',
+                  title: context.l10n.logout,
                   titleColor: AppColors.danger,
                   showChevron: false,
                   onTap: _confirmLogout,
@@ -334,7 +386,7 @@ class _SettingsViewState extends State<_SettingsView>
                   key: const Key('settings-delete'),
                   icon: Icons.person_remove_outlined,
                   color: AppColors.danger,
-                  title: 'ลบบัญชี',
+                  title: context.l10n.deleteAccount,
                   titleColor: AppColors.danger,
                   onTap: () => Navigator.push(
                       context,
@@ -347,7 +399,7 @@ class _SettingsViewState extends State<_SettingsView>
                 child: Text(
                   state.version.isEmpty
                       ? 'Give & Take'
-                      : 'Give & Take · เวอร์ชัน ${state.version}',
+                      : context.l10n.appVersion(state.version),
                   key: const Key('settings-version'),
                   style: AppText.caption,
                 ),

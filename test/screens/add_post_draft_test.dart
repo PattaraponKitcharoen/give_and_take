@@ -184,8 +184,8 @@ void main() {
   testWidgets('posting without a photo is blocked', (tester) async {
     await openPage(tester);
     await tester.enterText(titleField, 'โคมไฟ');
-    await tester.ensureVisible(find.text('Post Item'));
-    await tester.tap(find.text('Post Item'));
+    await tester.ensureVisible(find.text('โพสต์สิ่งของ'));
+    await tester.tap(find.text('โพสต์สิ่งของ'));
     await tester.pump();
 
     expect(find.text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'), findsOneWidget);

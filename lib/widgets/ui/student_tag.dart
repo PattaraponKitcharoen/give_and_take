@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../theme/app_theme.dart';
+import '../../l10n/l10n.dart';
 
 /// Graduation-cap icon shown after a verified student's name.
 class StudentTag extends StatelessWidget {
@@ -8,7 +9,7 @@ class StudentTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Tooltip(
-      message: 'ยืนยันตัวตนนักศึกษาแล้ว',
+      message: context.l10n.studentVerified,
       // Nudged up a little so it lines up with the name's letters rather
       // than the Thai line box, which sits low.
       child: Transform.translate(

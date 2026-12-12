@@ -9,6 +9,7 @@ import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/empty_state.dart';
 import 'chat_screen.dart';
+import '../l10n/l10n.dart';
 
 class WalletHistoryScreen extends StatelessWidget {
   const WalletHistoryScreen({super.key});
@@ -19,11 +20,11 @@ class WalletHistoryScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('ประวัติการโอนเหรียญ'),
+        title: Text(context.l10n.coinHistory),
         centerTitle: true,
       ),
       body: currentUserId == null
-          ? const Center(child: Text('กรุณาล็อกอิน'))
+          ? Center(child: Text(context.l10n.pleaseLogIn))
           : BlocProvider(
               create: (context) => WalletHistoryCubit(
                 walletRepository: context.read<WalletRepository>(),
@@ -42,7 +43,7 @@ class WalletHistoryScreen extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsets.all(20.0),
                         child: SelectableText(
-                            'เกิดข้อผิดพลาด (อย่าลืมทำ Index): ${state.message}',
+                            context.l10n.errorWithDetail(state.message),
                             style: const TextStyle(color: AppColors.danger)),
                       ),
                     );
@@ -50,11 +51,11 @@ class WalletHistoryScreen extends StatelessWidget {
 
                   final entries = (state as WalletHistoryLoaded).entries;
                   if (entries.isEmpty) {
-                    return const EmptyState(
+                    return EmptyState(
                       icon: Icons.receipt_long_outlined,
-                      title: 'ยังไม่มีประวัติเหรียญ',
+                      title: context.l10n.noCoinHistory,
                       message:
-                          'เหรียญที่ได้รับหรือใช้ไปตอนแลกของจะแสดงที่นี่',
+                          context.l10n.noCoinHistoryHint,
                     );
                   }
 
@@ -76,11 +77,11 @@ class _WalletEntryCard extends StatelessWidget {
   final WalletEntry entry;
   const _WalletEntryCard({required this.entry});
 
-  String get _typeLabel => switch (entry.type) {
-        'escrow_lock' => 'กันเหรียญเข้ากองกลาง',
-        'escrow_release' => 'ได้รับเหรียญ',
-        'refund' => 'คืนเหรียญ',
-        _ => 'รายการเหรียญ',
+  String _typeLabel(BuildContext context) => switch (entry.type) {
+        'escrow_lock' => context.l10n.coinEscrowLock,
+        'escrow_release' => context.l10n.coinReceived,
+        'refund' => context.l10n.coinRefund,
+        _ => context.l10n.coinEntry,
       };
 
   @override
@@ -148,7 +149,7 @@ class _WalletEntryCard extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(_typeLabel,
+                          Text(_typeLabel(context),
                               style: AppText.label.copyWith(fontSize: 14)),
                           const SizedBox(height: 2),
                           Text(entry.description,
@@ -179,11 +180,11 @@ class _WalletEntryCard extends StatelessWidget {
                 ),
                 if (deal != null) ...[
                   const SizedBox(height: 12),
-                  _buildDeal(deal, roomId != null),
+                  _buildDeal(context, deal, roomId != null),
                 ] else if (entry.referenceId.isNotEmpty &&
                     !entry.dealLoaded) ...[
                   const SizedBox(height: 12),
-                  Text('กำลังโหลดข้อมูลดีล…',
+                  Text(context.l10n.loadingDeal,
                       style: AppText.caption
                           .copyWith(color: AppColors.inkTertiary)),
                 ],
@@ -195,7 +196,7 @@ class _WalletEntryCard extends StatelessWidget {
     );
   }
 
-  Widget _buildDeal(WalletDeal deal, bool canOpen) {
+  Widget _buildDeal(BuildContext context, WalletDeal deal, bool canOpen) {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
@@ -239,7 +240,7 @@ class _WalletEntryCard extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 const SizedBox(height: 2),
-                Text('แลกกับ ${deal.partnerName}',
+                Text(context.l10n.tradedWith(deal.partnerName),
                     style: AppText.caption.copyWith(fontSize: 11.5)),
               ],
             ),

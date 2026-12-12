@@ -6,6 +6,7 @@ import '../../models/listing_model.dart';
 import '../../repositories/user_repository.dart';
 import '../../repositories/listing_repository.dart';
 import 'profile_state.dart';
+import '../../l10n/l10n.dart';
 
 class ProfileCubit extends Cubit<ProfileState> {
   final UserRepository _userRepository;
@@ -147,16 +148,16 @@ class ProfileCubit extends Cubit<ProfileState> {
         emit(currentState.copyWith(
             isSendingVerification: false,
             verificationMessage:
-                'ส่งลิงก์ไปยัง ${_authRepository.currentUser!.email} แล้ว กรุณาเช็กอีเมลของคุณ',
+                L10n.t.verifyLinkSentTo(_authRepository.currentUser!.email ?? ''),
             isVerificationError: false));
       } else {
         throw Exception("User not logged in");
       }
     } catch (e) {
-      String message = 'เกิดข้อผิดพลาดในการส่งอีเมล';
+      String message = L10n.t.sendEmailFailed;
       if (e.toString().contains('too-many-requests') ||
-          e.toString().contains('ส่งอีเมลบ่อยเกินไป')) {
-        message = 'ส่งอีเมลถี่เกินไป กรุณารอสักครู่';
+          e.toString().contains(L10n.t.emailTooOften)) {
+        message = L10n.t.emailTooOften;
       }
       emit(currentState.copyWith(
           isSendingVerification: false,

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:equatable/equatable.dart';
+import '../l10n/l10n.dart';
 
 /// The deal a wallet movement belongs to, resolved from the entry's
 /// reference_id (an offer id for escrow locks, a transaction id for
@@ -65,7 +66,7 @@ class WalletEntry extends Equatable {
       id: doc.id,
       amount: data['amount'] ?? 0,
       type: data['type'] ?? '',
-      description: data['description'] ?? 'ทำรายการ',
+      description: data['description'] ?? L10n.t.walletEntryDefault,
       referenceId: data['reference_id'] ?? '',
       createdAt: data['created_at'] != null
           ? (data['created_at'] as Timestamp).toDate()

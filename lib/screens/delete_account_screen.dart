@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../cubits/account/delete_account_cubit.dart';
 import '../repositories/auth_repository.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// What gets deleted and what stays, then a fresh sign-in (password or
 /// Google) and typing the confirm word before the account is deleted.
@@ -19,7 +20,6 @@ class DeleteAccountScreen extends StatelessWidget {
   }
 }
 
-const _confirmWord = 'ลบบัญชี';
 
 class _DeleteAccountView extends StatefulWidget {
   const _DeleteAccountView();
@@ -57,26 +57,27 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
         final messenger = ScaffoldMessenger.of(context);
         if (state.step == DeleteAccountStep.failed) {
           messenger.showSnackBar(SnackBar(
-              content: Text(state.message ?? 'ลบบัญชีไม่สำเร็จ'),
+              content: Text(state.message ?? context.l10n.deleteAccountFailed),
               behavior: SnackBarBehavior.floating));
         } else if (state.step == DeleteAccountStep.done) {
           // Signed out: the root already shows the login screen underneath.
           Navigator.of(context).popUntil((route) => route.isFirst);
-          messenger.showSnackBar(const SnackBar(
-              content: Text('ลบบัญชีเรียบร้อยแล้ว'),
+          messenger.showSnackBar(SnackBar(
+              content: Text(context.l10n.accountDeleted),
               behavior: SnackBarBehavior.floating));
         }
       },
       builder: (context, state) {
         final working = state.step == DeleteAccountStep.working ||
             state.step == DeleteAccountStep.done;
-        final ready = _confirm.text.trim() == _confirmWord &&
+        final ready = _confirm.text.trim().toUpperCase() ==
+                context.l10n.deleteConfirmWord.toUpperCase() &&
             (!usesPassword || _password.text.isNotEmpty) &&
             !working;
         return Scaffold(
           backgroundColor: AppColors.background,
           appBar: AppBar(
-            title: const Text('ลบบัญชี', style: AppText.title),
+            title: Text(context.l10n.deleteAccount, style: AppText.title),
             backgroundColor: AppColors.background,
           ),
           // A short form, so build all of it: a lazy ListView dropped the
@@ -89,14 +90,14 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                 children: [
                   _card(
                     color: AppColors.danger.withValues(alpha: 0.08),
-                    children: const [
+                    children: [
                       Row(children: [
-                        Icon(Icons.warning_amber_rounded,
+                        const Icon(Icons.warning_amber_rounded,
                             color: AppColors.danger),
-                        SizedBox(width: 8),
+                        const SizedBox(width: 8),
                         Expanded(
-                            child: Text('การลบบัญชีย้อนกลับไม่ได้',
-                                style: TextStyle(
+                            child: Text(context.l10n.deleteIrreversible,
+                                style: const TextStyle(
                                     color: AppColors.danger,
                                     fontWeight: FontWeight.w600))),
                       ]),
@@ -104,27 +105,27 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                   ),
                   const SizedBox(height: 16),
                   _card(children: [
-                    const Text('สิ่งที่จะถูกลบ', style: AppText.overline),
+                    Text(context.l10n.willBeDeleted, style: AppText.overline),
                     const SizedBox(height: 8),
-                    ..._bullets(const [
-                      'ข้อมูลส่วนตัว: ชื่อ อีเมล เบอร์โทร รูปโปรไฟล์ และข้อมูลแนะนำตัว',
-                      'ประกาศที่ยังไม่ได้แลก พร้อมรูปภาพ',
-                      'สิ่งที่อยากได้ และคู่แลกที่ระบบจับให้',
-                      'ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)',
-                      'เหรียญคงเหลือทั้งหมด',
+                    ..._bullets([
+                      context.l10n.delPersonal,
+                      context.l10n.delListings,
+                      context.l10n.delWants,
+                      context.l10n.delOffers,
+                      context.l10n.delCoins,
                     ]),
                   ]),
                   const SizedBox(height: 12),
                   _card(children: [
-                    const Text('สิ่งที่ยังเก็บไว้', style: AppText.overline),
+                    Text(context.l10n.willBeKept, style: AppText.overline),
                     const SizedBox(height: 8),
-                    ..._bullets(const [
-                      'แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น "ผู้ใช้ที่ลบบัญชีแล้ว"',
+                    ..._bullets([
+                      context.l10n.keptChats,
                     ]),
                   ]),
                   const SizedBox(height: 12),
-                  const Text(
-                    'ถ้ามีการแลกที่ตกลงแล้วแต่ยังไม่ส่งมอบ ต้องส่งมอบหรือยกเลิกให้เรียบร้อยก่อน\nหากสมัครใหม่ด้วยอีเมลเดิม จะไม่ได้รับเหรียญเริ่มต้นอีก',
+                  Text(
+                    context.l10n.deleteNotes,
                     style: AppText.caption,
                   ),
                   const SizedBox(height: 24),
@@ -135,7 +136,7 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                       obscureText: true,
                       enabled: !working,
                       decoration:
-                          const InputDecoration(labelText: 'รหัสผ่านปัจจุบัน'),
+                          InputDecoration(labelText: context.l10n.currentPassword),
                     ),
                     const SizedBox(height: 12),
                   ],
@@ -143,8 +144,8 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                     key: const Key('delete-confirm'),
                     controller: _confirm,
                     enabled: !working,
-                    decoration: const InputDecoration(
-                        labelText: 'พิมพ์ "$_confirmWord" เพื่อยืนยัน'),
+                    decoration: InputDecoration(
+                        labelText: context.l10n.typeToConfirm(context.l10n.deleteConfirmWord)),
                   ),
                   const SizedBox(height: 24),
                   FilledButton(
@@ -170,9 +171,9 @@ class _DeleteAccountViewState extends State<_DeleteAccountView> {
                             child: CircularProgressIndicator(
                                 strokeWidth: 2.5, color: Colors.white))
                         : Text(switch (cubit.provider) {
-                            'password' => 'ลบบัญชีถาวร',
-                            'apple.com' => 'ยืนยันด้วย Apple และลบบัญชี',
-                            _ => 'ยืนยันด้วย Google และลบบัญชี',
+                            'password' => context.l10n.deletePermanently,
+                            'apple.com' => context.l10n.confirmAppleDelete,
+                            _ => context.l10n.confirmGoogleDelete,
                           }),
                   ),
                 ],

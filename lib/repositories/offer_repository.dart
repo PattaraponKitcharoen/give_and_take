@@ -4,6 +4,7 @@ import 'package:cloud_functions/cloud_functions.dart';
 import '../constants/firebase_config.dart';
 import 'package:flutter/foundation.dart';
 import '../models/offer_model.dart';
+import '../l10n/l10n.dart';
 
 class OfferRepository {
   final FirebaseFirestore _firestore;
@@ -178,31 +179,31 @@ class OfferRepository {
         await offerRef.set(offerData);
       } catch (e) {
         debugPrint('Offer Error (offers): $e');
-        throw Exception('ไม่มีสิทธิ์สร้างข้อเสนอ (offers)');
+        throw Exception(L10n.t.noPermission);
       }
 
       try {
         await roomRef.set(chatRoomData);
       } catch (e) {
         debugPrint('Offer Error (chat_rooms): $e');
-        throw Exception('ไม่มีสิทธิ์สร้างห้องแชท (chat_rooms)');
+        throw Exception(L10n.t.noPermission);
       }
 
       try {
         await msgRef.set(messageData);
       } catch (e) {
         debugPrint('Offer Error (messages): $e');
-        throw Exception('ไม่มีสิทธิ์ส่งข้อความระบบ (messages)');
+        throw Exception(L10n.t.noPermission);
       }
 
       return roomRef.id;
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์สร้างข้อเสนอ');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการสร้างข้อเสนอ: $e');
+      throw Exception(L10n.t.createOfferFailed);
     }
   }
 
@@ -230,11 +231,11 @@ class OfferRepository {
       await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์ยกเลิกข้อเสนอ');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการยกเลิกข้อเสนอ: $e');
+      throw Exception(L10n.t.withdrawOfferFailed);
     }
   }
 
@@ -263,11 +264,11 @@ class OfferRepository {
       await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์ปฏิเสธข้อเสนอ');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการปฏิเสธข้อเสนอ: $e');
+      throw Exception(L10n.t.rejectOfferFailed);
     }
   }
 
@@ -299,6 +300,8 @@ class OfferRepository {
         'updated_at': FieldValue.serverTimestamp(),
       });
 
+      // Chat data is written in Thai; lib/l10n/system_messages.dart
+      // shows it in the reader's language.
       String content = '$userName เสนอต่อรอง: ';
       content += iWillPay
           ? 'ยินดีจ่ายเพิ่ม $amount Coins'
@@ -314,11 +317,11 @@ class OfferRepository {
       await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์ยื่นข้อเสนอต่อรอง');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการยื่นข้อเสนอต่อรอง: $e');
+      throw Exception(L10n.t.counterOfferFailed);
     }
   }
 
@@ -341,23 +344,22 @@ class OfferRepository {
     } on FirebaseFunctionsException catch (e) {
       throw Exception(_describeFunctionsError(e));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการรับข้อเสนอ กรุณาลองใหม่อีกครั้ง');
+      throw Exception(L10n.t.acceptOfferFailed);
     }
   }
 
   String _describeFunctionsError(FirebaseFunctionsException e) {
     switch (e.code) {
       case 'unauthenticated':
-        return 'กรุณาล็อกอินก่อนทำรายการ';
+        return L10n.t.pleaseSignIn;
       case 'permission-denied':
-        return 'คุณไม่มีสิทธิ์ตอบรับข้อเสนอนี้';
+        return L10n.t.notAllowedAcceptOffer;
       case 'not-found':
       case 'failed-precondition':
       case 'invalid-argument':
-        return e.message ?? 'ไม่สามารถรับข้อเสนอนี้ได้';
+        return e.message ?? L10n.t.cannotAcceptOffer;
       default:
-        return e.message ??
-            'เกิดข้อผิดพลาดในการรับข้อเสนอ กรุณาลองใหม่อีกครั้ง';
+        return e.message ?? L10n.t.acceptOfferFailed;
     }
   }
 }

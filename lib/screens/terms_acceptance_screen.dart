@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../constants/app_terms.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/primary_button.dart';
+import '../l10n/l10n.dart';
 
 /// Shown before a brand-new account is created from the login screen's
 /// Google/Apple buttons (the sign-up screen has its own checkbox). The user
@@ -61,7 +62,7 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
         backgroundColor: AppColors.background,
         appBar: AppBar(
           automaticallyImplyLeading: false,
-          title: const Text('ข้อตกลงก่อนสร้างบัญชี'),
+          title: Text(context.l10n.termsBeforeAccount),
         ),
         body: SafeArea(
           child: Column(
@@ -75,23 +76,21 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Text(
-                        'นี่เป็นการเข้าใช้งานครั้งแรกของบัญชีนี้ '
-                        'กรุณาอ่านข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวให้จบ '
-                        'ก่อนกดยอมรับเพื่อสร้างบัญชี',
+                      Text(
+                        context.l10n.firstLoginTermsIntro,
                         style: AppText.bodySecondary,
                       ),
                       const SizedBox(height: 20),
-                      const Text('ข้อตกลงการใช้งาน (Terms of Service)',
+                      Text(context.l10n.termsOfService,
                           style: AppText.subtitle),
                       const SizedBox(height: 8),
-                      Text(AppTerms.termsOfService,
+                      Text(AppTerms.termsOfServiceFor(context.l10n.localeName),
                           style: AppText.body.copyWith(fontSize: 14)),
                       const SizedBox(height: 24),
-                      const Text('นโยบายความเป็นส่วนตัว (Privacy Policy)',
+                      Text(context.l10n.privacyPolicy,
                           style: AppText.subtitle),
                       const SizedBox(height: 8),
-                      Text(AppTerms.privacyPolicy,
+                      Text(AppTerms.privacyPolicyFor(context.l10n.localeName),
                           style: AppText.body.copyWith(fontSize: 14)),
                     ],
                   ),
@@ -118,8 +117,8 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                         const SizedBox(width: 4),
                         Text(
                           _readToEnd
-                              ? 'อ่านจบแล้ว กดยอมรับเพื่อสร้างบัญชี'
-                              : 'เลื่อนอ่านให้จบก่อนกดยอมรับ',
+                              ? context.l10n.readDoneAccept
+                              : context.l10n.scrollToEndToAccept,
                           style: AppText.caption.copyWith(
                             color: _readToEnd
                                 ? AppColors.success
@@ -135,7 +134,7 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                       onPressed: _readToEnd
                           ? () => Navigator.of(context).pop(true)
                           : null,
-                      child: const Text('ยอมรับและสร้างบัญชี'),
+                      child: Text(context.l10n.acceptAndCreate),
                     ),
                     const SizedBox(height: 4),
                     TextButton(
@@ -143,7 +142,7 @@ class _TermsAcceptanceScreenState extends State<TermsAcceptanceScreen> {
                       onPressed: () => Navigator.of(context).pop(false),
                       style: TextButton.styleFrom(
                           foregroundColor: AppColors.inkSecondary),
-                      child: const Text('ไม่ยอมรับ'),
+                      child: Text(context.l10n.decline),
                     ),
                   ],
                 ),

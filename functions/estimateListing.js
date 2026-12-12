@@ -1,4 +1,5 @@
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
+const { withLocalizedErrors } = require("./i18n");
 const { defineSecret } = require("firebase-functions/params");
 const logger = require("firebase-functions/logger");
 const admin = require("firebase-admin");
@@ -126,7 +127,7 @@ async function marketReference(db) {
 exports.estimateListing = onCall(
   // Free-tier keys queue at busy times (seen 5-30 s), so leave headroom.
   { secrets: [geminiApiKey], timeoutSeconds: 120, memory: "512MiB" },
-  async (request) => {
+  withLocalizedErrors(async (request) => {
     if (!request.auth) {
       throw new HttpsError("unauthenticated", "กรุณาล็อกอินก่อนใช้งาน");
     }
@@ -158,6 +159,11 @@ exports.estimateListing = onCall(
       `มีรูปสิ่งของ ${images.length} รูป (รูปแรกคือรูปหน้าปก) ช่วยกรอกข้อมูลประกาศและประเมินมูลค่า`,
       hint ? `ข้อมูลเพิ่มเติมจากผู้ลงประกาศ: ${hint}` : "",
       market ? `ตัวอย่างสิ่งของที่เคยแลกสำเร็จในแอปนี้ (ชื่อ | หมวด | สภาพ | มูลค่า) ใช้เทียบระดับมูลค่าได้:\n${market}` : "",
+      // The app's language: title, description and reason follow it.
+      // category and condition must stay the exact Thai values listed.
+      request.data && request.data.language === "en"
+        ? "เขียน title, description และ reason เป็นภาษาอังกฤษ (ผู้ใช้ใช้แอปเป็นภาษาอังกฤษ) แต่ category และ condition ต้องเป็นค่าภาษาไทยตามตัวเลือกเท่านั้น"
+        : "",
     ].filter(Boolean).join("\n\n");
 
     const client = new GoogleGenAI({ apiKey: geminiApiKey.value() });
@@ -204,7 +210,7 @@ exports.estimateListing = onCall(
     const result = normalize(raw);
     logger.info(`estimateListing ${request.auth.uid}: ${images.length} images → ${result.coins_suggested} coins (${result.confidence})`);
     return result;
-  }
+  })
 );
 
 exports._internal = { normalize, CATEGORIES, CONDITIONS };

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'place_location.dart';
+import '../l10n/l10n.dart';
 
 /// One photo in a listing's [ListingModel.images] array: its Storage
 /// download URL plus whether it was taken with the in-app camera (used to
@@ -89,14 +90,14 @@ class ListingModel {
       status: metadata?['status'] ?? json['status'] ?? 'draft',
       category: json['category'] ?? '',
       ownerId: metadata?['owner_id'] ?? json['owner_id'] ?? '',
-      ownerName: metadata?['owner_name'] ?? json['owner_name'] ?? 'ผู้ใช้งาน',
+      ownerName: metadata?['owner_name'] ?? json['owner_name'] ?? L10n.t.defaultUserName,
       ownerProfileImg:
           metadata?['owner_profile_img'] ?? json['owner_profile_img'] ?? '',
       ownerRatingScores: (metadata?['owner_rating_scores'] ??
               json['owner_rating_scores'] ??
               0.0)
           .toDouble(),
-      title: metadata?['title'] ?? json['title'] ?? 'ไม่มีชื่อสินค้า',
+      title: metadata?['title'] ?? json['title'] ?? L10n.t.untitledListing,
       description: json['description'] ?? '',
       condition: metadata?['condition'] ?? json['condition'] ?? '',
       estimatedCoins: json['estimated_coins'] ?? 0,

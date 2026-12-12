@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../../repositories/chat_repository.dart';
 import '../../models/message_model.dart';
 import 'chat_state.dart';
+import '../../l10n/l10n.dart';
 
 class ChatCubit extends Cubit<ChatState> {
   final ChatRepository _repository;
@@ -35,7 +36,7 @@ class ChatCubit extends Cubit<ChatState> {
       );
       await _repository.sendMessage(roomId, message, roomUsers, currentUserId);
     } catch (e) {
-      emit(ChatError('เกิดข้อผิดพลาดในการส่งข้อความ: $e'));
+      emit(ChatError(L10n.t.sendMessageFailed));
     }
   }
 
@@ -43,7 +44,7 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       await _repository.sendSystemMessage(roomId, text, type, notiType, roomUsers, currentUserId);
     } catch (e) {
-      emit(ChatError('เกิดข้อผิดพลาดในการส่งข้อความระบบ: $e'));
+      emit(ChatError(L10n.t.sendMessageFailed));
     }
   }
 

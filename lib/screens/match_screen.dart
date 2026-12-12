@@ -10,6 +10,7 @@ import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/primary_button.dart';
 import 'item_detail_screen.dart';
+import '../l10n/l10n.dart';
 
 /// "แลกตามความต้องการ": the user lists what they want, and the server looks
 /// in the background for people who have it AND want something back.
@@ -44,7 +45,7 @@ class _MatchView extends StatelessWidget {
           backgroundColor: AppColors.background,
           appBar: AppBar(
             backgroundColor: AppColors.background,
-            title: const Text('แลกตามความต้องการ', style: AppText.title),
+            title: Text(context.l10n.tradeByWishes, style: AppText.title),
             centerTitle: false,
           ),
           body: state.loading
@@ -58,13 +59,13 @@ class _MatchView extends StatelessWidget {
                     children: [
                       _buildSwitchCard(context, state),
                       _sectionHeader(
-                        'สิ่งที่ฉันอยากได้',
+                        context.l10n.myWishes,
                         '${state.wants.length}/${MatchRepository.maxWants}',
                         action: state.wants.length < MatchRepository.maxWants
                             ? TextButton.icon(
                                 onPressed: () => _showAddWant(context),
                                 icon: const Icon(Icons.add_rounded, size: 18),
-                                label: const Text('เพิ่ม'),
+                                label: Text(context.l10n.add),
                                 style: TextButton.styleFrom(
                                     foregroundColor: AppColors.primary),
                               )
@@ -72,7 +73,7 @@ class _MatchView extends StatelessWidget {
                       ),
                       _buildWants(context, state),
                       _sectionHeader(
-                        'แมตช์ที่เจอ',
+                        context.l10n.matchesFound,
                         state.matches.isEmpty ? '' : '${state.matches.length}',
                         action: state.rescanning
                             ? const Padding(
@@ -122,13 +123,13 @@ class _MatchView extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(on ? 'กำลังหาคู่แลกให้อยู่' : 'หยุดหาไว้ชั่วคราว',
+                Text(on ? context.l10n.matchingOn : context.l10n.matchingPaused,
                     style: AppText.label.copyWith(fontSize: 15)),
                 const SizedBox(height: 2),
                 Text(
                     on
-                        ? 'เจอคนที่มีของที่คุณอยากได้ และอยากได้ของของคุณเมื่อไหร่ จะแจ้งเตือนทันที'
-                        : 'เปิดอีกครั้งเมื่อต้องการให้ระบบหาคู่แลกต่อ',
+                        ? context.l10n.matchingOnHint
+                        : context.l10n.matchingPausedHint,
                     style: AppText.caption),
               ],
             ),
@@ -175,14 +176,14 @@ class _MatchView extends StatelessWidget {
             borderRadius: BorderRadius.circular(AppRadius.lg),
             border: Border.all(color: AppColors.hairline),
           ),
-          child: const Column(
+          child: Column(
             children: [
-              Icon(Icons.add_circle_outline_rounded,
+              const Icon(Icons.add_circle_outline_rounded,
                   color: AppColors.primary, size: 28),
-              SizedBox(height: 8),
-              Text('บอกเราว่าอยากได้อะไร', style: AppText.label),
-              SizedBox(height: 2),
-              Text('เช่น "หูฟังบลูทูธ ใช้ออกกำลังกาย" หรือ "หนังสือเตรียมสอบ TOEIC"',
+              const SizedBox(height: 8),
+              Text(context.l10n.tellUsWhatYouWant, style: AppText.label),
+              const SizedBox(height: 2),
+              Text(context.l10n.wishExamples,
                   style: AppText.caption, textAlign: TextAlign.center),
             ],
           ),
@@ -225,7 +226,7 @@ class _MatchView extends StatelessWidget {
                     style: AppText.body,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis),
-                Text(found > 0 ? 'เจอ $found แมตช์' : 'กำลังหา…',
+                Text(found > 0 ? context.l10n.foundMatches(found) : context.l10n.searching,
                     style: AppText.caption.copyWith(
                         fontSize: 11.5,
                         color: found > 0
@@ -235,7 +236,7 @@ class _MatchView extends StatelessWidget {
             ),
           ),
           IconButton(
-            tooltip: 'ลบ',
+            tooltip: context.l10n.delete,
             icon: const Icon(Icons.close_rounded,
                 size: 18, color: AppColors.inkTertiary),
             onPressed: () => context.read<MatchCubit>().deleteWant(want.id),
@@ -249,12 +250,12 @@ class _MatchView extends StatelessWidget {
     if (state.matches.isEmpty) {
       final String text;
       if (!state.enabled) {
-        text = 'ระบบหยุดหาไว้อยู่ เปิดสวิตช์ด้านบนเพื่อหาต่อ';
+        text = context.l10n.matchingPausedEmpty;
       } else if (state.wants.isEmpty) {
-        text = 'เพิ่มสิ่งที่อยากได้ แล้วระบบจะหาคู่แลกให้';
+        text = context.l10n.addWishEmpty;
       } else {
         text =
-            'ยังไม่เจอคู่แลก ระบบจะหาต่อเบื้องหลังและแจ้งเตือนเมื่อเจอ\nอย่าลืมลงประกาศของที่อยากเอามาแลกด้วยนะ';
+            context.l10n.noMatchYet;
       }
       return [
         Padding(
@@ -313,13 +314,13 @@ class _AddWantSheetState extends State<_AddWantSheet> {
   @override
   Widget build(BuildContext context) {
     return SheetFrame(
-      title: 'อยากได้อะไร',
+      title: context.l10n.whatDoYouWant,
       subtitle:
-          'พิมพ์สั้นๆ ว่าเป็นของอะไร ใส่รุ่นหรือการใช้งานได้ ระบบจะหาของที่ใกล้เคียงให้',
+          context.l10n.wishSheetHint,
       footer: PrimaryButton(
         onPressed: _submit,
         isLoading: _saving,
-        child: const Text('เพิ่ม'),
+        child: Text(context.l10n.add),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
@@ -330,7 +331,7 @@ class _AddWantSheetState extends State<_AddWantSheet> {
           textInputAction: TextInputAction.done,
           onSubmitted: (_) => _submit(),
           decoration:
-              const InputDecoration(hintText: 'หูฟังบลูทูธ ใช้ออกกำลังกาย'),
+              InputDecoration(hintText: context.l10n.wishInputHint),
         ),
       ),
     );
@@ -388,8 +389,8 @@ class _MatchCard extends StatelessWidget {
                           color: AppColors.danger,
                           borderRadius: BorderRadius.circular(AppRadius.pill),
                         ),
-                        child: const Text('ใหม่',
-                            style: TextStyle(
+                        child: Text(context.l10n.newBadge,
+                            style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 11,
                                 fontWeight: FontWeight.w600)),
@@ -397,9 +398,9 @@ class _MatchCard extends StatelessWidget {
                   ],
                 ),
                 const SizedBox(height: 12),
-                _line('ของเขา', theirs.title, theirs.estimatedCoins),
+                _line(context.l10n.theirs, theirs.title, theirs.estimatedCoins),
                 const SizedBox(height: 4),
-                _line('ของคุณ', mine.title, mine.estimatedCoins),
+                _line(context.l10n.yours, mine.title, mine.estimatedCoins),
                 const SizedBox(height: 10),
                 Container(
                   width: double.infinity,
@@ -411,11 +412,11 @@ class _MatchCard extends StatelessWidget {
                   ),
                   child: Text.rich(
                     TextSpan(children: [
-                      const TextSpan(text: 'ตรงกับที่คุณอยากได้ '),
+                      TextSpan(text: context.l10n.matchesYourWish),
                       TextSpan(
                           text: '"${match.myWantText}"',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
-                      const TextSpan(text: '\nและเขาก็อยากได้ '),
+                      TextSpan(text: context.l10n.andTheyWant),
                       TextSpan(
                           text: '"${match.theirWantText}"',
                           style: const TextStyle(fontWeight: FontWeight.w600)),
@@ -430,7 +431,7 @@ class _MatchCard extends StatelessWidget {
                 Row(
                   children: [
                     Expanded(
-                      child: Text('${theirs.ownerName} · ดูของและยื่นข้อเสนอ',
+                      child: Text(context.l10n.viewAndOffer(theirs.ownerName),
                           style: AppText.caption,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis),

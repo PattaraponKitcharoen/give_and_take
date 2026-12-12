@@ -1,66 +1,34 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 /// "Trade safely": short tips and common questions, opened from Settings.
 class SafetyTipsScreen extends StatelessWidget {
   const SafetyTipsScreen({super.key});
 
-  static const _tips = [
-    (
-      Icons.storefront_outlined,
-      'นัดเจอในที่สาธารณะ',
-      'เลือกที่ที่มีคนพลุกพล่าน เช่น หน้าคณะ โรงอาหาร หรือร้านกาแฟ และนัดตอนกลางวัน'
-    ),
-    (
-      Icons.search_rounded,
-      'ตรวจของก่อนยืนยัน',
-      'ดูสภาพและลองใช้งานให้ครบก่อนบอกรหัสยืนยันการรับของ'
-    ),
-    (
-      Icons.pin_outlined,
-      'รหัส 6 หลักคือการยืนยันว่าได้ของแล้ว',
-      'บอกรหัสให้อีกฝ่ายเมื่อได้รับของถูกต้องแล้วเท่านั้น เหรียญจะโอนเมื่อยืนยันรหัส'
-    ),
-    (
-      Icons.chat_bubble_outline_rounded,
-      'คุยกันในแชตของแอพ',
-      'ข้อความในแชตใช้เป็นหลักฐานได้ ถ้ามีปัญหาทีมงานจะตรวจสอบจากแชต'
-    ),
-    (
-      Icons.flag_outlined,
-      'เจออะไรแปลกๆ ให้รายงาน',
-      'กดเมนูในหน้าประกาศหรือในแชตเพื่อรายงาน ผู้ถูกรายงานจะไม่รู้ว่าใครรายงาน'
-    ),
-  ];
-
-  static const _faq = [
-    (
-      'เหรียญคืออะไร',
-      'เหรียญเสมือนในแอพ ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน'
-    ),
-    (
-      'ถ้ายกเลิกดีลกลางทาง เหรียญจะเป็นยังไง',
-      'ถ้ายกเลิกก่อนยืนยันการรับของ เหรียญที่กันไว้จะคืนให้เจ้าของเดิมเต็มจำนวน'
-    ),
-    (
-      'ทำไมแก้ไขหรือลบของบางชิ้นไม่ได้',
-      'ของที่อยู่ระหว่างแลกเปลี่ยนจะถูกล็อกไว้จนกว่าดีลจะจบหรือถูกยกเลิก'
-    ),
-    (
-      'ป้ายนักศึกษาได้มายังไง',
-      'ระบุคณะและชั้นปีในหน้าแก้ไขโปรไฟล์ แล้วจะเห็นตลาดนักศึกษาและได้ป้ายหมวกบนโปรไฟล์'
-    ),
-  ];
-
   @override
   Widget build(BuildContext context) {
+    final t = context.l10n;
+    final tips = [
+      (Icons.storefront_outlined, t.tip1Title, t.tip1Body),
+      (Icons.search_rounded, t.tip2Title, t.tip2Body),
+      (Icons.pin_outlined, t.tip3Title, t.tip3Body),
+      (Icons.chat_bubble_outline_rounded, t.tip4Title, t.tip4Body),
+      (Icons.flag_outlined, t.tip5Title, t.tip5Body),
+    ];
+    final faq = [
+      (t.faq1Q, t.faq1A),
+      (t.faq2Q, t.faq2A),
+      (t.faq3Q, t.faq3A),
+      (t.faq4Q, t.faq4A),
+    ];
     return Scaffold(
-      appBar: AppBar(title: const Text('แลกเปลี่ยนอย่างปลอดภัย')),
+      appBar: AppBar(title: Text(t.tradeSafely)),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(
             AppSpace.page, AppSpace.sm, AppSpace.page, AppSpace.xxxl),
         children: [
-          for (final (icon, title, body) in _tips)
+          for (final (icon, title, body) in tips)
             Container(
               margin: const EdgeInsets.only(bottom: AppSpace.md),
               padding: const EdgeInsets.all(AppSpace.lg),
@@ -96,7 +64,7 @@ class SafetyTipsScreen extends StatelessWidget {
             ),
           Padding(
             padding: const EdgeInsets.fromLTRB(4, AppSpace.xl, 4, AppSpace.sm),
-            child: Text('คำถามที่พบบ่อย',
+            child: Text(t.faq,
                 style: AppText.label.copyWith(color: AppColors.inkSecondary)),
           ),
           Container(
@@ -109,7 +77,7 @@ class SafetyTipsScreen extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             child: Column(
               children: [
-                for (final (q, a) in _faq)
+                for (final (q, a) in faq)
                   Theme(
                     data: Theme.of(context)
                         .copyWith(dividerColor: Colors.transparent),

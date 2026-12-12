@@ -10,6 +10,7 @@
 // feed streams every listing, and a 768-number vector on each one would
 // make that stream several times heavier for nothing.
 const { onDocumentWritten } = require("firebase-functions/v2/firestore");
+const { langOf, pushText, withLocalizedErrors } = require("./i18n");
 const { wantsPush } = require("./notificationPrefs");
 const { onCall, HttpsError } = require("firebase-functions/v2/https");
 const { defineSecret } = require("firebase-functions/params");
@@ -184,10 +185,7 @@ async function notify(uid, myWant, matchId) {
   try {
     await admin.messaging().send({
       token,
-      notification: {
-        title: "เจอคู่แลกแล้ว!",
-        body: `มีคนมี "${myWant}" ที่คุณอยากได้ และเขาก็อยากได้ของของคุณ`,
-      },
+      notification: pushText("new_match", langOf(snap.data()), { want: myWant }),
       data: { type: "new_match", match_id: matchId },
       android: { notification: { channelId: "give_and_take_channel" } },
     });
@@ -378,7 +376,7 @@ exports.onBackfillRequested = onDocumentWritten(
  */
 exports.rescanMatches = onCall(
   { timeoutSeconds: 120 },
-  async (request) => {
+  withLocalizedErrors(async (request) => {
     if (!request.auth) throw new HttpsError("unauthenticated", "กรุณาเข้าสู่ระบบ");
     const uid = request.auth.uid;
     await assertNotBanned(uid);
@@ -401,7 +399,7 @@ exports.rescanMatches = onCall(
     let created = 0;
     for (const want of await activeWants(uid)) created += await matchForWant(uid, want);
     return { created, throttled: false };
-  }
+  })
 );
 
 // Exposed for the offline test.

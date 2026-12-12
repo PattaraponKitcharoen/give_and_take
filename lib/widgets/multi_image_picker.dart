@@ -6,6 +6,7 @@ import 'package:image_picker/image_picker.dart';
 import '../constants/listing_photo.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_sheet.dart';
+import '../l10n/l10n.dart';
 
 /// One entry in a [MultiImagePickerWidget]'s image list — either a photo
 /// already uploaded to Storage ([NetworkPickedImage]) or one picked on this
@@ -76,7 +77,7 @@ class MultiImagePickerWidget extends StatelessWidget {
         compressQuality: 85,
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'ครอปรูปภาพ',
+            toolbarTitle: L10n.t.cropPhoto,
             toolbarColor: primaryColor,
             toolbarWidgetColor: Colors.white,
             activeControlsWidgetColor: primaryColor,
@@ -86,7 +87,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             lockAspectRatio: true,
           ),
           IOSUiSettings(
-            title: 'ครอปรูปภาพ',
+            title: L10n.t.cropPhoto,
             aspectRatioLockEnabled: true,
             resetAspectRatioEnabled: false,
             aspectRatioPickerButtonHidden: true,
@@ -108,7 +109,7 @@ class MultiImagePickerWidget extends StatelessWidget {
       onChanged(updated);
     } catch (e) {
       if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('ไม่สามารถเลือกรูปภาพได้'), backgroundColor: AppColors.danger, behavior: SnackBarBehavior.floating));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(L10n.t.photoPickFailed), backgroundColor: AppColors.danger, behavior: SnackBarBehavior.floating));
       }
     }
   }
@@ -130,13 +131,13 @@ class MultiImagePickerWidget extends StatelessWidget {
     showAppSheet(
       context,
       builder: (sheetContext) => SheetFrame(
-        title: 'เพิ่มรูปสินค้า',
+        title: context.l10n.addItemPhoto,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             SheetOption(
               icon: Icons.photo_library_outlined,
-              label: 'เลือกจากคลังภาพ',
+              label: context.l10n.pickFromGallery,
               color: primaryColor,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -145,7 +146,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             ),
             SheetOption(
               icon: Icons.camera_alt_outlined,
-              label: 'ถ่ายรูป',
+              label: context.l10n.takePhoto,
               color: primaryColor,
               onTap: () {
                 Navigator.pop(sheetContext);
@@ -170,7 +171,7 @@ class MultiImagePickerWidget extends StatelessWidget {
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
             child: Text(
-              'อัปโหลดได้สูงสุด $maxImages รูป · กดค้างที่รูปเพื่อลากจัดเรียง · รูปแรกจะเป็นรูปหน้าปก',
+              context.l10n.photoLimitHint(maxImages),
               maxLines: 1,
               style: const TextStyle(fontSize: 11, color: AppColors.inkSecondary),
             ),
@@ -202,9 +203,9 @@ class MultiImagePickerWidget extends StatelessWidget {
             child: const Icon(Icons.photo_camera_rounded, color: Colors.white, size: 26),
           ),
           const SizedBox(height: 12),
-          const Text('Cover Photo', style: AppText.subtitle),
+          Text(context.l10n.coverPhoto, style: AppText.subtitle),
           const SizedBox(height: 4),
-          Text('แตะเพื่ออัปโหลดหรือถ่ายรูป', style: AppText.caption.copyWith(fontSize: 13)),
+          Text(context.l10n.tapToAddPhoto, style: AppText.caption.copyWith(fontSize: 13)),
           const SizedBox(height: 16),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -212,7 +213,7 @@ class MultiImagePickerWidget extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => _pickImage(context, ImageSource.gallery),
                 icon: const Icon(Icons.photo_library_outlined, size: 17),
-                label: const Text('Gallery'),
+                label: Text(context.l10n.gallery),
                 style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 42),
                     backgroundColor: AppColors.surfaceMuted,
@@ -223,7 +224,7 @@ class MultiImagePickerWidget extends StatelessWidget {
               OutlinedButton.icon(
                 onPressed: () => _pickImage(context, ImageSource.camera),
                 icon: const Icon(Icons.camera_alt_outlined, size: 17),
-                label: const Text('Camera'),
+                label: Text(context.l10n.camera),
                 style: OutlinedButton.styleFrom(
                     minimumSize: const Size(0, 42),
                     backgroundColor: AppColors.surfaceMuted,
@@ -313,7 +314,7 @@ class MultiImagePickerWidget extends StatelessWidget {
               child: ClipRRect(borderRadius: BorderRadius.circular(14), child: _buildThumbImage(entry)),
             ),
             if (isFromCamera)
-              Positioned(top: 6, left: 6, child: _buildBadge(Icons.camera_alt, 'Camera', Colors.black.withValues(alpha: 0.6))),
+              Positioned(top: 6, left: 6, child: _buildBadge(Icons.camera_alt, context.l10n.camera, Colors.black.withValues(alpha: 0.6))),
             if (index == 0)
               Positioned(
                 bottom: 6,
@@ -321,7 +322,7 @@ class MultiImagePickerWidget extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   decoration: BoxDecoration(gradient: AppGradients.of(primaryColor), borderRadius: BorderRadius.circular(AppRadius.pill)),
-                  child: const Text('Cover', style: TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                  child: Text(context.l10n.cover, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
                 ),
               ),
             Positioned(

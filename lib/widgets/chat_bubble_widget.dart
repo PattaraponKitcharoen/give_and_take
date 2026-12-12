@@ -3,6 +3,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import '../screens/user_profile_screen.dart';
 import '../models/message_model.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
 
 class ChatBubbleWidget extends StatefulWidget {
   final MessageModel msg;
@@ -79,16 +80,16 @@ class _ChatBubbleWidgetState extends State<ChatBubbleWidget> {
                             style: const TextStyle(
                                 color: AppColors.inkTertiary, fontSize: 10))),
                   if (widget.isLatestRead)
-                    const Padding(
-                        padding: EdgeInsets.only(top: 2),
+                    Padding(
+                        padding: const EdgeInsets.only(top: 2),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Icon(Icons.done_all_rounded,
+                            const Icon(Icons.done_all_rounded,
                                 size: 14, color: AppColors.primary),
-                            SizedBox(width: 2),
-                            Text('อ่านแล้ว',
-                                style: TextStyle(
+                            const SizedBox(width: 2),
+                            Text(context.l10n.chatRead,
+                                style: const TextStyle(
                                     color: AppColors.inkTertiary,
                                     fontSize: 10,
                                     fontWeight: FontWeight.bold)),

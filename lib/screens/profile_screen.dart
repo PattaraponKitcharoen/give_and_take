@@ -16,6 +16,7 @@ import '../models/listing_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/student_tag.dart';
 import '../widgets/profile_listing_card.dart';
+import '../l10n/l10n.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -63,7 +64,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   Widget build(BuildContext context) {
     if (currentUser == null) {
-      return const Scaffold(body: Center(child: Text('กรุณาล็อกอิน')));
+      return Scaffold(body: Center(child: Text(context.l10n.pleaseLogIn)));
     }
 
     return BlocProvider(
@@ -93,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return Scaffold(
               backgroundColor: bgColor,
               appBar: AppBar(
-                title: const Text('Profile', style: AppText.title),
+                title: Text(context.l10n.profile, style: AppText.title),
                 centerTitle: false,
               ),
               body: Center(child: CircularProgressIndicator(color: tealColor)),
@@ -104,9 +105,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
             return Scaffold(
               backgroundColor: bgColor,
               appBar: AppBar(
-                  title: const Text('Profile', style: AppText.title),
+                  title: Text(context.l10n.profile, style: AppText.title),
                   centerTitle: false),
-              body: Center(child: Text('Error: ${state.message}')),
+              body: Center(child: Text(context.l10n.errorWithDetail(state.message))),
             );
           }
 
@@ -124,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               backgroundColor: bgColor,
               extendBodyBehindAppBar: true,
               appBar: AppBar(
-                title: const Text('Profile', style: AppText.title),
+                title: Text(context.l10n.profile, style: AppText.title),
                 centerTitle: false,
                 backgroundColor:
                     _headerSolid ? AppColors.background : Colors.transparent,
@@ -134,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 actions: [
                   IconButton(
                     key: const Key('profile-settings'),
-                    tooltip: 'ตั้งค่า',
+                    tooltip: context.l10n.settings,
                     icon: const Icon(Icons.settings_outlined,
                         color: AppColors.ink),
                     onPressed: () => Navigator.push(
@@ -244,8 +245,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                         const SizedBox(width: 6),
                                         Text(
                                           isSendingEmail
-                                              ? 'กำลังส่ง...'
-                                              : 'คลิกที่นี่เพื่อส่งอีเมลยืนยันตัวตน',
+                                              ? context.l10n.sending
+                                              : context.l10n.tapToSendVerifyEmail,
                                           style: AppText.caption.copyWith(
                                               color: AppColors.warning,
                                               fontSize: 11.5,
@@ -261,7 +262,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               padding:
                                   const EdgeInsets.symmetric(horizontal: 32),
                               child: bio.trim().isEmpty
-                                  ? Text('คุณยังไม่ได้เพิ่มไบโอ',
+                                  ? Text(context.l10n.noBioYet,
                                       textAlign: TextAlign.center,
                                       style: AppText.bodySecondary.copyWith(
                                           color: AppColors.inkTertiary))
@@ -274,10 +275,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               mainAxisAlignment: MainAxisAlignment.center,
                               children: [
                                 _buildStatPill(Icons.inventory_2_outlined,
-                                    '${state.userListings.length} Items'),
+                                    context.l10n.itemsCount(state.userListings.length)),
                                 const SizedBox(width: 8),
                                 _buildStatPill(Icons.swap_horiz,
-                                    '${state.tradeCount} Trades'),
+                                    context.l10n.tradesCount(state.tradeCount)),
                                 const SizedBox(width: 8),
                                 GestureDetector(
                                   onTap: () => Navigator.push(
@@ -287,7 +288,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                               const WalletHistoryScreen())),
                                   child: _buildStatPill(
                                       Icons.monetization_on_outlined,
-                                      '$coins Coins',
+                                      context.l10n.coinsCount('$coins'),
                                       isHighlight: true),
                                 ),
                               ],
@@ -398,14 +399,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     ],
                   )
                 else
-                  const Text('ยังไม่มีรีวิว',
-                      key: Key('rating-no-reviews'),
+                  Text(context.l10n.noReviewsYet,
+                      key: const Key('rating-no-reviews'),
                       style: AppText.subtitle),
                 const SizedBox(height: 4),
                 Text(
                     hasReviews
-                        ? 'จาก $reviewCount รีวิว'
-                        : 'รีวิวจะขึ้นหลังแลกของสำเร็จ',
+                        ? context.l10n.fromReviews(reviewCount)
+                        : context.l10n.reviewsAfterTrade,
                     style: AppText.caption),
               ],
             ),
@@ -440,7 +441,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 color: isSelected ? AppColors.primary : AppColors.inkTertiary),
             const SizedBox(width: 6),
             Flexible(
-              child: Text(title,
+              child: Text(
+                  switch (title) {
+                    'Active' => context.l10n.tabActive,
+                    'Reviews' => context.l10n.tabReviews,
+                    _ => context.l10n.tabTraded,
+                  },
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppText.label.copyWith(
@@ -461,11 +467,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         state.userListings.where((item) => item.status == 'active').toList();
 
     if (listings.isEmpty) {
-      return const SliverFillRemaining(
+      return SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-              child: Text('คุณยังไม่มีสิ่งของที่กำลังลงประกาศอยู่',
-                  style: TextStyle(color: AppColors.inkTertiary))));
+              child: Text(context.l10n.noActiveListingsMine,
+                  style: const TextStyle(color: AppColors.inkTertiary))));
     }
 
     return SliverPadding(
@@ -488,11 +494,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
         state.userListings.where((item) => item.status != 'active').toList();
 
     if (listings.isEmpty) {
-      return const SliverFillRemaining(
+      return SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
-              child: Text('คุณยังไม่มีประวัติการแลกเปลี่ยน',
-                  style: TextStyle(color: AppColors.inkTertiary))));
+              child: Text(context.l10n.noTradeHistoryMine,
+                  style: const TextStyle(color: AppColors.inkTertiary))));
     }
 
     return SliverPadding(
@@ -510,7 +516,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Widget _buildItemSide(
       BuildContext context, Map<String, dynamic>? item, String label,
       {bool isRight = false}) {
-    final title = item?['title'] ?? 'ถูกลบไปแล้ว';
+    final title = item?['title'] ?? context.l10n.deletedShort;
     final img = item?['thumbnail_url'] ?? '';
 
     Widget imageWidget = Container(
@@ -583,7 +589,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       ),
       child: Row(
         children: [
-          Expanded(child: _buildItemSide(context, theirItem, 'ของคู่เทรด')),
+          Expanded(child: _buildItemSide(context, theirItem, context.l10n.partnerItem)),
           Container(
             padding: const EdgeInsets.all(6),
             decoration: BoxDecoration(
@@ -593,7 +599,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             child: Icon(Icons.swap_horiz, size: 16, color: tealColor),
           ),
           Expanded(
-              child: _buildItemSide(context, myItem, 'ของฉัน', isRight: true)),
+              child: _buildItemSide(context, myItem, context.l10n.myItem, isRight: true)),
         ],
       ),
     );
@@ -603,17 +609,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final reviews = state.enrichedReviews;
 
     if (reviews.isEmpty) {
-      return const SliverFillRemaining(
+      return SliverFillRemaining(
           hasScrollBody: false,
           child: Center(
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(Icons.chat_bubble_outline,
+                const Icon(Icons.chat_bubble_outline,
                     size: 40, color: AppColors.hairline),
-                SizedBox(height: 12),
-                Text('ยังไม่มีรีวิว',
-                    style: TextStyle(color: AppColors.inkTertiary)),
+                const SizedBox(height: 12),
+                Text(context.l10n.noReviewsYet,
+                    style: const TextStyle(color: AppColors.inkTertiary)),
               ],
             ),
           ));
@@ -627,7 +633,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           (context, index) {
             final data = reviews[index];
             final reviewData = data['review'] as Map<String, dynamic>;
-            final reviewerName = data['name'] ?? 'ผู้ใช้งาน';
+            final reviewerName = data['name'] ?? context.l10n.defaultUserName;
             final reviewerImg = data['img'] ?? '';
             final myItem = data['myItem'];
             final theirItem = data['theirItem'];

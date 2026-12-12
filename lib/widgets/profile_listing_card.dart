@@ -4,6 +4,7 @@ import '../models/listing_model.dart';
 import '../screens/item_detail_screen.dart';
 import '../theme/app_theme.dart';
 import 'ui/glass.dart';
+import '../l10n/l10n.dart';
 
 /// Listing card for the profile grids. Same shape as the Home card (3:4
 /// photo inside a padded card, coin chip on the photo) without the owner
@@ -98,7 +99,7 @@ class ProfileListingCard extends StatelessWidget {
                                   borderRadius:
                                       BorderRadius.circular(AppRadius.pill)),
                               child: Text(
-                                  isCompleted ? 'แลกไปแล้ว' : 'กำลังแลกเปลี่ยน',
+                                  isCompleted ? context.l10n.tradedDone : context.l10n.trading,
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 10,

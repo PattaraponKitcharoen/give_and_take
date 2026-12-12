@@ -7,6 +7,7 @@ import '../../repositories/auth_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../services/notification_service.dart';
 import 'auth_state.dart';
+import '../../l10n/l10n.dart';
 
 class AuthCubit extends Cubit<AuthState> {
   final AuthRepository _authRepository;
@@ -88,7 +89,7 @@ class AuthCubit extends Cubit<AuthState> {
       _signInWithProvider(
         _authRepository.signInWithApple,
         label: 'Apple',
-        fallbackName: 'ผู้ใช้ Apple',
+        fallbackName: L10n.t.appleUserFallback,
         termsAccepted: termsAccepted,
       );
 
@@ -168,16 +169,16 @@ class AuthCubit extends Cubit<AuthState> {
     } on FirebaseAuthException catch (e) {
       emit(AuthError(switch (e.code) {
         'account-exists-with-different-credential' =>
-          'อีเมลนี้สมัครไว้ด้วยวิธีอื่น กรุณาเข้าสู่ระบบด้วยวิธีที่เคยใช้',
+          L10n.t.emailUsesOtherMethod,
         'user-disabled' =>
-          'บัญชีนี้ถูกระงับการใช้งานถาวร หากคิดว่าเป็นความผิดพลาด กรุณาติดต่อผู้ดูแลระบบ',
+          L10n.t.accountBannedPermanent,
         'network-request-failed' =>
-          'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบการเชื่อมต่อ',
-        _ => 'เข้าสู่ระบบด้วย $label ไม่สำเร็จ (${e.code})',
+          L10n.t.noInternet,
+        _ => L10n.t.signInWithFailed(label, e.code),
       }));
       emit(Unauthenticated());
     } on GoogleSignInException catch (e) {
-      emit(AuthError('เข้าสู่ระบบด้วย Google ไม่สำเร็จ (${e.code.name})'));
+      emit(AuthError(L10n.t.signInWithFailed('Google', e.code.name)));
       emit(Unauthenticated());
     } catch (e) {
       emit(AuthError(e.toString().replaceAll('Exception: ', '')));

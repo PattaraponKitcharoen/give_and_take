@@ -7,6 +7,8 @@ import '../repositories/user_repository.dart';
 import '../models/user_model.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/primary_button.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 class EditProfileScreen extends StatefulWidget {
   final UserModel currentUser;
@@ -94,7 +96,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
         aspectRatio: const CropAspectRatio(ratioX: 1, ratioY: 1),
         uiSettings: [
           AndroidUiSettings(
-            toolbarTitle: 'ครอบตัดรูปโปรไฟล์',
+            toolbarTitle: L10n.t.cropProfilePhoto,
             toolbarColor: tealColor,
             toolbarWidgetColor: Colors.white,
             cropStyle: CropStyle.circle,
@@ -103,7 +105,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
             lockAspectRatio: true,
           ),
           IOSUiSettings(
-            title: 'ครอบตัดรูปโปรไฟล์',
+            title: L10n.t.cropProfilePhoto,
             cropStyle: CropStyle.circle,
             aspectRatioLockEnabled: true,
             aspectRatioPresets: const [CropAspectRatioPreset.square],
@@ -133,12 +135,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
           _profileImgUrl = downloadUrl;
           _isUploadingPhoto = false;
         });
-        _showSuccessSnackBar('อัปเดตรูปโปรไฟล์เรียบร้อย');
+        _showSuccessSnackBar(L10n.t.profilePhotoUpdated);
       }
     } catch (e) {
       if (mounted) {
         setState(() => _isUploadingPhoto = false);
-        _showErrorSnackBar('อัปโหลดรูปโปรไฟล์ไม่สำเร็จ: $e');
+        _showErrorSnackBar(L10n.t.profilePhotoUploadFailed);
       }
     }
   }
@@ -165,12 +167,12 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
       await context.read<UserRepository>().updateUser(updatedUser);
 
       if (mounted) {
-        _showSuccessSnackBar('บันทึกโปรไฟล์เรียบร้อย');
+        _showSuccessSnackBar(L10n.t.profileSaved);
         Navigator.pop(context);
       }
     } catch (e) {
       if (mounted) {
-        _showSuccessSnackBar('เกิดข้อผิดพลาด: $e');
+        _showErrorSnackBar(L10n.t.errorWithDetail('$e'));
       }
     } finally {
       if (mounted) setState(() => _isLoading = false);
@@ -260,7 +262,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
               return DropdownMenuItem(
                 value: item,
                 child: Text(
-                  item,
+                  optionLabel(context, item),
                   style: AppText.body,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -283,7 +285,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        title: const Text('Edit Profile'),
+        title: Text(context.l10n.editProfile),
         centerTitle: true,
         leading: Padding(
           padding: const EdgeInsets.all(8.0),
@@ -384,7 +386,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                           Text(
                             _nameController.text.isNotEmpty
                                 ? _nameController.text
-                                : 'ชื่อผู้ใช้งาน',
+                                : context.l10n.yourName,
                             style: AppText.title,
                           ),
                         ],
@@ -401,23 +403,23 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
 
                     // 🟢 ฟอร์มกรอกข้อมูล
                     _buildLabeledTextField(
-                      label: 'DISPLAY NAME',
+                      label: context.l10n.displayNameLabel,
                       controller: _nameController,
-                      hintText: 'John Doe',
+                      hintText: context.l10n.fullNameHint,
                       icon: Icons.person_outline,
                     ),
 
                     _buildLabeledTextField(
-                      label: 'BIO / ABOUT ME',
+                      label: context.l10n.bioLabel,
                       controller: _bioController,
                       hintText:
-                          'Tell others about yourself or what you like to trade',
+                          context.l10n.bioHint,
                       icon: Icons.info_outline,
                       maxLines: 3,
                     ),
 
                     _buildLabeledTextField(
-                      label: 'PHONE NUMBER',
+                      label: context.l10n.phoneLabel,
                       controller: _telController,
                       hintText: '08X-XXX-XXXX',
                       icon: Icons.phone_iphone_outlined,
@@ -431,9 +433,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     const SizedBox(height: 16),
 
                     _buildDropdownField(
-                      label: 'FACULTY',
+                      label: context.l10n.facultyLabel,
                       value: _selectedFaculty,
-                      hintText: 'Select your faculty',
+                      hintText: context.l10n.facultyHint,
                       icon: Icons.school_outlined,
                       items: const [
                         'วิศวกรรมศาสตร์',
@@ -452,9 +454,9 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                     ),
 
                     _buildDropdownField(
-                      label: 'ACADEMIC LEVEL',
+                      label: context.l10n.academicLevelLabel,
                       value: _selectedAcademicYear,
-                      hintText: 'Select your year or degree level',
+                      hintText: context.l10n.academicLevelHint,
                       icon: Icons.calendar_today_outlined,
                       items: const [
                         'ชั้นปีที่ 1',
@@ -484,7 +486,7 @@ class _EditProfileScreenState extends State<EditProfileScreen> {
                 isLoading: _isLoading,
                 icon: Icons.check_rounded,
                 height: 56,
-                child: const Text('Save Changes'),
+                child: Text(context.l10n.saveChanges),
               ),
             ),
           ],

@@ -11,6 +11,8 @@ import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/empty_state.dart';
+import '../l10n/l10n.dart';
+import '../l10n/system_messages.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
@@ -96,8 +98,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                       style: AppText.body,
                       textInputAction: TextInputAction.search,
                       onChanged: (v) => setState(() => _query = v.trim()),
-                      decoration: const InputDecoration(
-                        hintText: 'Search conversations...',
+                      decoration: InputDecoration(
+                        hintText: context.l10n.searchConversations,
                         isDense: true,
                         filled: false,
                         contentPadding: EdgeInsets.zero,
@@ -110,10 +112,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 ],
               ),
             )
-          : const Align(
-              key: ValueKey('title'),
+          : Align(
+              key: const ValueKey('title'),
               alignment: Alignment.centerLeft,
-              child: Text('Messages', style: AppText.title),
+              child: Text(context.l10n.messages, style: AppText.title),
             ),
     );
   }
@@ -126,7 +128,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
     if (diff.inDays == 0 && date.day == now.day) {
       return '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}';
     } else if (diff.inDays == 1 || (diff.inDays == 0 && date.day != now.day)) {
-      return 'Yesterday';
+      return context.l10n.yesterday;
     } else {
       return '${date.day}/${date.month}';
     }
@@ -168,9 +170,9 @@ class _ChatListScreenState extends State<ChatListScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             _buildFilterTabs(),
-            const Padding(
-              padding: EdgeInsets.fromLTRB(AppSpace.page, 16, AppSpace.page, 8),
-              child: Text('ACTIVE NEGOTIATIONS', style: AppText.overline),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(AppSpace.page, 16, AppSpace.page, 8),
+              child: Text(context.l10n.activeNegotiations, style: AppText.overline),
             ),
             Expanded(
               child: BlocBuilder<ChatListCubit, ChatListState>(
@@ -183,7 +185,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                   }
                   if (state is ChatListError) {
                     return Center(
-                        child: Text('เกิดข้อผิดพลาด:\n${state.error}',
+                        child: Text(context.l10n.errorNewline(state.error),
                             textAlign: TextAlign.center,
                             style: const TextStyle(color: AppColors.danger)));
                   }
@@ -220,31 +222,31 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
                     if (items.isEmpty) {
                       if (_query.isNotEmpty) {
-                        return const EmptyState(
+                        return EmptyState(
                             icon: Icons.search_off_rounded,
-                            title: 'ไม่พบแชตที่ค้นหา',
-                            message: 'ลองค้นด้วยชื่อคน ชื่อของ หรือข้อความ');
+                            title: context.l10n.noChatSearchResults,
+                            message: context.l10n.noChatSearchHint);
                       }
                       return switch (_selectedFilter) {
-                        'Unread' => const EmptyState(
+                        'Unread' => EmptyState(
                             icon: Icons.mark_chat_read_outlined,
-                            title: 'อ่านครบทุกแชตแล้ว',
-                            message: 'ไม่มีข้อความใหม่ที่ยังไม่ได้อ่าน'),
-                        'Active Trades' => const EmptyState(
+                            title: context.l10n.allChatsRead,
+                            message: context.l10n.noUnreadMessages),
+                        'Active Trades' => EmptyState(
                             icon: Icons.swap_horiz_rounded,
-                            title: 'ไม่มีดีลที่กำลังคุยอยู่',
+                            title: context.l10n.noActiveDeals,
                             message:
-                                'ยื่นข้อเสนอกับของที่สนใจ แล้วห้องแชตจะขึ้นที่นี่'),
-                        'Completed' => const EmptyState(
+                                context.l10n.noActiveDealsHint),
+                        'Completed' => EmptyState(
                             icon: Icons.check_circle_outline_rounded,
-                            title: 'ยังไม่มีดีลที่แลกสำเร็จ',
+                            title: context.l10n.noCompletedDeals,
                             message:
-                                'ดีลที่ส่งมอบของกันเรียบร้อยแล้วจะอยู่ตรงนี้'),
-                        _ => const EmptyState(
+                                context.l10n.noCompletedDealsHint),
+                        _ => EmptyState(
                             icon: Icons.chat_bubble_outline_rounded,
-                            title: 'ยังไม่มีแชต',
+                            title: context.l10n.noChats,
                             message:
-                                'เมื่อคุณยื่นข้อเสนอ หรือมีคนสนใจของของคุณ ห้องแชตจะขึ้นที่นี่'),
+                                context.l10n.noChatsHint),
                       };
                     }
 
@@ -260,8 +262,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
                         final String lastMessage =
                             item.room.lastMessageText.isEmpty
-                                ? 'เริ่มการสนทนาได้เลย'
-                                : item.room.lastMessageText;
+                                ? context.l10n.startConversation
+                                : chatText(context.l10n, item.room.lastMessageText);
                         final String timeString =
                             _formatTimestamp(item.room.updatedAt);
                         final String status = item.status;
@@ -286,11 +288,11 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             if (!canDelete) {
                               if (context.mounted) {
                                 ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
+                                    SnackBar(
                                         content:
-                                            Text('ไม่สามารถลบห้องสนทนานี้ได้'),
+                                            Text(context.l10n.deleteChatFailed),
                                         behavior: SnackBarBehavior.floating,
-                                        margin: EdgeInsets.only(
+                                        margin: const EdgeInsets.only(
                                             bottom: 20, left: 16, right: 16),
                                         backgroundColor: AppColors.warning));
                               }
@@ -302,10 +304,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
                             final confirmDelete = await showConfirmDialog(
                               context,
                               icon: Icons.delete_outline_rounded,
-                              title: 'ลบห้องแชตนี้?',
+                              title: context.l10n.deleteChatTitle,
                               message:
-                                  'ข้อความทั้งหมดในห้องนี้จะหายไป และกู้คืนไม่ได้',
-                              confirmLabel: 'ลบแชต',
+                                  context.l10n.deleteChatMessage,
+                              confirmLabel: context.l10n.deleteChat,
                               destructive: true,
                             );
 
@@ -361,7 +363,13 @@ class _ChatListScreenState extends State<ChatListScreen> {
                 border: Border.all(
                     color: isSelected ? AppColors.ink : AppColors.hairline),
               ),
-              child: Text(filter,
+              child: Text(
+                  switch (filter) {
+                    'Unread' => context.l10n.filterUnread,
+                    'Active Trades' => context.l10n.filterActiveTrades,
+                    'Completed' => context.l10n.filterCompleted,
+                    _ => context.l10n.filterAll,
+                  },
                   style: TextStyle(
                       color: isSelected ? Colors.white : AppColors.inkSecondary,
                       fontWeight: FontWeight.w600,
@@ -409,7 +417,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
   }) {
     const double thumbSize = 64;
     final statusBadge = _statusBadge(status);
-    final name = partnerName.isEmpty ? 'คู่สนทนา' : partnerName;
+    final name = partnerName.isEmpty ? context.l10n.chatPartner : partnerName;
     return Material(
       color: AppColors.background,
       child: InkWell(

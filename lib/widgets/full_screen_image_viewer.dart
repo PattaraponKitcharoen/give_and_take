@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:photo_view/photo_view.dart';
 import 'package:photo_view/photo_view_gallery.dart';
+import '../l10n/l10n.dart';
 
 /// Full-screen photo viewer: pinch or double-tap to zoom, swipe between
 /// images, close with the X or back. Works for both posted listing photos
@@ -102,7 +103,7 @@ class _FullScreenImageViewerState extends State<FullScreenImageViewer> {
                       IconButton(
                         key: const Key('image-viewer-close'),
                         onPressed: _close,
-                        tooltip: 'ปิด',
+                        tooltip: context.l10n.close,
                         icon: const Icon(Icons.close_rounded,
                             color: Colors.white, size: 28),
                         style: IconButton.styleFrom(

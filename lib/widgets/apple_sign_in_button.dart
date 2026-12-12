@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../l10n/l10n.dart';
 
 /// "Continue with Apple" button following Apple's Human Interface
 /// Guidelines (black style): black fill, white Apple logo and label, same
@@ -6,13 +7,13 @@ import 'package:flutter/material.dart';
 class AppleSignInButton extends StatelessWidget {
   final VoidCallback? onPressed;
   final bool isLoading;
-  final String label;
+  final String? label;
 
   const AppleSignInButton({
     super.key,
     required this.onPressed,
     this.isLoading = false,
-    this.label = 'Continue with Apple',
+    this.label,
   });
 
   @override
@@ -44,7 +45,7 @@ class AppleSignInButton extends StatelessWidget {
             const SizedBox(width: 12),
             Flexible(
               child: Text(
-                label,
+                label ?? context.l10n.continueWithApple,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(

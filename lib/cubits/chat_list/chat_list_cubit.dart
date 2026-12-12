@@ -6,6 +6,7 @@ import '../../repositories/chat_repository.dart';
 import '../../repositories/user_repository.dart';
 import '../../models/chat_room_model.dart';
 import 'chat_list_state.dart';
+import '../../l10n/l10n.dart';
 
 class ChatListCubit extends Cubit<ChatListState> {
   final ChatRepository _repository;
@@ -46,7 +47,7 @@ class ChatListCubit extends Cubit<ChatListState> {
         try {
           List<ChatListItem> items = [];
           for (var room in rooms) {
-            String title = 'ห้องแชทส่วนตัว';
+            String title = L10n.t.privateChat;
             String status = '';
             String thumbnail = '';
             
@@ -54,16 +55,16 @@ class ChatListCubit extends Cubit<ChatListState> {
               try {
                 final itemData = await _repository.getTargetItemInfo(room.activeOfferId!, currentUserId);
                 if (itemData.isNotEmpty) {
-                  title = itemData['title'] ?? 'ไม่มีชื่อสิ่งของ';
+                  title = itemData['title'] ?? L10n.t.untitledItem;
                   thumbnail = itemData['thumbnail_url'] ?? '';
                   // Status of the deal in this room, not of the listing:
                   // a listing goes back to active when a deal is cancelled.
                   status = itemData['offer_status'] ?? itemData['status'] ?? '';
                 } else {
-                  title = 'ห้องแชท (ไม่พบข้อมูล)';
+                  title = L10n.t.chatNotFound;
                 }
               } catch (e) {
-                title = 'ห้องแชท';
+                title = L10n.t.chat;
               }
             }
             

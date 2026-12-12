@@ -7,6 +7,7 @@ import '../screens/item_detail_screen.dart';
 import '../constants/listing_photo.dart';
 import '../theme/app_theme.dart';
 import 'ui/glass.dart';
+import '../l10n/l10n.dart';
 
 /// The item card used by both the main feed grid (home_screen.dart) and the
 /// student-only listings screen — pulled out once both needed the exact same
@@ -61,8 +62,8 @@ class ListingGridCard extends StatelessWidget {
     } catch (e) {
       if (context.mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('บันทึกรายการโปรดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง'),
+          SnackBar(
+            content: Text(L10n.t.favoriteSaveFailed),
             backgroundColor: AppColors.danger,
             behavior: SnackBarBehavior.floating,
           ),
@@ -98,7 +99,7 @@ class ListingGridCard extends StatelessWidget {
     final thumbnail = item.thumbnailUrl;
 
     final ownerName =
-        item.ownerName.trim().isEmpty ? 'ผู้ใช้งาน' : item.ownerName;
+        item.ownerName.trim().isEmpty ? context.l10n.defaultUserName : item.ownerName;
     final ratingScore = item.ownerRatingScores;
 
     return DecoratedBox(

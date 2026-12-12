@@ -25,6 +25,7 @@ import 'chat_list_screen.dart';
 import 'chat_screen.dart';
 import 'match_screen.dart';
 import 'profile_screen.dart';
+import '../l10n/l10n.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -143,6 +144,10 @@ class _MainLayoutState extends State<MainLayout>
             MaterialPageRoute(builder: (context) => const MatchScreen()));
       case NotificationDestination.myListings:
         _selectTab(1);
+      case NotificationDestination.chatRoom:
+        _selectTab(2);
+        navigator.push(MaterialPageRoute(
+            builder: (context) => ChatScreen(roomId: target.roomId!)));
     }
   }
 
@@ -392,15 +397,15 @@ class _MainLayoutState extends State<MainLayout>
                             Row(
                               children: [
                                 _buildNavItem(Icons.home_outlined,
-                                    Icons.home_rounded, 'หน้าหลัก', 0),
+                                    Icons.home_rounded, context.l10n.navHome, 0),
                                 _buildNavItem(Icons.grid_view_outlined,
-                                    Icons.grid_view_rounded, 'ของฉัน', 1),
+                                    Icons.grid_view_rounded, context.l10n.navMine, 1),
                                 const SizedBox(width: _addGap),
                                 _buildNavItem(Icons.chat_bubble_outline_rounded,
-                                    Icons.chat_bubble_rounded, 'แชท', 2,
+                                    Icons.chat_bubble_rounded, context.l10n.navChat, 2,
                                     isChat: true),
                                 _buildNavItem(Icons.person_outline_rounded,
-                                    Icons.person_rounded, 'โปรไฟล์', 3),
+                                    Icons.person_rounded, context.l10n.navProfile, 3),
                               ],
                             ),
                           ],

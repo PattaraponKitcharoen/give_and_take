@@ -6,7 +6,10 @@ import '../repositories/report_repository.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_sheet.dart';
 import 'ui/primary_button.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
+// Stored (and read by admins) in Thai; shown with optionLabel.
 const _reasons = {
   ReportTarget.listing: [
     'ของผิดกฎหมายหรือต้องห้าม',
@@ -32,11 +35,11 @@ const _reasons = {
   ],
 };
 
-const _titles = {
-  ReportTarget.listing: 'รายงานประกาศนี้',
-  ReportTarget.user: 'รายงานผู้ใช้นี้',
-  ReportTarget.chat: 'รายงานแชทนี้',
-};
+String _title(BuildContext context, ReportTarget type) => switch (type) {
+      ReportTarget.listing => context.l10n.reportListingTitle,
+      ReportTarget.user => context.l10n.reportUserTitle,
+      ReportTarget.chat => context.l10n.reportChatTitle,
+    };
 
 /// Opens the report sheet for a listing, user or chat room.
 void showReportSheet(BuildContext context,
@@ -80,8 +83,8 @@ class _ReportSheetState extends State<_ReportSheet> {
     return BlocConsumer<ReportCubit, ReportState>(
         listener: (context, state) {
           if (state.step == ReportStep.failed) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-                content: Text('ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้ง')));
+            ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+                content: Text(context.l10n.reportSendFailed)));
           }
         },
         builder: (context, state) {
@@ -93,15 +96,15 @@ class _ReportSheetState extends State<_ReportSheet> {
                     child: Center(child: CircularProgressIndicator())),
               );
             case ReportStep.alreadyReported:
-              return _done('คุณรายงานไปแล้ว',
-                  'ทีมงานกำลังตรวจสอบ จะแจ้งให้ทราบเมื่อตรวจสอบเสร็จ');
+              return _done(context.l10n.reportAlreadyTitle,
+                  context.l10n.reportAlreadyBody);
             case ReportStep.sent:
-              return _done('ส่งรายงานแล้ว',
-                  'ขอบคุณที่ช่วยให้ Give & Take ปลอดภัยขึ้น ทีมงานจะตรวจสอบและแจ้งให้ทราบ');
+              return _done(context.l10n.reportSentTitle,
+                  context.l10n.reportSentBody);
             default:
               return SheetFrame(
-                title: _titles[widget.type]!,
-                subtitle: 'ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
+                title: _title(context, widget.type),
+                subtitle: context.l10n.reportAnonymous,
                 child: Padding(
                   padding:
                       const EdgeInsets.symmetric(horizontal: AppSpace.xl),
@@ -130,7 +133,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                 RadioListTile<String>(
                   value: r,
                   enabled: !submitting,
-                  title: Text(r, style: AppText.body),
+                  title: Text(optionLabel(context, r), style: AppText.body),
                   dense: true,
                   contentPadding: EdgeInsets.zero,
                   activeColor: AppColors.primary,
@@ -145,8 +148,8 @@ class _ReportSheetState extends State<_ReportSheet> {
           maxLines: 3,
           minLines: 1,
           enabled: !submitting,
-          decoration: const InputDecoration(
-              hintText: 'รายละเอียดเพิ่มเติม (ไม่บังคับ)'),
+          decoration: InputDecoration(
+              hintText: context.l10n.reportDetailHint),
         ),
         const SizedBox(height: 8),
         SizedBox(
@@ -159,7 +162,7 @@ class _ReportSheetState extends State<_ReportSheet> {
                 : () => context
                     .read<ReportCubit>()
                     .submit(_reason!, _detail.text),
-            child: const Text('ส่งรายงาน'),
+            child: Text(context.l10n.sendReport),
           ),
         ),
       ],
@@ -190,7 +193,7 @@ class _ReportSheetState extends State<_ReportSheet> {
               foregroundColor: AppColors.ink,
               side: const BorderSide(color: AppColors.hairline),
             ),
-            child: const Text('ปิด'),
+            child: Text(context.l10n.close),
           ),
         ),
       ],

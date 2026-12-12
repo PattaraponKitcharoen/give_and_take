@@ -4,6 +4,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import '../constants/feature_flags.dart';
 import '../constants/firebase_config.dart';
+import '../l10n/l10n.dart';
 
 class AuthRepository {
   final FirebaseAuth _firebaseAuth;
@@ -53,7 +54,7 @@ class AuthRepository {
     }
     final idToken = account.authentication.idToken;
     if (idToken == null) {
-      throw Exception('ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google');
+      throw Exception(L10n.t.noGoogleCredential);
     }
     return _firebaseAuth
         .signInWithCredential(GoogleAuthProvider.credential(idToken: idToken));
@@ -170,7 +171,7 @@ class AuthRepository {
       }
       final idToken = account.authentication.idToken;
       if (idToken == null) {
-        throw Exception('ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google');
+        throw Exception(L10n.t.noGoogleCredential);
       }
       credential = GoogleAuthProvider.credential(idToken: idToken);
     }
@@ -219,11 +220,11 @@ class AuthRepository {
       }
     } on FirebaseAuthException catch (e) {
       if (e.code == 'too-many-requests') {
-        throw 'ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่';
+        throw L10n.t.emailTooOften;
       }
-      throw 'เกิดข้อผิดพลาด: ${e.message}';
+      throw L10n.t.errorWithDetail(e.message ?? e.code);
     } catch (e) {
-      throw 'เกิดข้อผิดพลาด: $e';
+      throw L10n.t.errorWithDetail('$e');
     }
   }
 

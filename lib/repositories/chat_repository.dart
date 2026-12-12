@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 import '../models/message_model.dart';
 import '../models/chat_room_model.dart';
+import '../l10n/l10n.dart';
 
 class ChatRepository {
   final FirebaseFirestore _firestore;
@@ -77,11 +78,11 @@ class ChatRepository {
       await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์ส่งข้อความ');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการส่งข้อความ: $e');
+      throw Exception(L10n.t.sendMessageFailed);
     }
   }
 
@@ -108,11 +109,11 @@ class ChatRepository {
       await batch.commit();
     } on FirebaseException catch (e) {
       if (e.code == 'permission-denied') {
-        throw Exception('ไม่มีสิทธิ์ส่งข้อความระบบ');
+        throw Exception(L10n.t.noPermission);
       }
-      throw Exception('เกิดข้อผิดพลาดจากระบบ: ${e.message}');
+      throw Exception(L10n.t.errorWithDetail(e.message ?? e.code));
     } catch (e) {
-      throw Exception('เกิดข้อผิดพลาดในการส่งข้อความระบบ: $e');
+      throw Exception(L10n.t.sendMessageFailed);
     }
   }
 
@@ -232,20 +233,20 @@ class ChatRepository {
   }
 
   Future<String> getChatRoomName(String? offerId) async {
-    if (offerId == null || offerId.isEmpty) return 'การแลกเปลี่ยน';
+    if (offerId == null || offerId.isEmpty) return L10n.t.trade;
     try {
       final offerDoc = await _firestore.collection('offers').doc(offerId).get();
-      if (!offerDoc.exists) return 'การแลกเปลี่ยน';
+      if (!offerDoc.exists) return L10n.t.trade;
 
       final targetItemId = offerDoc.data()?['target_listing_id'];
-      if (targetItemId == null) return 'การแลกเปลี่ยน';
+      if (targetItemId == null) return L10n.t.trade;
 
       final itemDoc = await _firestore.collection('listings').doc(targetItemId).get();
-      if (!itemDoc.exists) return 'สิ่งของถูกลบไปแล้ว';
+      if (!itemDoc.exists) return L10n.t.itemDeleted;
 
-      return itemDoc.data()?['title'] ?? 'การแลกเปลี่ยนสิ่งของ';
+      return itemDoc.data()?['title'] ?? L10n.t.trade;
     } catch (e) {
-      return 'การแลกเปลี่ยน';
+      return L10n.t.trade;
     }
   }
 

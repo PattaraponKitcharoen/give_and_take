@@ -10,6 +10,8 @@ import '../models/listing_model.dart';
 import '../widgets/multi_image_picker.dart';
 import '../widgets/ui/primary_button.dart';
 import '../theme/app_theme.dart';
+import '../l10n/l10n.dart';
+import '../l10n/option_labels.dart';
 
 class EditListingScreen extends StatelessWidget {
   final ListingModel itemData;
@@ -129,8 +131,10 @@ class _EditListingViewState extends State<_EditListingView> {
     });
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(here != null
-          ? 'ย้ายจุดรับของเป็น ${here.displayName.isNotEmpty ? here.displayName : 'ตำแหน่งปัจจุบัน'} แล้ว กดบันทึกเพื่อยืนยัน'
-          : 'หาตำแหน่งไม่สำเร็จ ตรวจสอบว่าเปิด GPS และอนุญาตการเข้าถึงตำแหน่ง'),
+          ? context.l10n.pickupMoved(here.displayName.isNotEmpty
+              ? here.displayName
+              : context.l10n.currentLocation)
+          : context.l10n.locationFailedCheckGps),
       behavior: SnackBarBehavior.floating,
     ));
   }
@@ -165,14 +169,14 @@ class _EditListingViewState extends State<_EditListingView> {
           FocusScope.of(context).unfocus(), // พับคีย์บอร์ดเมื่อกดพื้นที่ว่าง
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('แก้ไขสิ่งของ'),
+          title: Text(context.l10n.editItem),
           centerTitle: true,
         ),
         body: BlocListener<EditListingCubit, EditListingState>(
           listener: (context, state) {
             if (state is EditListingSuccess) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: const Text('บันทึกข้อมูลเรียบร้อย'),
+                content: Text(context.l10n.savedSuccess),
                 behavior: SnackBarBehavior.floating, // สั่งให้ลอยทับ UI
                 margin: const EdgeInsets.only(
                     bottom: 20,
@@ -185,7 +189,7 @@ class _EditListingViewState extends State<_EditListingView> {
               Navigator.pop(context);
             } else if (state is EditListingError) {
               ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                content: Text('เกิดข้อผิดพลาด: ${state.message}'),
+                content: Text(context.l10n.errorWithDetail(state.message)),
                 behavior: SnackBarBehavior.floating,
                 margin: const EdgeInsets.only(bottom: 20, left: 20, right: 20),
                 backgroundColor: AppColors.danger,
@@ -198,7 +202,7 @@ class _EditListingViewState extends State<_EditListingView> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // 🟢 SECTION: จัดการรูปภาพ
-                Text('รูปภาพ',
+                Text(context.l10n.photos,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 12),
@@ -210,7 +214,7 @@ class _EditListingViewState extends State<_EditListingView> {
                 const SizedBox(height: 24),
 
                 // 🟢 SECTION: ข้อมูลพื้นฐาน
-                Text('ชื่อสิ่งของ',
+                Text(context.l10n.itemName,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
@@ -221,7 +225,7 @@ class _EditListingViewState extends State<_EditListingView> {
                 ),
                 const SizedBox(height: 20),
 
-                Text('รายละเอียด',
+                Text(context.l10n.details,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
@@ -234,7 +238,7 @@ class _EditListingViewState extends State<_EditListingView> {
                 const SizedBox(height: 20),
 
                 // 🟢 SECTION: หมวดหมู่และสภาพ
-                Text('หมวดหมู่ (Category)',
+                Text(context.l10n.category,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
@@ -255,7 +259,7 @@ class _EditListingViewState extends State<_EditListingView> {
                       dropdownColor: AppColors.surface,
                       items: _categories.map((String cat) {
                         return DropdownMenuItem<String>(
-                            value: cat, child: Text(cat, style: AppText.body));
+                            value: cat, child: Text(optionLabel(context, cat), style: AppText.body));
                       }).toList(),
                       onChanged: (newValue) {
                         if (newValue != null) {
@@ -267,7 +271,7 @@ class _EditListingViewState extends State<_EditListingView> {
                 ),
                 const SizedBox(height: 20),
 
-                Text('สภาพสิ่งของ',
+                Text(context.l10n.condition,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
@@ -277,7 +281,7 @@ class _EditListingViewState extends State<_EditListingView> {
                   children: _conditions.map((condition) {
                     bool isSelected = _selectedCondition == condition;
                     return ChoiceChip(
-                      label: Text(condition),
+                      label: Text(optionLabel(context, condition)),
                       selected: isSelected,
                       onSelected: (selected) {
                         if (selected) {
@@ -304,7 +308,7 @@ class _EditListingViewState extends State<_EditListingView> {
                 const SizedBox(height: 20),
 
                 // 🟢 SECTION: ราคา
-                Text('ราคาประเมิน (Coins)',
+                Text(context.l10n.estimatedValueCoins,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
@@ -318,14 +322,14 @@ class _EditListingViewState extends State<_EditListingView> {
                 ),
                 const SizedBox(height: 20),
 
-                Text('จุดรับของ',
+                Text(context.l10n.pickupLocation,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
                 PickupLocationTile(
                   location: _pickup,
                   loading: _locating,
-                  actionLabel: 'ย้ายมาที่\nตำแหน่งปัจจุบัน',
+                  actionLabel: context.l10n.moveToCurrentLocation,
                   onUseCurrent: _moveToCurrentLocation,
                 ),
                 const SizedBox(height: 40),
@@ -337,7 +341,7 @@ class _EditListingViewState extends State<_EditListingView> {
                       onPressed: _updateListing,
                       isLoading: isSubmitting,
                       height: 56,
-                      child: const Text('บันทึกการแก้ไข'),
+                      child: Text(context.l10n.saveChanges),
                     );
                   },
                 ),

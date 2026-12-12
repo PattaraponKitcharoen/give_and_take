@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
 import 'ui/app_dialog.dart';
+import '../l10n/l10n.dart';
 
 class RatingReviewDialog extends StatefulWidget {
   final Function(int, String) onSubmit;
@@ -25,8 +26,8 @@ class _RatingReviewDialogState extends State<RatingReviewDialog> {
     return AppDialog(
       icon: Icons.star_rounded,
       color: AppColors.gold,
-      title: 'ให้คะแนนการแลกเปลี่ยน',
-      message: 'ความประทับใจต่อคู่แลกเปลี่ยนในดีลนี้',
+      title: context.l10n.rateTradeTitle,
+      message: context.l10n.rateTradeMessage,
       body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -57,20 +58,20 @@ class _RatingReviewDialogState extends State<RatingReviewDialog> {
               controller: commentController,
               maxLines: 3,
               style: AppText.body,
-              decoration: const InputDecoration(
-                  hintText: 'เขียนรีวิวสั้นๆ (ไม่บังคับ)',
+              decoration: InputDecoration(
+                  hintText: context.l10n.reviewHint,
                   fillColor: AppColors.surfaceMuted)),
         ],
       ),
       actions: [
         AppDialogButton.primary(
-            label: 'ส่งคะแนน',
+            label: context.l10n.submitRating,
             onPressed: () {
               Navigator.pop(context);
               widget.onSubmit(selectedRating, commentController.text.trim());
             }),
         AppDialogButton.secondary(
-            label: 'ไว้ทีหลัง', onPressed: () => Navigator.pop(context)),
+            label: context.l10n.later, onPressed: () => Navigator.pop(context)),
       ],
     );
   }

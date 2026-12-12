@@ -4,6 +4,7 @@ import 'package:firebase_storage/firebase_storage.dart';
 import '../models/place_location.dart';
 import '../models/public_profile.dart';
 import '../models/user_model.dart';
+import '../l10n/l10n.dart';
 
 class UserRepository {
   final FirebaseFirestore _firestore;
@@ -105,6 +106,20 @@ class UserRepository {
   /// Turns one kind of push on or off ([kind] = 'offers' or 'matches').
   /// Stored in users.notification_prefs; Cloud Functions skip the push
   /// when the value is false.
+  /// The account's app language ('th' or 'en'), null if never set.
+  Future<String?> getLanguage(String uid) async {
+    final snap = await _firestore.collection('users').doc(uid).get();
+    final v = snap.data()?['language'];
+    return v is String ? v : null;
+  }
+
+  Future<void> setLanguage(String uid, String code) async {
+    await _firestore.collection('users').doc(uid).update({
+      'language': code,
+      'updated_at': FieldValue.serverTimestamp(),
+    });
+  }
+
   Future<void> setNotificationPref(String uid, String kind, bool on) async {
     await _firestore.collection('users').doc(uid).update({
       'notification_prefs.$kind': on,
@@ -186,7 +201,7 @@ class UserRepository {
         final String reviewerId = data['reviewer_id'] ?? '';
         final String transactionId = data['transaction_id'] ?? '';
 
-        String name = 'ผู้ใช้งาน';
+        String name = L10n.t.defaultUserName;
         String img = '';
         Map<String, dynamic>? myItemData;
         Map<String, dynamic>? theirItemData;
@@ -198,7 +213,7 @@ class UserRepository {
               .get();
           if (userDoc.exists) {
             final uData = userDoc.data()!;
-            name = uData['name'] ?? 'ผู้ใช้งาน';
+            name = uData['name'] ?? L10n.t.defaultUserName;
             img = uData['profile_img_url'] ?? '';
           }
         }

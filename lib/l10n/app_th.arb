@@ -1,0 +1,988 @@
+{
+  "@@locale": "th",
+  "about": "เกี่ยวกับ",
+  "aboutThisItem": "รายละเอียดสิ่งของ",
+  "academicLevelHint": "เลือกชั้นปีหรือระดับการศึกษา",
+  "academicLevelLabel": "ชั้นปี",
+  "acceptAndCreate": "ยอมรับและสร้างบัญชี",
+  "acceptOffer": "ยอมรับข้อเสนอ",
+  "acceptOfferFailed": "เกิดข้อผิดพลาดในการรับข้อเสนอ กรุณาลองใหม่อีกครั้ง",
+  "acceptTermsFirst": "กรุณายอมรับเงื่อนไขและข้อตกลงการใช้งาน",
+  "account": "บัญชี",
+  "accountBannedPermanent": "บัญชีนี้ถูกระงับการใช้งานถาวร หากคิดว่าเป็นความผิดพลาด กรุณาติดต่อผู้ดูแลระบบ",
+  "accountDeleted": "ลบบัญชีเรียบร้อยแล้ว",
+  "accountNotCreatedTerms": "ยังไม่ได้สร้างบัญชี ต้องยอมรับข้อตกลงก่อนจึงจะใช้งานได้",
+  "accountSuspended": "บัญชีของคุณถูกระงับ",
+  "activeNegotiations": "ดีลที่กำลังคุย",
+  "activeTradesBlockDelete": "คุณยังมีการแลกที่ตกลงแล้วแต่ยังไม่เสร็จ กรุณาส่งมอบหรือยกเลิกให้เรียบร้อยก่อนลบบัญชี",
+  "activeTradesBlockDeleteCount": "คุณยังมีการแลกที่ตกลงแล้วแต่ยังไม่เสร็จ {count} รายการ กรุณาส่งมอบหรือยกเลิกให้เรียบร้อยก่อนลบบัญชี",
+  "@activeTradesBlockDeleteCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "add": "เพิ่ม",
+  "addCoins": "แถมคอยน์",
+  "addFailedRetry": "เพิ่มไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "addItem": "ลงของ",
+  "addItemPhoto": "เพิ่มรูปสินค้า",
+  "addPhotoFirst": "กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป",
+  "addPhotoForAi": "เพิ่มรูปเพื่อให้ AI ช่วยกรอกข้อมูล",
+  "addWishEmpty": "เพิ่มสิ่งที่อยากได้ แล้วระบบจะหาคู่แลกให้",
+  "aiEstimateFailed": "ผู้ช่วย AI ประเมินไม่สำเร็จ กรุณาลองใหม่",
+  "aiFilled": "AI กรอกข้อมูลให้แล้ว ตรวจสอบและแก้ไขได้ก่อนโพสต์",
+  "aiHelpFill": "ให้ AI ช่วยกรอกข้อมูลและประเมินมูลค่า",
+  "aiNoEstimate": "AI ประเมินมูลค่าไม่ได้",
+  "aiSuggests": "AI แนะนำ {coins} คอยน์ (ช่วง {min}–{max})",
+  "@aiSuggests": {
+    "placeholders": {
+      "coins": {
+        "type": "int"
+      },
+      "min": {
+        "type": "int"
+      },
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "aiWorking": "AI กำลังดูรูปและประเมินมูลค่า… อาจใช้เวลาสักครู่",
+  "allChatsRead": "อ่านครบทุกแชตแล้ว",
+  "allNotificationsRead": "อ่านการแจ้งเตือนทั้งหมดแล้ว",
+  "alreadyReviewed": "คุณได้รีวิวดีลนี้แล้ว",
+  "alwaysSentNote": "ผลการรายงานและการแจ้งเตือนเกี่ยวกับบัญชีจะส่งถึงคุณเสมอ",
+  "and": " และ ",
+  "andTheyWant": "\nและเขาก็อยากได้ ",
+  "androidNotifPath": "เปิดได้ที่ การตั้งค่าเครื่อง › แอป › Give & Take › การแจ้งเตือน",
+  "appVersion": "Give & Take · เวอร์ชัน {version}",
+  "@appVersion": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "appleUserFallback": "ผู้ใช้ Apple",
+  "approxLocationNote": "คนอื่นจะเห็นเป็นระยะโดยประมาณ (~1 กม.) ไม่เห็นตำแหน่งจริง",
+  "askCoins": "ขอคอยน์เพิ่ม",
+  "balanceTrade": "ปรับสมดุลการแลก",
+  "bannedByAdmin": "ถูกระงับโดยผู้ดูแลระบบ",
+  "bannerMatchChip": "แมตช์",
+  "bannerMatchHeadline": "แลกตามความต้องการ\nบอกสิ่งที่อยากได้ เราหาคู่แลกให้",
+  "bannerStudentChip": "นักศึกษา",
+  "bannerStudentHeadline": "ตลาดนักศึกษา\nแลกเปลี่ยนกับเพื่อนนักศึกษาเท่านั้น",
+  "bioHint": "เล่าเกี่ยวกับตัวคุณ หรือของที่อยากแลก",
+  "bioLabel": "แนะนำตัว",
+  "camera": "กล้อง",
+  "cancel": "ยกเลิก",
+  "cancelDeal": "ยกเลิกดีลนี้",
+  "cancelTradeFailed": "ยกเลิกการแลกเปลี่ยนไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "cannotAcceptOffer": "ไม่สามารถรับข้อเสนอนี้ได้",
+  "catBooks": "หนังสือ & เครื่องเขียน",
+  "catFashion": "แฟชั่น & เครื่องแต่งกาย",
+  "catGames": "เกม & ของเล่น",
+  "catGeneral": "ทั่วไป",
+  "catHealth": "สุขภาพ & ความงาม",
+  "catHome": "ของใช้ในบ้าน & เฟอร์นิเจอร์",
+  "catIt": "อุปกรณ์ไอที & แก็ดเจ็ต",
+  "catMusic": "ดนตรี & ศิลปะ",
+  "catOther": "อื่นๆ",
+  "catPets": "อุปกรณ์สัตว์เลี้ยง",
+  "catSports": "กีฬา & กิจกรรมกลางแจ้ง",
+  "catVehicles": "ยานพาหนะ & อะไหล่",
+  "catWishlist": "รายการโปรด",
+  "categories": "หมวดหมู่",
+  "category": "หมวดหมู่",
+  "changePassword": "เปลี่ยนรหัสผ่าน",
+  "changePasswordSubtitle": "ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมล",
+  "changedMindReason": "เปลี่ยนใจไม่แลกแล้ว",
+  "chat": "ห้องแชท",
+  "chatNotFound": "ห้องแชท (ไม่พบข้อมูล)",
+  "chatPartner": "คู่สนทนา",
+  "chatRead": "อ่านแล้ว",
+  "chooseCategories": "เลือกหมวดหมู่",
+  "chooseCategory": "เลือกหมวดหมู่",
+  "chooseCategoryFirst": "กรุณาเลือกหมวดหมู่",
+  "chooseConditionFirst": "กรุณาเลือกสภาพสินค้า",
+  "chooseManyCategories": "เลือกได้มากกว่า 1 หมวด",
+  "close": "ปิด",
+  "closeSearch": "ปิดการค้นหา",
+  "coinEntry": "รายการคอยน์",
+  "coinEscrowLock": "กันคอยน์เข้ากองกลาง",
+  "coinHistory": "ประวัติคอยน์",
+  "coinReceived": "ได้รับคอยน์",
+  "coinRefund": "คืนคอยน์",
+  "coinValue": "มูลค่าคอยน์",
+  "coinsCount": "{n} คอยน์",
+  "@coinsCount": {
+    "placeholders": {
+      "n": {
+        "type": "String"
+      }
+    }
+  },
+  "coinsUnit": "คอยน์",
+  "condGood": "มือสองสภาพดี",
+  "condLikeNew": "มือสองสภาพนางฟ้า",
+  "condNew": "มือหนึ่ง",
+  "condWorn": "มือสองเสียหายเล็กน้อย",
+  "condition": "สภาพ",
+  "conditionTip": "การระบุสภาพตามจริงจะช่วยให้การแลกเปลี่ยนเป็นไปอย่างราบรื่น",
+  "conditionUnknown": "ไม่ระบุสภาพ",
+  "confidenceHigh": "มั่นใจสูง",
+  "confidenceLow": "มั่นใจต่ำ ควรตรวจสอบ",
+  "confidenceMedium": "มั่นใจปานกลาง",
+  "confirm": "ยืนยัน",
+  "confirmAppleDelete": "ยืนยันด้วย Apple และลบบัญชี",
+  "confirmGoogleDelete": "ยืนยันด้วย Google และลบบัญชี",
+  "confirmPasswordLabel": "ยืนยันรหัสผ่าน",
+  "confirmStartChat": "ยืนยันและเริ่มแชต",
+  "contactTeam": "ติดต่อทีมงาน",
+  "continueWithApple": "ดำเนินการต่อด้วย Apple",
+  "continueWithGoogle": "ดำเนินการต่อด้วย Google",
+  "counter": "ต่อรอง",
+  "counterOfferFailed": "ยื่นข้อเสนอต่อรองไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "counterOfferSubtitle": "ปรับเปลี่ยนข้อเสนอของคุณ",
+  "counterOfferTitle": "ต่อรองข้อเสนอ",
+  "counterSent": "ส่งข้อเสนอต่อรองเรียบร้อยแล้ว",
+  "cover": "ปก",
+  "coverPhoto": "รูปหน้าปก",
+  "createAccount": "สร้างบัญชี",
+  "createAccountSubtitle": "เข้าร่วมตลาดแลกของ แลกสิ่งที่คุณมี",
+  "createOfferFailed": "สร้างข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "cropPhoto": "ครอปรูปภาพ",
+  "cropProfilePhoto": "ครอบตัดรูปโปรไฟล์",
+  "currentLocation": "ตำแหน่งปัจจุบัน",
+  "currentPassword": "รหัสผ่านปัจจุบัน",
+  "daysAgo": "{n} วันที่แล้ว",
+  "@daysAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "dealAgreed": "ตกลงแลกเปลี่ยนแล้ว",
+  "dealStatusInvalid": "สถานะดีลไม่ถูกต้อง",
+  "dealUpdated": "มีการอัปเดตใหม่ในดีลนี้",
+  "decline": "ไม่ยอมรับ",
+  "defaultUserName": "ผู้ใช้งาน",
+  "delCoins": "คอยน์คงเหลือทั้งหมด",
+  "delListings": "ประกาศที่ยังไม่ได้แลก พร้อมรูปภาพ",
+  "delOffers": "ข้อเสนอที่ยังรอตอบ (ระบบจะยกเลิกและแจ้งอีกฝ่ายในแชท)",
+  "delPersonal": "ข้อมูลส่วนตัว: ชื่อ อีเมล เบอร์โทร รูปโปรไฟล์ และข้อมูลแนะนำตัว",
+  "delWants": "สิ่งที่อยากได้ และคู่แลกที่ระบบจับให้",
+  "delete": "ลบ",
+  "deleteAccount": "ลบบัญชี",
+  "deleteAccountFailed": "ลบบัญชีไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "deleteChat": "ลบแชต",
+  "deleteChatFailed": "ไม่สามารถลบห้องสนทนานี้ได้",
+  "deleteChatMessage": "ข้อความทั้งหมดในห้องนี้จะหายไป และกู้คืนไม่ได้",
+  "deleteChatTitle": "ลบห้องแชตนี้?",
+  "deleteConfirmWord": "ลบบัญชี",
+  "deleteDraft": "ลบแบบร่าง",
+  "deleteDraftMessage": "แบบร่างและรูปในแบบร่างนี้จะถูกลบออกจากเครื่อง",
+  "deleteDraftTitle": "ลบแบบร่างนี้?",
+  "deleteFailedRetry": "ลบไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "deleteIrreversible": "การลบบัญชีย้อนกลับไม่ได้",
+  "deleteItem": "ลบสิ่งของ",
+  "deleteItemMessage": "ข้อเสนอที่เกี่ยวข้องทั้งหมดจะถูกยกเลิกด้วย และกู้คืนไม่ได้",
+  "deleteItemTitle": "ลบสิ่งของชิ้นนี้?",
+  "deleteNotes": "ถ้ามีการแลกที่ตกลงแล้วแต่ยังไม่ส่งมอบ ต้องส่งมอบหรือยกเลิกให้เรียบร้อยก่อน\nหากสมัครใหม่ด้วยอีเมลเดิม จะไม่ได้รับคอยน์เริ่มต้นอีก",
+  "deletePermanently": "ลบบัญชีถาวร",
+  "deletedItem": "สิ่งของที่ถูกลบแล้ว",
+  "deletedShort": "ถูกลบไปแล้ว",
+  "describeItemHint": "อธิบายสิ่งของของคุณ เช่น แบรนด์, อายุการใช้งาน, ตำหนิ...",
+  "details": "รายละเอียด",
+  "deviceNotifications": "การแจ้งเตือนของเครื่อง",
+  "directTradeNoCoins": "ใช้สิ่งของแลกเปลี่ยนกันโดยตรง ไม่มีการใช้คอยน์",
+  "discard": "ลบทิ้ง",
+  "discardChanges": "ไม่บันทึกการแก้ไข",
+  "displayNameLabel": "ชื่อที่แสดง",
+  "distanceKm": "~{km} กม.",
+  "@distanceKm": {
+    "placeholders": {
+      "km": {
+        "type": "String"
+      }
+    }
+  },
+  "distanceUnder1": "< 1 กม.",
+  "done": "ตกลง",
+  "draft": "แบบร่าง",
+  "draftSaveFailed": "บันทึกแบบร่างไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "draftSaved": "บันทึกแบบร่างแล้ว ดูได้ที่ ของฉัน > แบบร่าง",
+  "draftWithCount": "แบบร่าง ({n})",
+  "@draftWithCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "editItem": "แก้ไขสิ่งของ",
+  "editProfile": "แก้ไขโปรไฟล์",
+  "editProfileSubtitle": "ชื่อ รูป แนะนำตัว เบอร์โทร",
+  "email": "อีเมล",
+  "emailAddress": "อีเมล",
+  "emailHint": "email@example.com",
+  "emailInUse": "อีเมลนี้ถูกใช้งานในระบบแล้ว",
+  "emailLabel": "อีเมล",
+  "emailTooOften": "ส่งอีเมลบ่อยเกินไป กรุณารอสักครู่",
+  "emailUsesOtherMethod": "อีเมลนี้สมัครไว้ด้วยวิธีอื่น กรุณาเข้าสู่ระบบด้วยวิธีที่เคยใช้",
+  "enterOtherCode": "กรอกรหัสของอีกฝ่าย",
+  "errorNewline": "เกิดข้อผิดพลาด:\n{detail}",
+  "@errorNewline": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWithDetail": "เกิดข้อผิดพลาด: {detail}",
+  "@errorWithDetail": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "errorWithDetailShort": "เกิดข้อผิดพลาด: {detail}",
+  "@errorWithDetailShort": {
+    "placeholders": {
+      "detail": {
+        "type": "String"
+      }
+    }
+  },
+  "escrowNotFound": "ไม่พบข้อมูลสัญญากองกลาง",
+  "estimatedValue": "มูลค่าประเมิน",
+  "estimatedValueCoins": "ราคาประเมิน (คอยน์)",
+  "estimatedValueHint": "ช่วยให้ผู้อื่นคำนวณการใช้คอยน์เพื่อชดเชยส่วนต่างได้",
+  "facDentistry": "ทันตแพทยศาสตร์",
+  "facEngineering": "วิศวกรรมศาสตร์",
+  "facLiberalArts": "ศิลปศาสตร์",
+  "facManagement": "วิทยาการจัดการ",
+  "facMedicine": "แพทยศาสตร์",
+  "facNaturalResources": "ทรัพยากรธรรมชาติ",
+  "facNursing": "พยาบาลศาสตร์",
+  "facPharmacy": "เภสัชศาสตร์",
+  "facScience": "วิทยาศาสตร์",
+  "facultyHint": "เลือกคณะของคุณ",
+  "facultyLabel": "คณะ",
+  "faq": "คำถามที่พบบ่อย",
+  "faq1A": "คอยน์เสมือนในแอพ ไม่ใช่เงินจริง ใช้ชดเชยส่วนต่างเวลามูลค่าของสองฝั่งไม่เท่ากัน",
+  "faq1Q": "คอยน์คืออะไร",
+  "faq2A": "ถ้ายกเลิกก่อนยืนยันการรับของ คอยน์ที่กันไว้จะคืนให้เจ้าของเดิมเต็มจำนวน",
+  "faq2Q": "ถ้ายกเลิกดีลกลางทาง คอยน์จะเป็นยังไง",
+  "faq3A": "ของที่อยู่ระหว่างแลกเปลี่ยนจะถูกล็อกไว้จนกว่าดีลจะจบหรือถูกยกเลิก",
+  "faq3Q": "ทำไมแก้ไขหรือลบของบางชิ้นไม่ได้",
+  "faq4A": "ระบุคณะและชั้นปีในหน้าแก้ไขโปรไฟล์ แล้วจะเห็นตลาดนักศึกษาและได้ป้ายหมวกบนโปรไฟล์",
+  "faq4Q": "ป้ายนักศึกษาได้มายังไง",
+  "favoriteSaveFailed": "บันทึกรายการโปรดไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "fetchError": "เกิดข้อผิดพลาดในการดึงข้อมูล",
+  "fillAllFields": "กรุณากรอกข้อมูลให้ครบทุกช่อง",
+  "fillAllInfo": "กรุณากรอกข้อมูลให้ครบถ้วน",
+  "fillEmailPassword": "กรุณากรอกอีเมลและรหัสผ่านให้ครบถ้วน",
+  "filterAccepted": "ตอบรับแล้ว",
+  "filterActiveTrades": "กำลังแลก",
+  "filterAll": "ทั้งหมด",
+  "filterCancelled": "ยกเลิกแล้ว",
+  "filterCompleted": "สำเร็จแล้ว",
+  "filterPending": "รอตอบ",
+  "filterRejected": "ถูกปฏิเสธ",
+  "filterUnread": "ยังไม่อ่าน",
+  "firstLoginTermsIntro": "นี่เป็นการเข้าใช้งานครั้งแรกของบัญชีนี้ กรุณาอ่านข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวให้จบ ก่อนกดยอมรับเพื่อสร้างบัญชี",
+  "forItem": "สำหรับสิ่งของ: {item}",
+  "@forItem": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "forgotPassword": "ลืมรหัสผ่าน?",
+  "foundMatches": "เจอ {n} แมตช์",
+  "@foundMatches": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fromReviews": "จาก {n} รีวิว",
+  "@fromReviews": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "fullNameHint": "ชื่อของคุณ",
+  "fullNameLabel": "ชื่อ",
+  "gallery": "คลังภาพ",
+  "getStarted": "เริ่มเลย",
+  "giveCoins": "แถมคอยน์",
+  "gpsOff": "กรุณาเปิดบริการตำแหน่ง (GPS) ในเครื่องของคุณ",
+  "handoverMessage": "ขอรหัส 6 หลักจากอีกฝ่ายตอนได้รับของแล้ว",
+  "handoverTitle": "ยืนยันการรับของ",
+  "haveAccount": "มีบัญชีอยู่แล้ว? ",
+  "help": "ช่วยเหลือ",
+  "hiddenWhileBanned": "ซ่อนไว้ระหว่างที่บัญชีของคุณถูกระงับ",
+  "hoursAgo": "{n} ชม.ที่แล้ว",
+  "@hoursAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "iAgreeTo": "ฉันยอมรับ",
+  "inTradeLocked": "อยู่ระหว่างแลกเปลี่ยน แก้ไขหรือลบไม่ได้",
+  "inTradeNow": "กำลังแลกเปลี่ยนอยู่",
+  "invalidEmail": "รูปแบบอีเมลไม่ถูกต้อง",
+  "itemDeleted": "สิ่งของถูกลบไปแล้ว",
+  "itemDeletedOffersCancelled": "ลบสิ่งของและยกเลิกข้อเสนอที่เกี่ยวข้องเรียบร้อย",
+  "itemDetails": "รายละเอียดสิ่งของ",
+  "itemForItem": "แลกของต่อของ",
+  "itemInTradeMessage": "คุณมีข้อเสนอกับสินค้าชิ้นนี้ที่ยังไม่จบ ดูความคืบหน้าได้ในห้องแชต",
+  "itemInTradeTitle": "สินค้านี้กำลังแลกเปลี่ยนอยู่",
+  "itemName": "ชื่อสิ่งของ",
+  "itemUnavailable": "สิ่งของนี้ไม่พร้อมแลก",
+  "itemsCount": "{n} ชิ้น",
+  "@itemsCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "itemsOnly": "แลกของเท่านั้น",
+  "justNow": "เมื่อสักครู่",
+  "keepAsDraftMessage": "ของชิ้นนี้ยังไม่ได้โพสต์ เก็บเป็นแบบร่างไว้แล้วกลับมาโพสต์ทีหลังได้ หรือจะลบทิ้งก็ได้",
+  "keepAsDraftTitle": "เก็บเป็นแบบร่างไว้ไหม?",
+  "keepEditing": "แก้ต่อ",
+  "keptChats": "แชท รีวิว และประวัติการแลกที่อีกฝ่ายยังต้องใช้ โดยจะแสดงชื่อคุณเป็น \"ผู้ใช้ที่ลบบัญชีแล้ว\"",
+  "language": "ภาษา",
+  "lastEdited": "แก้ไขล่าสุด {date}",
+  "@lastEdited": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "later": "ไว้ทีหลัง",
+  "loadError": "เกิดข้อผิดพลาดในการโหลดข้อมูล",
+  "loadFailedRetry": "โหลดข้อมูลไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "loadingDeal": "กำลังโหลดข้อมูลดีล…",
+  "locationDenied": "ไม่สามารถอัปเดตได้เนื่องจากคุณปฏิเสธการเข้าถึงตำแหน่ง",
+  "locationDeniedForever": "การเข้าถึงตำแหน่งถูกปฏิเสธถาวร กรุณาไปเปิดในการตั้งค่าของเครื่อง",
+  "locationFailed": "หาตำแหน่งไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "locationFailedCheckGps": "หาตำแหน่งไม่สำเร็จ ตรวจสอบว่าเปิด GPS และอนุญาตการเข้าถึงตำแหน่ง",
+  "login": "เข้าสู่ระบบ",
+  "loginFailed": "เกิดข้อผิดพลาดในการเข้าสู่ระบบ",
+  "logout": "ออกจากระบบ",
+  "logoutConfirmMessage": "ออกจากบัญชีนี้บนเครื่องนี้ เข้าสู่ระบบใหม่ได้ทุกเมื่อ",
+  "logoutConfirmTitle": "ออกจากระบบ?",
+  "makeOffer": "ยื่นข้อเสนอ",
+  "makeOfferSubtitle": "เสนอการแลกที่ยุติธรรมสำหรับสิ่งของนี้",
+  "manageReview": "จัดการคะแนน/รีวิว",
+  "markAllRead": "อ่านทั้งหมด",
+  "matchesFound": "แมตช์ที่เจอ",
+  "matchesYourWish": "ตรงกับที่คุณอยากได้ ",
+  "matchingOn": "กำลังหาคู่แลกให้อยู่",
+  "matchingOnHint": "เจอคนที่มีของที่คุณอยากได้ และอยากได้ของของคุณเมื่อไหร่ จะแจ้งเตือนทันที",
+  "matchingPaused": "หยุดหาไว้ชั่วคราว",
+  "matchingPausedEmpty": "ระบบหยุดหาไว้อยู่ เปิดสวิตช์ด้านบนเพื่อหาต่อ",
+  "matchingPausedHint": "เปิดอีกครั้งเมื่อต้องการให้ระบบหาคู่แลกต่อ",
+  "messages": "ข้อความ",
+  "minutesAgo": "{n} นาทีที่แล้ว",
+  "@minutesAgo": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "moveToCurrentLocation": "ย้ายมาที่\nตำแหน่งปัจจุบัน",
+  "myItem": "ของฉัน",
+  "myListings": "ของฉัน",
+  "myWishes": "สิ่งที่ฉันอยากได้",
+  "navChat": "แชท",
+  "navHome": "หน้าหลัก",
+  "navMine": "ของฉัน",
+  "navProfile": "โปรไฟล์",
+  "needLocationFirst": "ต้องเปิดตำแหน่งก่อน",
+  "negotiation": "เจรจาแลกเปลี่ยน",
+  "newBadge": "ใหม่",
+  "newMatches": "{n} แมตช์ใหม่",
+  "@newMatches": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "noAccountForEmail": "ไม่พบบัญชีผู้ใช้ที่ใช้อีเมลนี้",
+  "noAccountYet": "ยังไม่มีบัญชี? ",
+  "noActiveDeals": "ไม่มีดีลที่กำลังคุยอยู่",
+  "noActiveDealsHint": "ยื่นข้อเสนอกับของที่สนใจ แล้วห้องแชตจะขึ้นที่นี่",
+  "noActiveListings": "ไม่มีของที่กำลังประกาศ",
+  "noActiveListingsHint": "ของที่ลงไว้และยังรอคนมาแลกจะอยู่ตรงนี้",
+  "noActiveListingsMine": "คุณยังไม่มีสิ่งของที่กำลังลงประกาศอยู่",
+  "noBioYet": "คุณยังไม่ได้เพิ่มไบโอ",
+  "noChatSearchHint": "ลองค้นด้วยชื่อคน ชื่อของ หรือข้อความ",
+  "noChatSearchResults": "ไม่พบแชตที่ค้นหา",
+  "noChats": "ยังไม่มีแชต",
+  "noChatsHint": "เมื่อคุณยื่นข้อเสนอ หรือมีคนสนใจของของคุณ ห้องแชตจะขึ้นที่นี่",
+  "noCoinHistory": "ยังไม่มีประวัติคอยน์",
+  "noCoinHistoryHint": "คอยน์ที่ได้รับหรือใช้ไปตอนแลกของจะแสดงที่นี่",
+  "noCoinsInOffer": "ไม่มีการใช้คอยน์ในข้อเสนอนี้",
+  "noCompletedDeals": "ยังไม่มีดีลที่แลกสำเร็จ",
+  "noCompletedDealsHint": "ดีลที่ส่งมอบของกันเรียบร้อยแล้วจะอยู่ตรงนี้",
+  "noDraftFound": "ไม่พบแบบร่างที่ค้นหา",
+  "noDraftNamed": "ไม่มีแบบร่างที่ชื่อตรงกับ \"{query}\"",
+  "@noDraftNamed": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noDrafts": "ยังไม่มีแบบร่าง",
+  "noDraftsHint": "ตอนลงของแล้วกดย้อนกลับ เลือก \"บันทึกแบบร่าง\" ของจะถูกเก็บไว้ที่นี่",
+  "noEmailApp": "ไม่พบแอปอีเมล ส่งมาที่ {email} ได้เลย",
+  "@noEmailApp": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "noGoogleCredential": "ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google",
+  "noInProgress": "ยังไม่มีของที่กำลังแลก",
+  "noInProgressHint": "เมื่อตอบรับข้อเสนอแล้ว ของชิ้นนั้นจะย้ายมาอยู่ตรงนี้",
+  "noInternet": "ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้ กรุณาตรวจสอบการเชื่อมต่อ",
+  "noItemNamed": "ไม่มีของที่ชื่อตรงกับ \"{query}\"",
+  "@noItemNamed": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noItemsInCategory": "ไม่พบของในหมวดนี้",
+  "noItemsInCategoryHint": "ลองเลือกหมวดอื่น หรือปรับตัวกรอง",
+  "noItemsInSystem": "ไม่พบสิ่งของในระบบ",
+  "noItemsToTrade": "คุณยังไม่มีสิ่งของให้แลก",
+  "noItemsYet": "ยังไม่มีของให้แลกตอนนี้",
+  "noItemsYetHint": "เริ่มเป็นคนแรก ลงของที่ไม่ได้ใช้แล้วให้คนอื่นเห็น",
+  "noListingsYet": "ยังไม่มีของที่ลงไว้",
+  "noListingsYetHint": "ลงของที่ไม่ได้ใช้แล้ว เพื่อแลกกับของที่คุณอยากได้",
+  "noMatchYet": "ยังไม่เจอคู่แลก ระบบจะหาต่อเบื้องหลังและแจ้งเตือนเมื่อเจอ\nอย่าลืมลงประกาศของที่อยากเอามาแลกด้วยนะ",
+  "noNotifications": "ยังไม่มีการแจ้งเตือน",
+  "noNotificationsHint": "ข้อเสนอใหม่ การตอบรับ และความคืบหน้าของดีลจะแจ้งที่นี่",
+  "noPermission": "คุณไม่มีสิทธิ์ทำรายการนี้",
+  "noResultsFor": "ไม่พบผลลัพธ์สำหรับ \"{query}\"",
+  "@noResultsFor": {
+    "placeholders": {
+      "query": {
+        "type": "String"
+      }
+    }
+  },
+  "noReviewsYet": "ยังไม่มีรีวิว",
+  "noSearchItems": "ไม่พบของที่ค้นหา",
+  "noStudentItems": "ยังไม่มีสิ่งของจากนักศึกษาที่ยืนยันตัวตนในขณะนี้",
+  "noTradeHistory": "ยังไม่มีประวัติการแลกเปลี่ยน",
+  "noTradeHistoryMine": "คุณยังไม่มีประวัติการแลกเปลี่ยน",
+  "noUnreadMessages": "ไม่มีข้อความใหม่ที่ยังไม่ได้อ่าน",
+  "notAllowedAcceptOffer": "คุณไม่มีสิทธิ์ตอบรับข้อเสนอนี้",
+  "notAllowedConfirmDeal": "คุณไม่มีสิทธิ์ยืนยันดีลนี้",
+  "notSpecified": "ยังไม่ได้ระบุ",
+  "notVerified": "ยังไม่ยืนยัน",
+  "nothingToSave": "ยังไม่มีข้อมูลให้บันทึก",
+  "notiCounterOffer": "มีการต่อรอง",
+  "notiDealCancelled": "ดีลถูกยกเลิก",
+  "notiOfferPending": "ข้อเสนอรอตอบ",
+  "notiOfferRejected": "ข้อเสนอถูกปฏิเสธ",
+  "notiReview": "ดู",
+  "notiReviewOffer": "ดูข้อเสนอ",
+  "notiSystemUpdate": "อัปเดตจากระบบ",
+  "notiTradeAccepted": "ตกลงแลกแล้ว!",
+  "notiView": "ดู",
+  "notiViewDetails": "ดูรายละเอียด",
+  "notifNotAsked": "ยังไม่ได้อนุญาต แตะเพื่อเปิด",
+  "notifOffTap": "ปิดอยู่ แตะเพื่อไปเปิด",
+  "notifOn": "เปิดอยู่",
+  "notifications": "การแจ้งเตือน",
+  "notifyChatsSubtitle": "เมื่อมีคนส่งข้อความหาคุณ",
+  "notifyChatsTitle": "ข้อความแชต",
+  "notifyMatchesSubtitle": "เมื่อระบบเจอคนที่อยากแลกกับคุณ",
+  "notifyMatchesTitle": "เจอคู่แลก (Match)",
+  "notifyOffersSubtitle": "เมื่อมีคนยื่นข้อเสนอขอแลกของของคุณ",
+  "notifyOffersTitle": "ข้อเสนอใหม่",
+  "offerAcceptedDone": "ตกลงรับข้อเสนอเรียบร้อยแล้ว!",
+  "offerCancelled": "ถูกยกเลิกแล้ว",
+  "offerDeclined": "ถูกปฏิเสธ",
+  "offerItemForItemNoCoins": "แลกของต่อของ (ไม่มีการเพิ่มคอยน์)",
+  "offerNotFound": "ไม่พบข้อมูลข้อเสนอที่เกี่ยวข้อง",
+  "offerRejectedDone": "ปฏิเสธข้อเสนอเรียบร้อยแล้ว",
+  "offerTheyAsk": "อีกฝ่ายขอรับเพิ่ม {amount} คอยน์",
+  "@offerTheyAsk": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "offerTheyPay": "อีกฝ่ายเสนอจ่ายเพิ่ม {amount} คอยน์",
+  "@offerTheyPay": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "offerWithdrawn": "ยกเลิกข้อเสนอเรียบร้อยแล้ว",
+  "offerYouAsk": "คุณขอรับเพิ่ม {amount} คอยน์",
+  "@offerYouAsk": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "offerYouPay": "คุณเสนอจ่ายเพิ่ม {amount} คอยน์",
+  "@offerYouPay": {
+    "placeholders": {
+      "amount": {
+        "type": "int"
+      }
+    }
+  },
+  "ok": "เข้าใจแล้ว",
+  "openSourceLicenses": "สัญญาอนุญาตโอเพนซอร์ส",
+  "openWebFailed": "เปิดหน้าเว็บไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "optOther": "อื่นๆ",
+  "orContinueWith": "หรือดำเนินการต่อด้วย",
+  "orContinueWithCaps": "หรือดำเนินการต่อด้วย",
+  "otpConfirmFailed": "ยืนยันรหัสไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "otpDealDone": "ยืนยันรหัสสำเร็จ ดีลจบสมบูรณ์",
+  "otpWaitOther": "ยืนยันรหัสสำเร็จ รออีกฝ่ายยืนยัน",
+  "ownItemMessage": "ยื่นข้อเสนอให้ของที่ตัวเองลงไว้ไม่ได้ ลองดูของชิ้นอื่นที่น่าสนใจได้เลย",
+  "ownItemTitle": "นี่คือของของคุณ",
+  "ownerItem": "ของเจ้าของโปรไฟล์",
+  "partnerItem": "ของคู่เทรด",
+  "partnerNotFound": "ไม่พบคู่สัญญาในดีลนี้",
+  "password": "รหัสผ่าน",
+  "passwordLabel": "รหัสผ่าน",
+  "passwordResetSentTo": "ส่งลิงก์ตั้งรหัสผ่านใหม่ไปที่ {email} แล้ว",
+  "@passwordResetSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "passwordsDontMatch": "รหัสผ่านและการยืนยันรหัสผ่านไม่ตรงกัน",
+  "phoneLabel": "เบอร์โทรศัพท์",
+  "photoFromCamera": "ถ่ายจากกล้อง",
+  "photoLimitHint": "อัปโหลดได้สูงสุด {max} รูป · กดค้างที่รูปเพื่อลากจัดเรียง · รูปแรกจะเป็นรูปหน้าปก",
+  "@photoLimitHint": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "photoPickFailed": "ไม่สามารถเลือกรูปภาพได้",
+  "photos": "รูปภาพ",
+  "pickFromGallery": "เลือกจากคลังภาพ",
+  "pickYourItemFirst": "กรุณาเลือกสิ่งของของคุณก่อนยื่นข้อเสนอ",
+  "pickupLocation": "จุดรับของ",
+  "pickupMoved": "ย้ายจุดรับของเป็น {place} แล้ว กดบันทึกเพื่อยืนยัน",
+  "@pickupMoved": {
+    "placeholders": {
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "pickupNotSet": "ยังไม่ได้ระบุจุดรับของ",
+  "pleaseLogIn": "กรุณาล็อกอิน",
+  "pleaseSignIn": "กรุณาล็อกอินก่อนทำรายการ",
+  "postFirstItem": "ลงของชิ้นแรก",
+  "postItem": "ลงของ",
+  "postItemButton": "โพสต์สิ่งของ",
+  "postedDaysAgo": "โพสต์เมื่อ {days} วันที่แล้ว",
+  "@postedDaysAgo": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "postedRecently": "โพสต์เมื่อไม่นานมานี้",
+  "postedSuccess": "โพสต์สิ่งของสำเร็จ!",
+  "postedToday": "โพสต์วันนี้",
+  "privacyPolicy": "นโยบายความเป็นส่วนตัว",
+  "privacySafety": "ความเป็นส่วนตัวและความปลอดภัย",
+  "privateChat": "ห้องแชทส่วนตัว",
+  "profile": "โปรไฟล์",
+  "profilePhotoUpdated": "อัปเดตรูปโปรไฟล์เรียบร้อย",
+  "profilePhotoUploadFailed": "อัปโหลดรูปโปรไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "profileSaved": "บันทึกโปรไฟล์เรียบร้อย",
+  "profileUpdateFailed": "บันทึกโปรไฟล์ไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "rateTradeMessage": "ความประทับใจต่อคู่แลกเปลี่ยนในดีลนี้",
+  "rateTradeTitle": "ให้คะแนนการแลกเปลี่ยน",
+  "reEstimate": "ประเมินใหม่",
+  "readDoneAccept": "อ่านจบแล้ว กดยอมรับเพื่อสร้างบัญชี",
+  "readDoneClose": "อ่านจบแล้ว กดปิดได้เลย",
+  "readTermsFirst": "กรุณากดเข้าไปอ่านข้อตกลงการใช้งานและนโยบายความเป็นส่วนตัวให้จบก่อนกดยอมรับ",
+  "reason": "เหตุผล",
+  "reasonWithText": "เหตุผล: {reason}",
+  "@reasonWithText": {
+    "placeholders": {
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "reauthFailed": "ยืนยันตัวตนไม่สำเร็จ ({code})",
+  "@reauthFailed": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "reauthTimeout": "การยืนยันตัวตนหมดเวลา กรุณาลองใหม่อีกครั้ง",
+  "receiverNotFound": "ไม่พบบัญชีผู้รับคอยน์",
+  "reject": "ปฏิเสธ",
+  "rejectOfferFailed": "ปฏิเสธข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "repFake": "ของปลอม / ละเมิดลิขสิทธิ์",
+  "repFakeAccount": "บัญชีปลอม / แอบอ้างเป็นคนอื่น",
+  "repHarassment": "คุกคาม / ใช้คำหยาบ",
+  "repIllegal": "ของผิดกฎหมายหรือต้องห้าม",
+  "repInappropriate": "ส่งเนื้อหาไม่เหมาะสม",
+  "repMismatch": "รูปหรือรายละเอียดไม่ตรงกับของจริง",
+  "repNoShow": "ไม่มาตามนัดหรือเบี้ยวดีล",
+  "repOffApp": "ชวนโอนเงินหรือทำธุรกรรมนอกแอป",
+  "repScamListing": "หลอกลวง / ชวนโอนเงินนอกแอป",
+  "repScamUser": "โกง / หลอกลวง",
+  "repSpam": "สแปม",
+  "repSpamListing": "สแปม / ลงซ้ำ",
+  "reportAlreadyBody": "ทีมงานกำลังตรวจสอบ จะแจ้งให้ทราบเมื่อตรวจสอบเสร็จ",
+  "reportAlreadyTitle": "คุณรายงานไปแล้ว",
+  "reportAnonymous": "ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน",
+  "reportChatTitle": "รายงานแชทนี้",
+  "reportDetailHint": "รายละเอียดเพิ่มเติม (ไม่บังคับ)",
+  "reportListingTitle": "รายงานประกาศนี้",
+  "reportOwner": "รายงานผู้ลงประกาศ",
+  "reportSendFailed": "ส่งรายงานไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "reportSentBody": "ขอบคุณที่ช่วยให้ Give & Take ปลอดภัยขึ้น ทีมงานจะตรวจสอบและแจ้งให้ทราบ",
+  "reportSentTitle": "ส่งรายงานแล้ว",
+  "reportUserTitle": "รายงานผู้ใช้นี้",
+  "reportWhat": "ต้องการรายงานอะไร",
+  "rescanWait": "ระบบหาคู่ให้อัตโนมัติอยู่แล้ว ค้นหาซ้ำได้อีกครั้งในอีก {minutes} นาที",
+  "@rescanWait": {
+    "placeholders": {
+      "minutes": {
+        "type": "int"
+      }
+    }
+  },
+  "resendVerifyEmail": "ส่งอีเมลยืนยันอีกครั้ง",
+  "resetEmailFailed": "ไม่สามารถส่งอีเมลรีเซ็ตรหัสผ่านได้",
+  "resetLinkSent": "ส่งลิงก์รีเซ็ตรหัสผ่านไปที่ {email} แล้ว กรุณาตรวจสอบอีเมล",
+  "@resetLinkSent": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "resetPassword": "รีเซ็ตรหัสผ่าน",
+  "resetPasswordMessage": "กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้",
+  "reviewHint": "เขียนรีวิวสั้นๆ (ไม่บังคับ)",
+  "reviewSendFailed": "ส่งรีวิวไม่สำเร็จ กรุณาลองใหม่อีกครั้ง",
+  "reviewSent": "ส่งรีวิวสำเร็จ ขอบคุณสำหรับความคิดเห็นของคุณ",
+  "reviewsAfterTrade": "รีวิวจะขึ้นหลังแลกของสำเร็จ",
+  "save": "บันทึก",
+  "saveChanges": "บันทึกการแก้ไข",
+  "saveDraft": "บันทึกแบบร่าง",
+  "saveDraftChangesMessage": "ถ้าไม่บันทึก แบบร่างจะกลับไปเป็นเหมือนก่อนแก้",
+  "saveDraftChangesTitle": "บันทึกการแก้ไขแบบร่างไหม?",
+  "saveDraftShort": "บันทึกร่าง",
+  "saveFailedRetry": "บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "savedSuccess": "บันทึกข้อมูลเรียบร้อย",
+  "scrollToEndToAccept": "เลื่อนอ่านให้จบก่อนกดยอมรับ",
+  "scrollToEndToClose": "เลื่อนอ่านให้จบก่อนปิด",
+  "search": "ค้นหา",
+  "searchConversations": "ค้นหาแชต...",
+  "searchFailedRetry": "ค้นหาไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "searchFieldLabel": "ค้นหาจากชื่อหรือรายละเอียด",
+  "searchHint": "ค้นหาจากชื่อ หมวดหมู่ หรือรายละเอียดของสิ่งของ",
+  "searchItems": "ค้นหาสิ่งของ...",
+  "searchMyItems": "ค้นหาชื่อของของฉัน",
+  "searching": "กำลังหา…",
+  "seeAll": "ดูทั้งหมด",
+  "sendCounterOffer": "ส่งข้อเสนอต่อรอง",
+  "sendEmailFailed": "ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "sendMessageFailed": "ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "sendReport": "ส่งรายงาน",
+  "sendResetLink": "ส่งลิงก์รีเซ็ต",
+  "sending": "กำลังส่ง...",
+  "sendingOffer": "กำลังส่งข้อเสนอ...",
+  "serverUnreachable": "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง",
+  "settings": "ตั้งค่า",
+  "signInWithFailed": "เข้าสู่ระบบด้วย {provider} ไม่สำเร็จ ({code})",
+  "@signInWithFailed": {
+    "placeholders": {
+      "provider": {
+        "type": "String"
+      },
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "signUp": "สมัครสมาชิก",
+  "signUpFailed": "เกิดข้อผิดพลาดในการสมัครสมาชิก",
+  "signUpWithApple": "สมัครด้วย Apple",
+  "signUpWithGoogle": "สมัครด้วย Google",
+  "skipForNow": "ข้ามไปก่อน",
+  "somethingWrong": "เกิดข้อผิดพลาด",
+  "sortBy": "จัดเรียงตาม",
+  "sortNearest": "ใกล้ฉันที่สุด",
+  "sortNewest": "โพสต์ล่าสุด",
+  "sortValueAsc": "ราคาประเมิน: น้อยไปมาก",
+  "sortValueDesc": "ราคาประเมิน: มากไปน้อย",
+  "startConversation": "เริ่มการสนทนาได้เลย",
+  "statusActive": "กำลังประกาศ",
+  "statusBanned": "ถูกระงับ",
+  "statusDraft": "แบบร่าง",
+  "statusInProgress": "กำลังแลก",
+  "studentDialogMessage": "บอกคณะและชั้นปีของคุณ เพื่อปลดล็อกตลาดนักศึกษา",
+  "studentDialogTitle": "ยืนยันสถานะนักศึกษา",
+  "studentItems": "สินค้าจากนักศึกษา",
+  "studentStatus": "สถานะนักศึกษา",
+  "studentVerified": "ยืนยันตัวตนนักศึกษาแล้ว",
+  "submitRating": "ส่งคะแนน",
+  "successfulTrades": "แลกสำเร็จ {n} ครั้ง",
+  "@successfulTrades": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "supportSubject": "Give & Take: สอบถาม/แจ้งปัญหา",
+  "suspendedExplain": "ระหว่างนี้คุณจะลงของ ยื่นข้อเสนอ หรือส่งข้อความไม่ได้ ประกาศของคุณถูกซ่อนไว้และจะกลับมาเมื่อพ้นการระงับ\nหากคิดว่าเป็นความผิดพลาด กรุณาติดต่อผู้ดูแลระบบ",
+  "suspendedPermanent": "ระงับถาวร",
+  "suspendedUntil": "ใช้งานได้อีกครั้งหลัง {date}",
+  "@suspendedUntil": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "sysAccountDeleted": "อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก",
+  "sysCounterAsk": "{name} เสนอต่อรอง: ขอรับเพิ่ม {amount} คอยน์",
+  "@sysCounterAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sysCounterPay": "{name} เสนอต่อรอง: ยินดีจ่ายเพิ่ม {amount} คอยน์",
+  "@sysCounterPay": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "sysItemDeleted": "สิ่งของในข้อเสนอนี้ถูกลบออกจากระบบแล้ว",
+  "sysNewOffer": "ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่",
+  "sysOfferAccepted": "{name} ได้ตกลงรับข้อเสนอแลกเปลี่ยนแล้ว",
+  "@sysOfferAccepted": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysOfferCancelled": "{name} ได้ยกเลิกข้อเสนอนี้แล้ว",
+  "@sysOfferCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysOfferDeclined": "{name} ได้ปฏิเสธข้อเสนอนี้แล้ว",
+  "@sysOfferDeclined": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysTradeCancelled": "{name} ได้ยกเลิกการแลกเปลี่ยน ระบบคืนสิ่งของและคอยน์เรียบร้อยแล้ว",
+  "@sysTradeCancelled": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tabActive": "กำลังประกาศ",
+  "tabReviews": "รีวิว",
+  "tabTraded": "แลกแล้ว",
+  "tagline": "แลกเปลี่ยนสิ่งที่คุณมี กับสิ่งที่คุณต้องการ",
+  "takePhoto": "ถ่ายรูป",
+  "tapToAddPhoto": "แตะเพื่ออัปโหลดหรือถ่ายรูป",
+  "tapToSendVerifyEmail": "คลิกที่นี่เพื่อส่งอีเมลยืนยันตัวตน",
+  "tapToUseLocation": "แตะเพื่อใช้ตำแหน่งของคุณ",
+  "tellUsWhatYouWant": "บอกเราว่าอยากได้อะไร",
+  "termsBeforeAccount": "ข้อตกลงก่อนสร้างบัญชี",
+  "termsOfService": "ข้อตกลงการใช้งาน",
+  "termsOfUse": "ข้อกำหนดการใช้งาน",
+  "theirs": "ของเขา",
+  "tip1Body": "เลือกที่ที่มีคนพลุกพล่าน เช่น หน้าคณะ โรงอาหาร หรือร้านกาแฟ และนัดตอนกลางวัน",
+  "tip1Title": "นัดเจอในที่สาธารณะ",
+  "tip2Body": "ดูสภาพและลองใช้งานให้ครบก่อนบอกรหัสยืนยันการรับของ",
+  "tip2Title": "ตรวจของก่อนยืนยัน",
+  "tip3Body": "บอกรหัสให้อีกฝ่ายเมื่อได้รับของถูกต้องแล้วเท่านั้น คอยน์จะโอนเมื่อยืนยันรหัส",
+  "tip3Title": "รหัส 6 หลักคือการยืนยันว่าได้ของแล้ว",
+  "tip4Body": "ข้อความในแชตใช้เป็นหลักฐานได้ ถ้ามีปัญหาทีมงานจะตรวจสอบจากแชต",
+  "tip4Title": "คุยกันในแชตของแอพ",
+  "tip5Body": "กดเมนูในหน้าประกาศหรือในแชตเพื่อรายงาน ผู้ถูกรายงานจะไม่รู้ว่าใครรายงาน",
+  "tip5Title": "เจออะไรแปลกๆ ให้รายงาน",
+  "tooManyAttempts": "ลองหลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่",
+  "tooManyLogins": "พยายามเข้าสู่ระบบบ่อยเกินไป กรุณาลองใหม่ภายหลัง",
+  "trade": "การแลกเปลี่ยน",
+  "tradeByWishes": "แลกตามความต้องการ",
+  "tradeCancelledDone": "ยกเลิกการแลกเปลี่ยนสำเร็จ",
+  "tradeCompleted": "แลกเปลี่ยนสำเร็จสมบูรณ์",
+  "tradeItemFallback": "สิ่งของแลกเปลี่ยน",
+  "tradeLoadFailed": "ไม่สามารถโหลดข้อมูลการแลกเปลี่ยนได้",
+  "tradeOffer": "ข้อเสนอแลกเปลี่ยน",
+  "tradeOnly": "แลกของอย่างเดียว",
+  "tradeSafely": "แลกเปลี่ยนอย่างปลอดภัย",
+  "tradeSafelySubtitle": "คำแนะนำและคำถามที่พบบ่อย",
+  "tradedDone": "แลกไปแล้ว",
+  "tradedWith": "แลกกับ {name}",
+  "@tradedWith": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "tradesCount": "แลก {n} ครั้ง",
+  "@tradesCount": {
+    "placeholders": {
+      "n": {
+        "type": "int"
+      }
+    }
+  },
+  "trading": "กำลังแลกเปลี่ยน",
+  "tryAgain": "ลองอีกครั้ง",
+  "typeMessage": "พิมพ์ข้อความ...",
+  "typeToConfirm": "พิมพ์ \"{word}\" เพื่อยืนยัน",
+  "@typeToConfirm": {
+    "placeholders": {
+      "word": {
+        "type": "String"
+      }
+    }
+  },
+  "unnamed": "ไม่ระบุชื่อ",
+  "untitledDraft": "ยังไม่ได้ตั้งชื่อ",
+  "untitledItem": "ไม่มีชื่อสิ่งของ",
+  "untitledListing": "ไม่มีชื่อสินค้า",
+  "update": "อัปเดต",
+  "useLocation": "ใช้ตำแหน่ง",
+  "userNoBio": "ผู้ใช้นี้ยังไม่ได้เพิ่มไบโอ",
+  "userNoItems": "ผู้ใช้นี้ยังไม่มีสิ่งของ",
+  "userNotFound": "ไม่พบข้อมูลผู้ใช้",
+  "valueMustBeNumber": "กรุณากรอกราคาประเมินเป็นตัวเลข",
+  "verified": "ยืนยันแล้ว",
+  "verifyEmailResent": "ส่งอีเมลยืนยันใหม่อีกครั้งแล้ว",
+  "verifyEmailSentCheckInbox": "ส่งอีเมลยืนยันแล้ว กรุณาตรวจสอบกล่องจดหมาย",
+  "verifyEmailTitle": "ยืนยันอีเมลของคุณ",
+  "verifyEmailToOffer": "คุณต้องยืนยันอีเมลก่อนจึงจะสามารถยื่นข้อเสนอได้ กรุณาตรวจสอบกล่องจดหมายของคุณ",
+  "verifyEmailToPost": "คุณต้องยืนยันอีเมลก่อนจึงจะสามารถลงประกาศสิ่งของได้ กรุณาตรวจสอบกล่องจดหมายของคุณ",
+  "verifyLinkSentTo": "ส่งลิงก์ไปยัง {email} แล้ว กรุณาเช็กอีเมลของคุณ",
+  "@verifyLinkSentTo": {
+    "placeholders": {
+      "email": {
+        "type": "String"
+      }
+    }
+  },
+  "viewAndOffer": "{name} · ดูของและยื่นข้อเสนอ",
+  "@viewAndOffer": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "viewMatches": "ดูแมตช์",
+  "violatedTerms": "ละเมิดข้อกำหนดการใช้งาน",
+  "waitingForOther": "รออีกฝ่ายพิจารณาข้อเสนอ...",
+  "walletEntryDefault": "ทำรายการ",
+  "wantLimit": "เพิ่มได้สูงสุด {max} รายการ ลบอันเก่าก่อนนะ",
+  "@wantLimit": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "wantTooLong": "พิมพ์ได้ไม่เกิน 120 ตัวอักษร",
+  "weakPassword": "รหัสผ่านอ่อนเกินไป (ต้อง 6 ตัวอักษรขึ้นไป)",
+  "whatDoYouWant": "อยากได้อะไร",
+  "willBeDeleted": "สิ่งที่จะถูกลบ",
+  "willBeKept": "สิ่งที่ยังเก็บไว้",
+  "wishExamples": "เช่น \"หูฟังบลูทูธ ใช้ออกกำลังกาย\" หรือ \"หนังสือเตรียมสอบ TOEIC\"",
+  "wishInputHint": "หูฟังบลูทูธ ใช้ออกกำลังกาย",
+  "wishSheetHint": "พิมพ์สั้นๆ ว่าเป็นของอะไร ใส่รุ่นหรือการใช้งานได้ ระบบจะหาของที่ใกล้เคียงให้",
+  "withdrawOffer": "ยกเลิกข้อเสนอ",
+  "withdrawOfferFailed": "ยกเลิกข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "wrongCode": "รหัสยืนยันไม่ถูกต้อง",
+  "wrongEmailOrPassword": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
+  "wrongGoogleAccount": "กรุณาเลือกบัญชี Google เดียวกับที่ใช้เข้าสู่ระบบอยู่",
+  "wrongPassword": "รหัสผ่านไม่ถูกต้อง",
+  "year1": "ชั้นปีที่ 1",
+  "year2": "ชั้นปีที่ 2",
+  "year3": "ชั้นปีที่ 3",
+  "year4": "ชั้นปีที่ 4",
+  "year5": "ชั้นปีที่ 5+",
+  "yearMaster": "ปริญญาโท",
+  "yearPhd": "ปริญญาเอก",
+  "yesterday": "เมื่อวาน",
+  "yourCodeForOther": "รหัสของคุณ (ให้อีกฝ่ายกรอก)",
+  "yourLocation": "ตำแหน่งของคุณ",
+  "yourLocationNote": "คนอื่นเห็นแค่ระยะทางโดยประมาณ (~1 กม.) ไม่เห็นตำแหน่งจริง",
+  "yourName": "ชื่อผู้ใช้งาน",
+  "yourOfferItem": "ของที่คุณจะแลก",
+  "yours": "ของคุณ"
+}
