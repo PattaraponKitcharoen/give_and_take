@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import '../constants/firebase_config.dart';
@@ -48,6 +49,54 @@ class OfferRepository {
         .map((snapshot) => snapshot.docs
             .map((doc) => OfferModel.fromJson(doc.data(), doc.id))
             .toList());
+  }
+
+  /// Whether [userId] is already in an open deal (pending or accepted)
+  /// over [listingId]: either they offered on it, or its owner offered it
+  /// to them. Used to stop a second offer on the same item.
+  Stream<bool> watchOpenOfferOn(String listingId, String userId) {
+    bool isOpen(QuerySnapshot<Map<String, dynamic>> snap) => snap.docs.any(
+        (d) => d.data()['status'] == 'pending' || d.data()['status'] == 'accepted');
+    final sent = _firestore
+        .collection('offers')
+        .where('sender_id', isEqualTo: userId)
+        .where('target_listing_id', isEqualTo: listingId)
+        .snapshots()
+        .map(isOpen);
+    final received = _firestore
+        .collection('offers')
+        .where('target_user_id', isEqualTo: userId)
+        .where('offered_listing_id', isEqualTo: listingId)
+        .snapshots()
+        .map(isOpen);
+    return _either(sent, received);
+  }
+
+  static Stream<bool> _either(Stream<bool> a, Stream<bool> b) {
+    late StreamController<bool> controller;
+    StreamSubscription<bool>? subA, subB;
+    bool? lastA, lastB;
+    void emit() {
+      if (lastA != null && lastB != null) controller.add(lastA! || lastB!);
+    }
+
+    controller = StreamController<bool>(
+      onListen: () {
+        subA = a.listen((v) {
+          lastA = v;
+          emit();
+        }, onError: controller.addError);
+        subB = b.listen((v) {
+          lastB = v;
+          emit();
+        }, onError: controller.addError);
+      },
+      onCancel: () async {
+        await subA?.cancel();
+        await subB?.cancel();
+      },
+    );
+    return controller.stream.distinct();
   }
 
   Stream<List<OfferModel>> getOutgoingOffers(String userId) {

@@ -74,6 +74,45 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   // cleared once that stream confirms it (or reverted on a failed write).
   bool? _optimisticWishlisted;
 
+  Stream<bool>? _openOffer;
+  String? _openOfferKey;
+
+  // Cached so rebuilds don't re-subscribe to the offer queries.
+  Stream<bool> _openOfferStream(String listingId, String userId) {
+    if (userId.isEmpty) return Stream.value(false);
+    final key = '$listingId|$userId';
+    if (_openOfferKey != key) {
+      _openOfferKey = key;
+      _openOffer = context
+          .read<OfferRepository>()
+          .watchOpenOfferOn(listingId, userId)
+          .handleError((_) {});
+    }
+    return _openOffer!;
+  }
+
+  void _showInTradeDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text('สินค้านี้กำลังแลกเปลี่ยนอยู่',
+            style: TextStyle(
+                color: AppColors.primary, fontWeight: FontWeight.bold)),
+        content: const Text(
+            'คุณมีข้อเสนอกับสินค้าชิ้นนี้ที่ยังไม่จบ ดูความคืบหน้าได้ในห้องแชต'),
+        actions: [
+          TextButton(
+              key: const Key('in-trade-ok'),
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('เข้าใจแล้ว',
+                  style: TextStyle(
+                      color: AppColors.primary, fontWeight: FontWeight.bold)))
+        ],
+      ),
+    );
+  }
+
   @override
   void dispose() {
     _pageController.dispose();
@@ -551,19 +590,28 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               const SizedBox(width: 12),
                               Expanded(
                                 // 🟢 เพิ่ม Container ห่อปุ่มไว้เพื่อทำเอฟเฟกต์เงาแบบเดียวกับหน้า Add Item
-                                child: Container(
+                                // An open deal over this item already: grey the button and
+                                // explain on tap instead of starting a second offer.
+                                child: StreamBuilder<bool>(
+                                  stream: _openOfferStream(listingId, currentUserId),
+                                  builder: (context, tradeSnap) {
+                                  final inTrade = tradeSnap.data ?? false;
+                                  final canOffer = isActive && !inTrade;
+                                  return Container(
                                   decoration: BoxDecoration(
                                     borderRadius:
                                         BorderRadius.circular(AppRadius.md),
-                                    gradient: isActive
+                                    gradient: canOffer
                                         ? AppGradients.of(tealColor)
                                         : null,
-                                    boxShadow: isActive
+                                    boxShadow: canOffer
                                         ? AppShadows.glow(tealColor)
                                         : [],
                                   ),
                                   child: ElevatedButton(
-                                      onPressed: isActive
+                                      onPressed: isActive && inTrade
+                                          ? () => _showInTradeDialog(context)
+                                          : isActive
                                           ? () async {
                                               bool isVerified = await context
                                                   .read<AuthRepository>()
@@ -630,7 +678,9 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                             }
                                           : null,
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.transparent,
+                                        backgroundColor: canOffer
+                                            ? Colors.transparent
+                                            : AppColors.hairline,
                                         shadowColor: Colors.transparent,
                                         disabledBackgroundColor:
                                             AppColors.hairline,
@@ -646,21 +696,28 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         mainAxisAlignment:
                                             MainAxisAlignment.center,
                                         children: [
-                                          Icon(Icons.swap_horiz_rounded,
-                                              color: isActive
+                                          Icon(
+                                              inTrade
+                                                  ? Icons.hourglass_top_rounded
+                                                  : Icons.swap_horiz_rounded,
+                                              color: canOffer
                                                   ? Colors.white
                                                   : AppColors.inkTertiary),
                                           const SizedBox(width: 8),
                                           Text(
-                                              isActive
+                                              inTrade
+                                                  ? 'กำลังแลกเปลี่ยนอยู่'
+                                                  : isActive
                                                   ? 'Make an Offer'
                                                   : 'Item Unavailable',
                                               style: AppText.subtitle.copyWith(
-                                                  color: isActive
+                                                  color: canOffer
                                                       ? Colors.white
                                                       : AppColors.inkTertiary)),
                                         ],
                                       )),
+                                );
+                                  },
                                 ),
                               ),
                             ],
