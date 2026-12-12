@@ -3,7 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import '../models/user_model.dart';
 import '../repositories/user_repository.dart';
 import '../theme/app_theme.dart';
-import 'ui/dialog_header.dart';
+import 'ui/app_dialog.dart';
 
 class StudentVerificationDialog extends StatefulWidget {
   final UserModel user;
@@ -105,7 +105,8 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
           ),
           child: DropdownButtonFormField<String>(
             isExpanded: true,
-            initialValue: (value != null && items.contains(value)) ? value : null,
+            initialValue:
+                (value != null && items.contains(value)) ? value : null,
             decoration: InputDecoration(
               hintText: hintText,
               prefixIcon: Icon(icon, color: AppColors.inkSecondary, size: 20),
@@ -140,55 +141,37 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const Column(
+    return AppDialog(
+      icon: Icons.school_rounded,
+      color: AppColors.student,
+      title: 'Student Verification',
+      message: 'Tell us more about your studies to unlock student features!',
+      body: Column(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          DialogHeader(
-              icon: Icons.school_rounded,
-              title: 'Student Verification',
-              color: AppColors.student),
-          SizedBox(height: 8),
-          Text(
-            'Tell us more about your studies to unlock student features!',
-            textAlign: TextAlign.center,
-            style: AppText.bodySecondary,
+          _buildDropdownField(
+            label: 'FACULTY',
+            value: _selectedFaculty,
+            hintText: 'Select your faculty',
+            icon: Icons.school_outlined,
+            items: _faculties,
+            onChanged: (val) => setState(() => _selectedFaculty = val),
+          ),
+          _buildDropdownField(
+            label: 'ACADEMIC LEVEL',
+            value: _selectedAcademicYear,
+            hintText: 'Select your year or degree level',
+            icon: Icons.calendar_today_outlined,
+            items: _academicYears,
+            onChanged: (val) => setState(() => _selectedAcademicYear = val),
           ),
         ],
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            _buildDropdownField(
-              label: 'FACULTY',
-              value: _selectedFaculty,
-              hintText: 'Select your faculty',
-              icon: Icons.school_outlined,
-              items: _faculties,
-              onChanged: (val) => setState(() => _selectedFaculty = val),
-            ),
-            _buildDropdownField(
-              label: 'ACADEMIC LEVEL',
-              value: _selectedAcademicYear,
-              hintText: 'Select your year or degree level',
-              icon: Icons.calendar_today_outlined,
-              items: _academicYears,
-              onChanged: (val) => setState(() => _selectedAcademicYear = val),
-            ),
-          ],
-        ),
-      ),
       actions: [
-        TextButton(
-          onPressed: _isLoading ? null : () => Navigator.pop(context, false),
-          style: TextButton.styleFrom(
-            foregroundColor: AppColors.inkSecondary,
-          ),
-          child: const Text('Skip for now'),
-        ),
-        ElevatedButton(
+        AppDialogButton.primary(
+          label: 'Save',
+          color: AppColors.primary,
           onPressed: _isLoading ? null : _save,
-          style: ElevatedButton.styleFrom(minimumSize: const Size(96, 46)),
           child: _isLoading
               ? const SizedBox(
                   width: 20,
@@ -196,6 +179,10 @@ class _StudentVerificationDialogState extends State<StudentVerificationDialog> {
                   child: CircularProgressIndicator(
                       color: Colors.white, strokeWidth: 2))
               : const Text('Save'),
+        ),
+        AppDialogButton.quiet(
+          label: 'Skip for now',
+          onPressed: _isLoading ? null : () => Navigator.pop(context, false),
         ),
       ],
     );

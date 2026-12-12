@@ -7,6 +7,7 @@ import '../repositories/auth_repository.dart';
 import '../widgets/apple_sign_in_button.dart';
 import '../widgets/google_sign_in_button.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/primary_button.dart';
 import 'register_screen.dart';
 import 'terms_acceptance_screen.dart';
@@ -126,24 +127,27 @@ class _LoginScreenState extends State<LoginScreen> {
 
     final email = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('รีเซ็ตรหัสผ่าน'),
-        content: TextField(
+      builder: (dialogContext) => AppDialog(
+        icon: Icons.lock_reset_rounded,
+        title: 'รีเซ็ตรหัสผ่าน',
+        message: 'กรอกอีเมลที่ใช้สมัคร เราจะส่งลิงก์ตั้งรหัสผ่านใหม่ไปให้',
+        body: TextField(
           controller: resetEmailController,
           keyboardType: TextInputType.emailAddress,
           decoration: const InputDecoration(
             hintText: 'Email address',
+            prefixIcon: Icon(Icons.mail_outline_rounded),
           ),
         ),
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('ยกเลิก'),
-          ),
-          TextButton(
+          AppDialogButton.primary(
+            label: 'ส่งลิงก์รีเซ็ต',
             onPressed: () =>
                 Navigator.pop(dialogContext, resetEmailController.text.trim()),
-            child: const Text('ส่งลิงก์รีเซ็ต'),
+          ),
+          AppDialogButton.secondary(
+            label: 'ยกเลิก',
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
       ),
@@ -188,7 +192,8 @@ class _LoginScreenState extends State<LoginScreen> {
     authCubit.respondToTerms(accepted);
     if (!accepted) {
       messenger.showSnackBar(const SnackBar(
-        content: Text('ยังไม่ได้สร้างบัญชี ต้องยอมรับข้อตกลงก่อนจึงจะใช้งานได้'),
+        content:
+            Text('ยังไม่ได้สร้างบัญชี ต้องยอมรับข้อตกลงก่อนจึงจะใช้งานได้'),
         behavior: SnackBarBehavior.floating,
       ));
     }

@@ -9,6 +9,7 @@ import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
 import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/empty_state.dart';
 
 class ChatListScreen extends StatefulWidget {
@@ -134,11 +135,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (context) =>
-          ChatListCubit(
-              repository: context.read<ChatRepository>(),
-              userRepository: context.read<UserRepository>())
-            ..listenToChatRooms(currentUserId),
+      create: (context) => ChatListCubit(
+          repository: context.read<ChatRepository>(),
+          userRepository: context.read<UserRepository>())
+        ..listenToChatRooms(currentUserId),
       child: Scaffold(
         appBar: AppBar(
           title: _buildHeaderTitle(),
@@ -238,7 +238,8 @@ class _ChatListScreenState extends State<ChatListScreen> {
                         'Completed' => const EmptyState(
                             icon: Icons.check_circle_outline_rounded,
                             title: 'ยังไม่มีดีลที่แลกสำเร็จ',
-                            message: 'ดีลที่ส่งมอบของกันเรียบร้อยแล้วจะอยู่ตรงนี้'),
+                            message:
+                                'ดีลที่ส่งมอบของกันเรียบร้อยแล้วจะอยู่ตรงนี้'),
                         _ => const EmptyState(
                             icon: Icons.chat_bubble_outline_rounded,
                             title: 'ยังไม่มีแชต',
@@ -287,8 +288,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 ScaffoldMessenger.of(context).showSnackBar(
                                     const SnackBar(
                                         content:
-                                            Text(
-                                                'ไม่สามารถลบห้องสนทนานี้ได้'),
+                                            Text('ไม่สามารถลบห้องสนทนานี้ได้'),
                                         behavior: SnackBarBehavior.floating,
                                         margin: EdgeInsets.only(
                                             bottom: 20, left: 16, right: 16),
@@ -299,37 +299,15 @@ class _ChatListScreenState extends State<ChatListScreen> {
 
                             if (!context.mounted) return false;
 
-                            bool confirmDelete = await showDialog(
-                                  context: context,
-                                  builder: (BuildContext context) {
-                                    return AlertDialog(
-                                      title: const Text('ยืนยันการลบแชท'),
-                                      content: const Text(
-                                          'คุณแน่ใจหรือไม่ว่าต้องการลบห้องสนทนานี้?\nข้อมูลทั้งหมดจะหายไปและไม่สามารถกู้คืนได้'),
-                                      actions: [
-                                        TextButton(
-                                          onPressed: () =>
-                                              Navigator.of(context).pop(false),
-                                          child: const Text('ยกเลิก',
-                                              style: TextStyle(
-                                                  color:
-                                                      AppColors.inkSecondary)),
-                                        ),
-                                        ElevatedButton(
-                                          onPressed: () =>
-                                              Navigator.of(context).pop(true),
-                                          style: ElevatedButton.styleFrom(
-                                              backgroundColor: AppColors.danger,
-                                              minimumSize: const Size(0, 44)),
-                                          child: const Text('ลบทิ้ง',
-                                              style: TextStyle(
-                                                  color: Colors.white)),
-                                        ),
-                                      ],
-                                    );
-                                  },
-                                ) ??
-                                false;
+                            final confirmDelete = await showConfirmDialog(
+                              context,
+                              icon: Icons.delete_outline_rounded,
+                              title: 'ลบห้องแชตนี้?',
+                              message:
+                                  'ข้อความทั้งหมดในห้องนี้จะหายไป และกู้คืนไม่ได้',
+                              confirmLabel: 'ลบแชต',
+                              destructive: true,
+                            );
 
                             return confirmDelete;
                           },

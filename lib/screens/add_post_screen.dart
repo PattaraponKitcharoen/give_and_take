@@ -19,6 +19,8 @@ import '../widgets/multi_image_picker.dart';
 import '../widgets/email_verification_dialog.dart';
 import '../widgets/ui/primary_button.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_sheet.dart';
+import '../widgets/ui/app_dialog.dart';
 
 class AddPostScreen extends StatelessWidget {
   /// The draft to continue, or null for a new listing.
@@ -190,37 +192,30 @@ class _AddPostViewState extends State<_AddPostView> {
     final editingDraft = widget.draft != null;
     final choice = await showDialog<String>(
       context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: Text(editingDraft
+      builder: (dialogContext) => AppDialog(
+        icon: Icons.edit_note_rounded,
+        title: editingDraft
             ? 'บันทึกการแก้ไขแบบร่างไหม?'
-            : 'เก็บเป็นแบบร่างไว้ไหม?'),
-        content: Text(editingDraft
+            : 'เก็บเป็นแบบร่างไว้ไหม?',
+        message: editingDraft
             ? 'ถ้าไม่บันทึก แบบร่างจะกลับไปเป็นเหมือนก่อนแก้'
-            : 'ของชิ้นนี้ยังไม่ได้โพสต์ เก็บเป็นแบบร่างไว้แล้วกลับมาโพสต์ทีหลังได้ หรือจะลบทิ้งก็ได้'),
+            : 'ของชิ้นนี้ยังไม่ได้โพสต์ เก็บเป็นแบบร่างไว้แล้วกลับมาโพสต์ทีหลังได้ หรือจะลบทิ้งก็ได้',
         actions: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              ElevatedButton(
-                key: const Key('draft-save'),
-                onPressed: () => Navigator.pop(dialogContext, 'save'),
-                child:
-                    Text(editingDraft ? 'บันทึกการแก้ไข' : 'บันทึกแบบร่าง'),
-              ),
-              const SizedBox(height: 4),
-              TextButton(
-                key: const Key('draft-discard'),
-                onPressed: () => Navigator.pop(dialogContext, 'discard'),
-                child: Text(editingDraft ? 'ไม่บันทึกการแก้ไข' : 'ลบทิ้ง',
-                    style: const TextStyle(color: AppColors.danger)),
-              ),
-              TextButton(
-                key: const Key('draft-keep-editing'),
-                onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('แก้ต่อ',
-                    style: TextStyle(color: AppColors.inkSecondary)),
-              ),
-            ],
+          AppDialogButton.primary(
+            key: const Key('draft-save'),
+            label: editingDraft ? 'บันทึกการแก้ไข' : 'บันทึกแบบร่าง',
+            onPressed: () => Navigator.pop(dialogContext, 'save'),
+          ),
+          AppDialogButton.secondary(
+            key: const Key('draft-keep-editing'),
+            label: 'แก้ต่อ',
+            onPressed: () => Navigator.pop(dialogContext),
+          ),
+          AppDialogButton.quiet(
+            key: const Key('draft-discard'),
+            label: editingDraft ? 'ไม่บันทึกการแก้ไข' : 'ลบทิ้ง',
+            color: AppColors.danger,
+            onPressed: () => Navigator.pop(dialogContext, 'discard'),
           ),
         ],
       ),
@@ -251,70 +246,31 @@ class _AddPostViewState extends State<_AddPostView> {
   }
 
   void _showCategoryPicker() {
-    showModalBottomSheet(
-      context: context,
-      builder: (context) {
-        return Container(
-          padding: const EdgeInsets.symmetric(vertical: 16),
-          constraints: BoxConstraints(
-              maxHeight: MediaQuery.of(context).size.height * 0.6),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                    color: AppColors.hairline,
-                    borderRadius: BorderRadius.circular(2)),
-              ),
-              const SizedBox(height: 16),
-              const Text('เลือกหมวดหมู่', style: AppText.title),
-              const SizedBox(height: 16),
-              Expanded(
-                child: ListView.builder(
-                  itemCount: _categories.length,
-                  itemBuilder: (context, index) {
-                    final cat = _categories[index];
-                    final isSelected = _selectedCategory == cat['name'];
-                    return ListTile(
-                      contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 24, vertical: 4),
-                      leading: Container(
-                        padding: const EdgeInsets.all(10),
-                        decoration: BoxDecoration(
-                            gradient: isSelected ? AppGradients.primary : null,
-                            color: isSelected ? null : AppColors.primarySoft,
-                            shape: BoxShape.circle),
-                        child: Icon(cat['icon'],
-                            color: isSelected ? Colors.white : primaryTeal,
-                            size: 22),
-                      ),
-                      title: Text(
-                        cat['name'],
-                        style: AppText.body.copyWith(
-                          fontWeight:
-                              isSelected ? FontWeight.w600 : FontWeight.w400,
-                          color: isSelected ? primaryTeal : AppColors.ink,
-                        ),
-                      ),
-                      trailing: isSelected
-                          ? Icon(Icons.check_circle_rounded, color: primaryTeal)
-                          : null,
-                      onTap: () {
-                        setState(() => _selectedCategory = cat['name']);
-                        Navigator.pop(context);
-                      },
-                    );
-                  },
-                ),
-              ),
-            ],
-          ),
-        );
-      },
+    showAppSheet(
+      context,
+      builder: (context) => SheetFrame(
+        title: 'เลือกหมวดหมู่',
+        maxHeightFactor: 0.75,
+        child: ListView.builder(
+          shrinkWrap: true,
+          itemCount: _categories.length,
+          itemBuilder: (context, index) {
+            final cat = _categories[index];
+            return SheetOption(
+              icon: cat['icon'],
+              label: cat['name'],
+              selected: _selectedCategory == cat['name'],
+              onTap: () {
+                setState(() => _selectedCategory = cat['name']);
+                Navigator.pop(context);
+              },
+            );
+          },
+        ),
+      ),
     );
   }
+
 
   Future<void> _submitPost() async {
     bool isVerified = await context.read<AuthRepository>().isEmailVerified();
@@ -705,9 +661,8 @@ class _AddPostViewState extends State<_AddPostView> {
                       Icon(
                           _categories.firstWhere(
                               (cat) => cat['name'] == _selectedCategory,
-                              orElse: () => {
-                                    'icon': Icons.category_outlined
-                                  })['icon'],
+                              orElse: () =>
+                                  {'icon': Icons.category_outlined})['icon'],
                           color: _selectedCategory.isEmpty
                               ? AppColors.inkTertiary
                               : primaryTeal,

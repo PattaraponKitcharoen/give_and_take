@@ -7,6 +7,7 @@ import '../models/match_model.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/match_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/primary_button.dart';
 import 'item_detail_screen.dart';
 
@@ -269,13 +270,8 @@ class _MatchView extends StatelessWidget {
 
   void _showAddWant(BuildContext context) {
     final cubit = context.read<MatchCubit>();
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
+    showAppSheet(
+      context,
       builder: (_) => _AddWantSheet(cubit: cubit),
     );
   }
@@ -316,38 +312,26 @@ class _AddWantSheetState extends State<_AddWantSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpace.page, 20, AppSpace.page,
-          20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('อยากได้อะไร', style: AppText.title),
-          const SizedBox(height: 4),
-          const Text(
-              'พิมพ์สั้นๆ ว่าเป็นของอะไร ใส่รุ่นหรือการใช้งานได้ ระบบจะหาของที่ใกล้เคียงให้',
-              style: AppText.caption),
-          const SizedBox(height: 16),
-          TextField(
-            controller: _controller,
-            autofocus: true,
-            maxLength: 120,
-            textInputAction: TextInputAction.done,
-            onSubmitted: (_) => _submit(),
-            decoration:
-                const InputDecoration(hintText: 'หูฟังบลูทูธ ใช้ออกกำลังกาย'),
-          ),
-          const SizedBox(height: 8),
-          SizedBox(
-            width: double.infinity,
-            child: PrimaryButton(
-              onPressed: _submit,
-              isLoading: _saving,
-              child: const Text('เพิ่ม'),
-            ),
-          ),
-        ],
+    return SheetFrame(
+      title: 'อยากได้อะไร',
+      subtitle:
+          'พิมพ์สั้นๆ ว่าเป็นของอะไร ใส่รุ่นหรือการใช้งานได้ ระบบจะหาของที่ใกล้เคียงให้',
+      footer: PrimaryButton(
+        onPressed: _submit,
+        isLoading: _saving,
+        child: const Text('เพิ่ม'),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+        child: TextField(
+          controller: _controller,
+          autofocus: true,
+          maxLength: 120,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => _submit(),
+          decoration:
+              const InputDecoration(hintText: 'หูฟังบลูทูธ ใช้ออกกำลังกาย'),
+        ),
       ),
     );
   }

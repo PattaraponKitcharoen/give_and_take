@@ -21,6 +21,8 @@ import 'user_profile_screen.dart';
 import '../widgets/email_verification_dialog.dart';
 import '../widgets/ui/glass.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_sheet.dart';
+import '../widgets/ui/app_dialog.dart';
 
 /// [BouncingScrollPhysics] that hard-caps how far the user can pull down
 /// past the top, while leaving the bottom bounce completely normal.
@@ -92,24 +94,12 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   }
 
   void _showInTradeDialog(BuildContext context) {
-    showDialog(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-        title: const Text('สินค้านี้กำลังแลกเปลี่ยนอยู่',
-            style: TextStyle(
-                color: AppColors.primary, fontWeight: FontWeight.bold)),
-        content: const Text(
-            'คุณมีข้อเสนอกับสินค้าชิ้นนี้ที่ยังไม่จบ ดูความคืบหน้าได้ในห้องแชต'),
-        actions: [
-          TextButton(
-              key: const Key('in-trade-ok'),
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('เข้าใจแล้ว',
-                  style: TextStyle(
-                      color: AppColors.primary, fontWeight: FontWeight.bold)))
-        ],
-      ),
+    showNoticeDialog(
+      context,
+      icon: Icons.swap_horiz_rounded,
+      title: 'สินค้านี้กำลังแลกเปลี่ยนอยู่',
+      message: 'คุณมีข้อเสนอกับสินค้าชิ้นนี้ที่ยังไม่จบ ดูความคืบหน้าได้ในห้องแชต',
+      okKey: const Key('in-trade-ok'),
     );
   }
 
@@ -632,40 +622,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
 
                                               if (currentUserId == ownerId) {
                                                 if (context.mounted) {
-                                                  showDialog(
-                                                    context: context,
-                                                    builder: (context) =>
-                                                        AlertDialog(
-                                                      shape:
-                                                          RoundedRectangleBorder(
-                                                              borderRadius:
-                                                                  BorderRadius
-                                                                      .circular(
-                                                                          16)),
-                                                      title: const Text(
-                                                          'แจ้งเตือน',
-                                                          style: TextStyle(
-                                                              color: tealColor,
-                                                              fontWeight:
-                                                                  FontWeight
-                                                                      .bold)),
-                                                      content: const Text(
-                                                          'คุณไม่สามารถยื่นข้อเสนอให้กับสิ่งของของตัวเองได้ครับ'),
-                                                      actions: [
-                                                        TextButton(
-                                                            onPressed: () =>
-                                                                Navigator.pop(
-                                                                    context),
-                                                            child: const Text(
-                                                                'เข้าใจแล้ว',
-                                                                style: TextStyle(
-                                                                    color:
-                                                                        tealColor,
-                                                                    fontWeight:
-                                                                        FontWeight
-                                                                            .bold)))
-                                                      ],
-                                                    ),
+                                                  showNoticeDialog(
+                                                    context,
+                                                    icon: Icons
+                                                        .inventory_2_outlined,
+                                                    title: 'นี่คือของของคุณ',
+                                                    message:
+                                                        'ยื่นข้อเสนอให้ของที่ตัวเองลงไว้ไม่ได้ ลองดูของชิ้นอื่นที่น่าสนใจได้เลย',
                                                   );
                                                 }
                                                 return;
@@ -734,39 +697,35 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
   }
 
   void _showReportMenu(BuildContext context, ListingModel listing) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.surface,
-      shape: const RoundedRectangleBorder(
-          borderRadius:
-              BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
-      builder: (sheetContext) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: 8),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              ListTile(
-                leading: const Icon(Icons.flag_outlined, color: AppColors.danger),
-                title: const Text('รายงานประกาศนี้'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showReportSheet(context,
-                      type: ReportTarget.listing, targetId: listing.listingId);
-                },
-              ),
-              ListTile(
-                leading: const Icon(Icons.person_off_outlined,
-                    color: AppColors.danger),
-                title: const Text('รายงานผู้ลงประกาศ'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  showReportSheet(context,
-                      type: ReportTarget.user, targetId: listing.ownerId);
-                },
-              ),
-            ],
-          ),
+    showAppSheet(
+      context,
+      builder: (sheetContext) => SheetFrame(
+        title: 'ต้องการรายงานอะไร',
+        subtitle: 'ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SheetOption(
+              icon: Icons.flag_outlined,
+              label: 'รายงานประกาศนี้',
+              color: AppColors.danger,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showReportSheet(context,
+                    type: ReportTarget.listing, targetId: listing.listingId);
+              },
+            ),
+            SheetOption(
+              icon: Icons.person_off_outlined,
+              label: 'รายงานผู้ลงประกาศ',
+              color: AppColors.danger,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                showReportSheet(context,
+                    type: ReportTarget.user, targetId: listing.ownerId);
+              },
+            ),
+          ],
         ),
       ),
     );

@@ -11,6 +11,7 @@ import '../widgets/google_sign_in_button.dart';
 import 'package:flutter/gestures.dart';
 import '../constants/app_terms.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/primary_button.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -175,65 +176,64 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
             bool currentReadStatus = isTerms ? _hasReadTerms : _hasReadPrivacy;
 
-            return AlertDialog(
-              title: Text(title, style: AppText.title),
-              content: SizedBox(
-                height: MediaQuery.of(context).size.height * 0.4,
-                child: Column(
-                  children: [
-                    Expanded(
+            return AppDialog(
+              icon: isTerms
+                  ? Icons.description_outlined
+                  : Icons.privacy_tip_outlined,
+              title: title,
+              body: Column(
+                children: [
+                  Container(
+                    height: MediaQuery.of(context).size.height * 0.4,
+                    padding: const EdgeInsets.fromLTRB(14, 12, 6, 12),
+                    decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                    ),
+                    child: Scrollbar(
+                      controller: scrollController,
+                      thumbVisibility: true,
                       child: SingleChildScrollView(
                         controller: scrollController,
+                        padding: const EdgeInsets.only(right: 10),
                         child: Text(content,
                             style: AppText.body.copyWith(fontSize: 14)),
                       ),
                     ),
-                    if (!currentReadStatus)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.keyboard_arrow_down_rounded,
-                                color: AppColors.warning, size: 16),
-                            const SizedBox(width: 4),
-                            Text('เลื่อนลงเพื่ออ่านให้จบก่อนปิด',
-                                style: AppText.caption.copyWith(
-                                    color: AppColors.warning,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
-                      )
-                    else
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12.0),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            const Icon(Icons.check_circle_rounded,
-                                color: AppColors.success, size: 16),
-                            const SizedBox(width: 4),
-                            Text('อ่านจบเรียบร้อย ปลดล็อคปุ่มปิดแล้ว',
-                                style: AppText.caption.copyWith(
-                                    color: AppColors.success,
-                                    fontWeight: FontWeight.w600)),
-                          ],
-                        ),
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                          currentReadStatus
+                              ? Icons.check_circle_rounded
+                              : Icons.keyboard_arrow_down_rounded,
+                          color: currentReadStatus
+                              ? AppColors.success
+                              : AppColors.warning,
+                          size: 16),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                            currentReadStatus
+                                ? 'อ่านจบแล้ว กดปิดได้เลย'
+                                : 'เลื่อนอ่านให้จบก่อนปิด',
+                            style: AppText.caption.copyWith(
+                                color: currentReadStatus
+                                    ? AppColors.success
+                                    : AppColors.warning,
+                                fontWeight: FontWeight.w600)),
                       ),
-                  ],
-                ),
+                    ],
+                  ),
+                ],
               ),
               actions: [
-                TextButton(
-                  // 🟢 2. เช็กสถานะการอ่าน ถ้าอ่านจบ (true) ให้กดปิดได้ ถ้ายังไม่จบส่งค่า null ปุ่มจะเทาจางทันที
+                AppDialogButton.primary(
+                  label: 'ปิด',
                   onPressed:
                       currentReadStatus ? () => Navigator.pop(context) : null,
-                  style: TextButton.styleFrom(
-                    foregroundColor: tealColor,
-                    disabledForegroundColor: AppColors
-                        .inkTertiary, // 🟢 3. บังคับสีเทาจางตอนที่ยังกดไม่ได้
-                  ),
-                  child: const Text('ปิด'),
                 ),
               ],
             );
@@ -487,9 +487,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
               if (AuthRepository.appleSignInAvailable) ...[
                 AppleSignInButton(
-                  onPressed: _isLoading || _isGoogleLoading
-                      ? null
-                      : _signUpWithApple,
+                  onPressed:
+                      _isLoading || _isGoogleLoading ? null : _signUpWithApple,
                   isLoading: _isAppleLoading,
                   label: 'Sign up with Apple',
                 ),

@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:flutter/material.dart';
+import 'package:give_and_take/widgets/ui/app_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:give_and_take/cubits/drafts/drafts_cubit.dart';
@@ -86,7 +87,7 @@ void main() {
     await openPage(tester);
     await pressBack(tester);
 
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppDialog), findsNothing);
     expect(find.text('open'), findsOneWidget);
     verifyNever(() => drafts.saveDraft(any(), any()));
   });
@@ -155,7 +156,7 @@ void main() {
 
     // Untouched draft: back leaves quietly.
     await pressBack(tester);
-    expect(find.byType(AlertDialog), findsNothing);
+    expect(find.byType(AppDialog), findsNothing);
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();

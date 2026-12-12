@@ -22,6 +22,7 @@ import '../models/user_model.dart';
 import '../widgets/listing_grid_card.dart';
 import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_sheet.dart';
 import '../widgets/ui/empty_state.dart';
 import 'add_post_screen.dart';
 
@@ -120,74 +121,55 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showSortOptions(BuildContext parentContext) {
     final cubit = parentContext.read<HomeCubit>();
-    showModalBottomSheet(
-      context: parentContext,
-      shape: const RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20))),
+    showAppSheet(
+      parentContext,
       builder: (context) {
         return BlocProvider.value(
           value: cubit,
           child: BlocBuilder<HomeCubit, HomeState>(builder: (context, state) {
             final sortBy = state is HomeLoaded ? state.sortBy : 'newest';
-            return Padding(
-              padding: const EdgeInsets.symmetric(vertical: 20),
+            void pick(String value) {
+              cubit.updateSort(value);
+              Navigator.pop(context);
+            }
+
+            return SheetFrame(
+              title: 'จัดเรียงตาม',
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Text('จัดเรียงตาม',
-                      style:
-                          TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Divider(),
-                  ListTile(
-                    leading: const Icon(Icons.access_time),
-                    title: const Text('โพสต์ล่าสุด'),
-                    trailing: sortBy == 'newest'
-                        ? Icon(Icons.check, color: tealColor)
-                        : null,
-                    onTap: () {
-                      cubit.updateSort('newest');
-                      Navigator.pop(context);
-                    },
+                  SheetOption(
+                    icon: Icons.schedule_rounded,
+                    label: 'โพสต์ล่าสุด',
+                    selected: sortBy == 'newest',
+                    onTap: () => pick('newest'),
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.near_me_outlined),
-                    title: const Text('ใกล้ฉันที่สุด'),
-                    subtitle: state is HomeLoaded && state.userLocation == null
-                        ? const Text('ต้องเปิดตำแหน่งก่อน')
+                  SheetOption(
+                    icon: Icons.near_me_outlined,
+                    label: 'ใกล้ฉันที่สุด',
+                    hint: state is HomeLoaded && state.userLocation == null
+                        ? 'ต้องเปิดตำแหน่งก่อน'
                         : null,
-                    trailing: sortBy == 'nearest'
-                        ? Icon(Icons.check, color: tealColor)
-                        : null,
+                    selected: sortBy == 'nearest',
                     onTap: () {
-                      cubit.updateSort('nearest');
-                      Navigator.pop(context);
+                      pick('nearest');
                       if (context.read<LocationCubit>().state.location ==
                           null) {
                         _refreshLocation();
                       }
                     },
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.arrow_upward),
-                    title: const Text('ราคาประเมิน: น้อยไปมาก'),
-                    trailing: sortBy == 'coins_asc'
-                        ? Icon(Icons.check, color: tealColor)
-                        : null,
-                    onTap: () {
-                      cubit.updateSort('coins_asc');
-                      Navigator.pop(context);
-                    },
+                  SheetOption(
+                    icon: Icons.trending_up_rounded,
+                    label: 'ราคาประเมิน: น้อยไปมาก',
+                    selected: sortBy == 'coins_asc',
+                    onTap: () => pick('coins_asc'),
                   ),
-                  ListTile(
-                    leading: const Icon(Icons.arrow_downward),
-                    title: const Text('ราคาประเมิน: มากไปน้อย'),
-                    trailing: sortBy == 'coins_desc'
-                        ? Icon(Icons.check, color: tealColor)
-                        : null,
-                    onTap: () {
-                      cubit.updateSort('coins_desc');
-                      Navigator.pop(context);
-                    },
+                  SheetOption(
+                    icon: Icons.trending_down_rounded,
+                    label: 'ราคาประเมิน: มากไปน้อย',
+                    selected: sortBy == 'coins_desc',
+                    onTap: () => pick('coins_desc'),
                   ),
                 ],
               ),
@@ -200,113 +182,44 @@ class _HomeScreenState extends State<HomeScreen> {
 
   void _showAllCategoriesPopup(BuildContext parentContext) {
     final cubit = parentContext.read<HomeCubit>();
-    showModalBottomSheet(
-        context: parentContext,
-        isScrollControlled: true,
-        backgroundColor: Colors.white,
-        shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-        builder: (context) {
-          return BlocProvider.value(
-            value: cubit,
-            child: BlocBuilder<HomeCubit, HomeState>(builder: (context, state) {
-              final selectedCategories =
-                  state is HomeLoaded ? state.selectedCategories : ['All'];
-              return Container(
-                padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
-                constraints: BoxConstraints(
-                    maxHeight: MediaQuery.of(context).size.height * 0.75),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 40,
-                        height: 4,
-                        decoration: BoxDecoration(
-                            color: AppColors.hairline,
-                            borderRadius: BorderRadius.circular(2)),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                      children: [
-                        const Text('เลือกหมวดหมู่ทั้งหมด',
-                            style: TextStyle(
-                                fontSize: 18,
-                                fontWeight: FontWeight.bold,
-                                color: AppColors.ink)),
-                        GestureDetector(
-                          onTap: () => Navigator.pop(context),
-                          child: const Icon(Icons.close, color: AppColors.inkSecondary),
-                        )
-                      ],
-                    ),
-                    const SizedBox(height: 16),
-                    Flexible(
-                      child: SingleChildScrollView(
-                        child: Wrap(
-                          spacing: 6,
-                          runSpacing: 8,
-                          children: ['All', ..._allCategories].map((cat) {
-                            bool isActive = selectedCategories.contains(cat);
-                            return ChoiceChip(
-                              label: Text(cat),
-                              selected: isActive,
-                              onSelected: (selected) {
-                                cubit.toggleCategory(cat);
-                              },
-                              labelPadding: const EdgeInsets.symmetric(
-                                  horizontal: 4.0, vertical: 0.0),
-                              visualDensity: const VisualDensity(
-                                  horizontal: -2.0, vertical: -2.0),
-                              selectedColor: tealColor,
-                              backgroundColor: Colors.white,
-                              labelStyle: TextStyle(
-                                  color:
-                                      isActive ? Colors.white : AppColors.ink,
-                                  fontWeight: isActive
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  fontSize: 13),
-                              shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(16),
-                                  side: BorderSide(
-                                      color: isActive
-                                          ? tealColor
-                                          : AppColors.hairline)),
-                              showCheckmark: false,
-                            );
-                          }).toList(),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 16),
-                    SizedBox(
-                      width: double.infinity,
-                      child: ElevatedButton(
-                        onPressed: () => Navigator.pop(context),
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: tealColor,
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16)),
-                        ),
-                        child: const Text('ตกลง',
-                            style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.bold,
-                                color: Colors.white)),
-                      ),
-                    ),
-                  ],
+    showAppSheet(
+      parentContext,
+      builder: (context) {
+        return BlocProvider.value(
+          value: cubit,
+          child: BlocBuilder<HomeCubit, HomeState>(builder: (context, state) {
+            final selectedCategories =
+                state is HomeLoaded ? state.selectedCategories : ['All'];
+            return SheetFrame(
+              title: 'เลือกหมวดหมู่',
+              subtitle: 'เลือกได้มากกว่า 1 หมวด',
+              maxHeightFactor: 0.8,
+              footer: ElevatedButton(
+                key: const Key('categories-done'),
+                onPressed: () => Navigator.pop(context),
+                style: ElevatedButton.styleFrom(
+                    minimumSize: const Size.fromHeight(52)),
+                child: const Text('ตกลง'),
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+                child: Wrap(
+                  spacing: 8,
+                  runSpacing: 10,
+                  children: ['All', ..._allCategories]
+                      .map((cat) => SheetChip(
+                            label: cat,
+                            selected: selectedCategories.contains(cat),
+                            onTap: () => cubit.toggleCategory(cat),
+                          ))
+                      .toList(),
                 ),
-              );
-            }),
-          );
-        });
+              ),
+            );
+          }),
+        );
+      },
+    );
   }
 
   @override

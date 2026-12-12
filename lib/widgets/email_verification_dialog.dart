@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import '../repositories/auth_repository.dart';
 import '../theme/app_theme.dart';
-import 'ui/dialog_header.dart';
+import 'ui/app_dialog.dart';
 
 /// The "you must verify your email before doing X" dialog, shown before
 /// gated actions (posting a listing, submitting an offer). Previously
@@ -18,19 +18,15 @@ void showEmailVerificationDialog(
   showDialog(
     context: context,
     builder: (dialogContext) {
-      return AlertDialog(
-        title: DialogHeader(
-            icon: Icons.mark_email_unread_outlined,
-            title: 'ยืนยันอีเมลของคุณ',
-            color: themeColor),
-        content: Text(message, textAlign: TextAlign.center),
+      return AppDialog(
+        icon: Icons.mark_email_unread_outlined,
+        color: themeColor,
+        title: 'ยืนยันอีเมลของคุณ',
+        message: message,
         actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(dialogContext),
-            child: const Text('ปิด',
-                style: TextStyle(color: AppColors.inkSecondary)),
-          ),
-          ElevatedButton(
+          AppDialogButton.primary(
+            label: 'ส่งอีเมลยืนยันอีกครั้ง',
+            color: themeColor,
             onPressed: () async {
               try {
                 await context.read<AuthRepository>().sendEmailVerification();
@@ -56,9 +52,10 @@ void showEmailVerificationDialog(
                 }
               }
             },
-            style: ElevatedButton.styleFrom(
-                backgroundColor: themeColor, minimumSize: const Size(0, 44)),
-            child: const Text('ส่งอีเมลอีกครั้ง'),
+          ),
+          AppDialogButton.secondary(
+            label: 'ปิด',
+            onPressed: () => Navigator.pop(dialogContext),
           ),
         ],
       );

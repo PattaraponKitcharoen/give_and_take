@@ -113,29 +113,40 @@ class AppGradients {
 
 class AppText {
   AppText._();
+  // Every style names the family itself. Widgets that replace the inherited
+  // text style (dialog titles, button labels) would otherwise fall back to
+  // the platform font (Thonburi / Noto Thai, with looped letters).
   static const fontFamily = 'IBMPlexSansThai';
   static const display = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 28, fontWeight: FontWeight.w700, height: 1.2,
       letterSpacing: -0.6, color: AppColors.ink);
   static const title = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 20, fontWeight: FontWeight.w700, height: 1.25,
       letterSpacing: -0.3, color: AppColors.ink);
   static const subtitle = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 16, fontWeight: FontWeight.w600, height: 1.3,
       letterSpacing: -0.1, color: AppColors.ink);
   static const body = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 15, fontWeight: FontWeight.w400, height: 1.45,
       color: AppColors.ink);
   static const bodySecondary = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 14, fontWeight: FontWeight.w400, height: 1.45,
       color: AppColors.inkSecondary);
   static const label = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 13, fontWeight: FontWeight.w600, height: 1.3,
       letterSpacing: 0.1, color: AppColors.ink);
   static const caption = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 12, fontWeight: FontWeight.w400, height: 1.35,
       color: AppColors.inkSecondary);
   static const overline = TextStyle(
+      fontFamily: fontFamily,
       fontSize: 11, fontWeight: FontWeight.w600, height: 1.3,
       letterSpacing: 1.2, color: AppColors.inkTertiary);
 }

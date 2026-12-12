@@ -11,6 +11,7 @@ import 'add_post_screen.dart';
 import 'edit_listing_screen.dart';
 import '../widgets/ui/skeleton.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/app_dialog.dart';
 import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
 
@@ -73,8 +74,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
         actions: [
           IconButton(
             tooltip: _searching ? 'ปิดการค้นหา' : 'ค้นหา',
-            icon: Icon(
-                _searching ? Icons.close_rounded : Icons.search_rounded,
+            icon: Icon(_searching ? Icons.close_rounded : Icons.search_rounded,
                 color: AppColors.ink),
             onPressed: _searching
                 ? _closeSearch
@@ -122,22 +122,22 @@ class _MyListingScreenState extends State<MyListingScreen> {
               if (_selectedFilter == 'Draft')
                 Expanded(child: _buildDraftList())
               else
-              Expanded(
-                child: filteredDocs.isEmpty
-                    ? _buildListingsEmpty(context)
-                    : ListView.builder(
-                        padding: EdgeInsets.fromLTRB(
-                            AppSpace.page,
-                            8,
-                            AppSpace.page,
-                            16 + MediaQuery.paddingOf(context).bottom),
-                        itemCount: filteredDocs.length,
-                        itemBuilder: (context, index) {
-                          final item = filteredDocs[index];
-                          return _buildItemCard(context, item);
-                        },
-                      ),
-              ),
+                Expanded(
+                  child: filteredDocs.isEmpty
+                      ? _buildListingsEmpty(context)
+                      : ListView.builder(
+                          padding: EdgeInsets.fromLTRB(
+                              AppSpace.page,
+                              8,
+                              AppSpace.page,
+                              16 + MediaQuery.paddingOf(context).bottom),
+                          itemCount: filteredDocs.length,
+                          itemBuilder: (context, index) {
+                            final item = filteredDocs[index];
+                            return _buildItemCard(context, item);
+                          },
+                        ),
+                ),
             ],
           );
         },
@@ -202,8 +202,8 @@ class _MyListingScreenState extends State<MyListingScreen> {
           return const Center(child: CircularProgressIndicator());
         }
         final drafts = state.drafts
-            .where((d) =>
-                _query.isEmpty || d.title.toLowerCase().contains(_query))
+            .where(
+                (d) => _query.isEmpty || d.title.toLowerCase().contains(_query))
             .toList();
         if (drafts.isEmpty) {
           return _query.isNotEmpty
@@ -300,8 +300,7 @@ class _MyListingScreenState extends State<MyListingScreen> {
                     ),
                   ),
                   const SizedBox(height: 6),
-                  Text(edited,
-                      style: AppText.caption.copyWith(fontSize: 11.5)),
+                  Text(edited, style: AppText.caption.copyWith(fontSize: 11.5)),
                 ],
               ),
             ),
@@ -339,27 +338,14 @@ class _MyListingScreenState extends State<MyListingScreen> {
 
   Future<void> _confirmDeleteDraft(
       BuildContext context, ListingDraft draft) async {
-    final yes = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('ลบแบบร่าง?'),
-        content: const Text('แบบร่างและรูปในแบบร่างนี้จะถูกลบออกจากเครื่อง'),
-        actions: [
-          TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('ยกเลิก',
-                  style: TextStyle(color: AppColors.inkSecondary))),
-          ElevatedButton(
-            key: const Key('draft-delete-confirm'),
-            style: ElevatedButton.styleFrom(
-                backgroundColor: AppColors.danger,
-                minimumSize: const Size(0, 44)),
-            onPressed: () => Navigator.pop(dialogContext, true),
-            child: const Text('ลบแบบร่าง',
-                style: TextStyle(color: Colors.white)),
-          ),
-        ],
-      ),
+    final yes = await showConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'ลบแบบร่างนี้?',
+      message: 'แบบร่างและรูปในแบบร่างนี้จะถูกลบออกจากเครื่อง',
+      confirmLabel: 'ลบแบบร่าง',
+      destructive: true,
+      confirmKey: const Key('draft-delete-confirm'),
     );
     if (yes == true && context.mounted) {
       context.read<DraftsCubit>().delete(draft.id);
@@ -551,66 +537,47 @@ class _MyListingScreenState extends State<MyListingScreen> {
     );
   }
 
-  void _showDeleteConfirmDialog(
-      BuildContext context, String itemId, Color tealColor) {
-    showDialog(
-      context: context,
-      builder: (contextDialog) {
-        return AlertDialog(
-          title: const Text('ยืนยันการลบ'),
-          content: const Text(
-              'คุณแน่ใจหรือไม่ที่จะลบสิ่งของชิ้นนี้?\nข้อเสนอที่เกี่ยวข้องทั้งหมดจะถูกยกเลิกด้วย'),
-          actions: [
-            TextButton(
-                onPressed: () => Navigator.pop(contextDialog),
-                child: const Text('ยกเลิก',
-                    style: TextStyle(color: AppColors.inkSecondary))),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                  backgroundColor: AppColors.danger,
-                  minimumSize: const Size(0, 44)),
-              onPressed: () async {
-                Navigator.pop(contextDialog);
-                try {
-                  await context
-                      .read<ListingRepository>()
-                      .deleteListingAndRelatedData(itemId);
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: const Text(
-                            'ลบสิ่งของและยกเลิกข้อเสนอที่เกี่ยวข้องเรียบร้อย'),
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.only(
-                            bottom: 20, left: 16, right: 16),
-                        backgroundColor: tealColor,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                  }
-                } catch (e) {
-                  if (context.mounted) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text('เกิดข้อผิดพลาด: $e'),
-                        behavior: SnackBarBehavior.floating,
-                        margin: const EdgeInsets.only(
-                            bottom: 20, left: 16, right: 16),
-                        backgroundColor: AppColors.danger,
-                        shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10)),
-                      ),
-                    );
-                  }
-                }
-              },
-              child: const Text('ลบสิ่งของ',
-                  style: TextStyle(color: Colors.white)),
-            ),
-          ],
-        );
-      },
+  Future<void> _showDeleteConfirmDialog(
+      BuildContext context, String itemId, Color tealColor) async {
+    final confirmed = await showConfirmDialog(
+      context,
+      icon: Icons.delete_outline_rounded,
+      title: 'ลบสิ่งของชิ้นนี้?',
+      message: 'ข้อเสนอที่เกี่ยวข้องทั้งหมดจะถูกยกเลิกด้วย และกู้คืนไม่ได้',
+      confirmLabel: 'ลบสิ่งของ',
+      destructive: true,
     );
+    if (!confirmed || !context.mounted) return;
+    try {
+      await context
+          .read<ListingRepository>()
+          .deleteListingAndRelatedData(itemId);
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content:
+                const Text('ลบสิ่งของและยกเลิกข้อเสนอที่เกี่ยวข้องเรียบร้อย'),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
+            backgroundColor: tealColor,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('เกิดข้อผิดพลาด: $e'),
+            behavior: SnackBarBehavior.floating,
+            margin: const EdgeInsets.only(bottom: 20, left: 16, right: 16),
+            backgroundColor: AppColors.danger,
+            shape:
+                RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+          ),
+        );
+      }
+    }
   }
 }

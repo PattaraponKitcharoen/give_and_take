@@ -355,7 +355,7 @@ class _ChatScreenState extends State<ChatScreen> {
                                   _ChatPartnerName(partnerId: partnerId),
                                   Text(
                                       itemData['title'] ?? 'สิ่งของแลกเปลี่ยน',
-                                      style: const TextStyle(
+                                      style: AppText.caption.copyWith(
                                           color: AppColors.inkTertiary,
                                           fontSize: 11.5),
                                       maxLines: 1,

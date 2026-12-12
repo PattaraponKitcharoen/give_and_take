@@ -4,6 +4,7 @@ import '../cubits/report/report_cubit.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/report_repository.dart';
 import '../theme/app_theme.dart';
+import 'ui/app_sheet.dart';
 import 'ui/primary_button.dart';
 
 const _reasons = {
@@ -42,12 +43,8 @@ void showReportSheet(BuildContext context,
     {required ReportTarget type, required String targetId}) {
   final reporterId = context.read<AuthRepository>().currentUser?.uid;
   if (reporterId == null) return;
-  showModalBottomSheet(
-    context: context,
-    isScrollControlled: true,
-    backgroundColor: AppColors.surface,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl))),
+  showAppSheet(
+    context,
     builder: (_) => BlocProvider(
       create: (_) => ReportCubit(
         repository: context.read<ReportRepository>(),
@@ -80,10 +77,7 @@ class _ReportSheetState extends State<_ReportSheet> {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: EdgeInsets.fromLTRB(AppSpace.page, 20, AppSpace.page,
-          20 + MediaQuery.viewInsetsOf(context).bottom),
-      child: BlocConsumer<ReportCubit, ReportState>(
+    return BlocConsumer<ReportCubit, ReportState>(
         listener: (context, state) {
           if (state.step == ReportStep.failed) {
             ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
@@ -93,9 +87,11 @@ class _ReportSheetState extends State<_ReportSheet> {
         builder: (context, state) {
           switch (state.step) {
             case ReportStep.checking:
-              return const SizedBox(
-                  height: 160,
-                  child: Center(child: CircularProgressIndicator()));
+              return const SheetFrame(
+                child: SizedBox(
+                    height: 160,
+                    child: Center(child: CircularProgressIndicator())),
+              );
             case ReportStep.alreadyReported:
               return _done('คุณรายงานไปแล้ว',
                   'ทีมงานกำลังตรวจสอบ จะแจ้งให้ทราบเมื่อตรวจสอบเสร็จ');
@@ -103,10 +99,17 @@ class _ReportSheetState extends State<_ReportSheet> {
               return _done('ส่งรายงานแล้ว',
                   'ขอบคุณที่ช่วยให้ Give & Take ปลอดภัยขึ้น ทีมงานจะตรวจสอบและแจ้งให้ทราบ');
             default:
-              return _form(context, state.step == ReportStep.submitting);
+              return SheetFrame(
+                title: _titles[widget.type]!,
+                subtitle: 'ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
+                child: Padding(
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+                  child: _form(context, state.step == ReportStep.submitting),
+                ),
+              );
           }
         },
-      ),
     );
   }
 
@@ -116,11 +119,6 @@ class _ReportSheetState extends State<_ReportSheet> {
       mainAxisSize: MainAxisSize.min,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text(_titles[widget.type]!, style: AppText.title),
-        const SizedBox(height: 4),
-        const Text('ผู้ถูกรายงานจะไม่รู้ว่าใครเป็นคนรายงาน',
-            style: AppText.caption),
-        const SizedBox(height: 12),
         RadioGroup<String>(
           groupValue: _reason,
           onChanged: (v) {
@@ -169,7 +167,10 @@ class _ReportSheetState extends State<_ReportSheet> {
   }
 
   Widget _done(String title, String body) {
-    return Column(
+    return SheetFrame(
+        child: Padding(
+      padding: const EdgeInsets.symmetric(horizontal: AppSpace.xl),
+      child: Column(
       mainAxisSize: MainAxisSize.min,
       children: [
         const SizedBox(height: 8),
@@ -193,6 +194,6 @@ class _ReportSheetState extends State<_ReportSheet> {
           ),
         ),
       ],
-    );
+    )));
   }
 }

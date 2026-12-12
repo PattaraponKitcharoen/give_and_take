@@ -5,6 +5,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import '../constants/listing_photo.dart';
 import '../theme/app_theme.dart';
+import 'ui/app_sheet.dart';
 
 /// One entry in a [MultiImagePickerWidget]'s image list — either a photo
 /// already uploaded to Storage ([NetworkPickedImage]) or one picked on this
@@ -126,40 +127,34 @@ class MultiImagePickerWidget extends StatelessWidget {
   }
 
   void _showImageSourceSheet(BuildContext context) {
-    showModalBottomSheet(
-      context: context,
-      builder: (sheetContext) {
-        return SafeArea(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const SizedBox(height: 12),
-              Container(
-                width: 40, height: 4,
-                decoration: BoxDecoration(color: AppColors.hairline, borderRadius: BorderRadius.circular(2)),
-              ),
-              const SizedBox(height: 8),
-              ListTile(
-                leading: Icon(Icons.photo_library_outlined, color: primaryColor),
-                title: const Text('เลือกจากคลังภาพ'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _pickImage(context, ImageSource.gallery);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.camera_alt_outlined, color: primaryColor),
-                title: const Text('ถ่ายรูป'),
-                onTap: () {
-                  Navigator.pop(sheetContext);
-                  _pickImage(context, ImageSource.camera);
-                },
-              ),
-              const SizedBox(height: 8),
-            ],
-          ),
-        );
-      },
+    showAppSheet(
+      context,
+      builder: (sheetContext) => SheetFrame(
+        title: 'เพิ่มรูปสินค้า',
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            SheetOption(
+              icon: Icons.photo_library_outlined,
+              label: 'เลือกจากคลังภาพ',
+              color: primaryColor,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickImage(context, ImageSource.gallery);
+              },
+            ),
+            SheetOption(
+              icon: Icons.camera_alt_outlined,
+              label: 'ถ่ายรูป',
+              color: primaryColor,
+              onTap: () {
+                Navigator.pop(sheetContext);
+                _pickImage(context, ImageSource.camera);
+              },
+            ),
+          ],
+        ),
+      ),
     );
   }
 

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
-import 'ui/dialog_header.dart';
+import 'ui/app_dialog.dart';
 
 class RatingReviewDialog extends StatefulWidget {
   final Function(int, String) onSubmit;
@@ -22,60 +22,55 @@ class _RatingReviewDialogState extends State<RatingReviewDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: const DialogHeader(
-          icon: Icons.star_rounded,
-          title: 'ให้คะแนนการแลกเปลี่ยน',
-          color: AppColors.gold),
-      content: Column(
+    return AppDialog(
+      icon: Icons.star_rounded,
+      color: AppColors.gold,
+      title: 'ให้คะแนนการแลกเปลี่ยน',
+      message: 'ความประทับใจต่อคู่แลกเปลี่ยนในดีลนี้',
+      body: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          const Text('ความประทับใจต่อคู่กรณีในดีลนี้',
-              style: AppText.bodySecondary),
-          const SizedBox(height: 16),
+          // Plain tappable stars: IconButton's 48pt tap boxes pushed the
+          // fifth star past the dialog edge on a 390pt-wide phone.
           Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                  5,
-                  (idx) => IconButton(
-                      icon: Icon(
-                          idx < selectedRating
-                              ? Icons.star_rounded
-                              : Icons.star_outline_rounded,
-                          color: AppColors.gold,
-                          size: 38),
-                      onPressed: () =>
-                          setState(() => selectedRating = idx + 1)))),
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: List.generate(
+              5,
+              (idx) => GestureDetector(
+                key: Key('rating-star-${idx + 1}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => selectedRating = idx + 1),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 3),
+                  child: Icon(
+                      idx < selectedRating
+                          ? Icons.star_rounded
+                          : Icons.star_outline_rounded,
+                      color: AppColors.gold,
+                      size: 42),
+                ),
+              ),
+            ),
+          ),
           const SizedBox(height: 16),
           TextField(
               controller: commentController,
               maxLines: 3,
               style: AppText.body,
               decoration: const InputDecoration(
-                  hintText: 'เขียนรีวิวสั้นๆ (ไม่บังคับ)...',
+                  hintText: 'เขียนรีวิวสั้นๆ (ไม่บังคับ)',
                   fillColor: AppColors.surfaceMuted)),
         ],
       ),
-      actionsPadding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       actions: [
-        Row(children: [
-          Expanded(
-            child: OutlinedButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('ข้าม')),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: ElevatedButton(
-                onPressed: () {
-                  Navigator.pop(context);
-                  widget.onSubmit(
-                      selectedRating, commentController.text.trim());
-                },
-                style: ElevatedButton.styleFrom(minimumSize: const Size(0, 48)),
-                child: const Text('ยืนยัน')),
-          ),
-        ]),
+        AppDialogButton.primary(
+            label: 'ส่งคะแนน',
+            onPressed: () {
+              Navigator.pop(context);
+              widget.onSubmit(selectedRating, commentController.text.trim());
+            }),
+        AppDialogButton.secondary(
+            label: 'ไว้ทีหลัง', onPressed: () => Navigator.pop(context)),
       ],
     );
   }
