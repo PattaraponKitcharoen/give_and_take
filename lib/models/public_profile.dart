@@ -11,6 +11,9 @@ class PublicProfile {
   final int ratingCount;
   final bool isStudent;
 
+  /// Shows the check on their avatar.
+  final bool isEmailVerified;
+
   /// The account was deleted (name shows as "ผู้ใช้ที่ลบบัญชีแล้ว").
   final bool isDeleted;
 
@@ -22,6 +25,7 @@ class PublicProfile {
     this.rating = 0,
     this.ratingCount = 0,
     this.isStudent = false,
+    this.isEmailVerified = false,
     this.isDeleted = false,
   });
 
@@ -34,6 +38,7 @@ class PublicProfile {
         rating: (json['owner_rating_scores'] as num? ?? 0).toDouble(),
         ratingCount: (json['owner_rating_count'] as num? ?? 0).toInt(),
         isStudent: json['is_student'] == true,
+        isEmailVerified: json['is_email_verified'] == true,
         isDeleted: json['status'] == 'deleted',
       );
 }

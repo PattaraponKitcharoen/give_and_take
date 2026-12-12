@@ -30,7 +30,7 @@ const check = (name, ok, detail) => { if (!ok) fail++; console.log((ok ? "PASS" 
 const alice = {
   name: "Alice", email: "alice@test.dev", tel: "0812345678", bio: "hi", profile_img_url: "p.jpg",
   fcm_token: "tok", location: { latitude: 7.01, longitude: 100.47 }, faculty: "Eng", academic_year: "3",
-  coins_balance: 700, role: "user", status: "active", is_student: true,
+  coins_balance: 700, role: "user", status: "active", is_student: true, is_email_verified: true,
   owner_rating_scores: 4.5, owner_rating_count: 2, ban_reason: "x", wishlist: ["L1"],
 };
 
@@ -39,8 +39,8 @@ const alice = {
   await write("A", null, alice);
   const pub = store["public_profiles/A"];
   check("PUB-01 a new user gets a public profile", pub && pub.name === "Alice" && pub.profile_img_url === "p.jpg" && pub.bio === "hi", JSON.stringify(pub));
-  check("PUB-02 it carries rating, count and student status",
-    pub.owner_rating_scores === 4.5 && pub.owner_rating_count === 2 && pub.is_student === true && pub.updated_at === "TS", JSON.stringify(pub));
+  check("PUB-02 it carries rating, count, student and email-verified status",
+    pub.owner_rating_scores === 4.5 && pub.owner_rating_count === 2 && pub.is_student === true && pub.is_email_verified === true && pub.updated_at === "TS", JSON.stringify(pub));
   const leaked = ["email", "tel", "fcm_token", "location", "faculty", "academic_year", "coins_balance", "role", "ban_reason", "wishlist"]
     .filter((k) => k in pub);
   check("PUB-03 none of the private fields are copied", leaked.length === 0, leaked.join(","));
@@ -64,7 +64,7 @@ const alice = {
   check("PUB-08 removing the user doc removes the public profile", !("public_profiles/A" in store), "");
 
   await write("B", null, { name: "Old", rating: 3 });
-  check("PUB-09 old docs with only `rating` still get a rating", store["public_profiles/B"].owner_rating_scores === 3 && store["public_profiles/B"].is_student === false, JSON.stringify(store["public_profiles/B"]));
+  check("PUB-09 old docs with only `rating` still get a rating", store["public_profiles/B"].owner_rating_scores === 3 && store["public_profiles/B"].is_student === false && store["public_profiles/B"].is_email_verified === false, JSON.stringify(store["public_profiles/B"]));
 
   console.log(fail ? fail + " FAILED" : "ALL PASSED");
   process.exit(fail ? 1 : 0);

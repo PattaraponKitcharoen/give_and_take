@@ -10,6 +10,13 @@ service cloud.firestore {
 
     // บัญชีถูกระงับ: status == 'banned' และ (แบนถาวร หรือยังไม่ถึง banned_until)
     // เมื่อหมดเวลา rules ปล่อยให้ใช้งานได้ทันที ส่วน liftExpiredBans ค่อยล้างสถานะตามมา
+    // is_email_verified ขึ้นเป็นติ๊กถูกให้คนอื่นเห็น (ผ่าน public_profiles)
+    // ตั้งเป็น true ได้เฉพาะคนที่ Firebase Auth ยืนยันอีเมลแล้วจริง
+    function emailVerifiedClaimOk(data) {
+      return data.get('is_email_verified', false) != true ||
+        request.auth.token.email_verified == true;
+    }
+
     function bannedData(u) {
       return u.get('status', 'active') == 'banned' &&
         (u.get('banned_until', null) == null || u.banned_until > request.time);
@@ -33,6 +40,7 @@ service cloud.firestore {
         request.resource.data.get('owner_rating_scores', 0) == 0 &&
         request.resource.data.get('owner_rating_count', 0) == 0 &&
         request.resource.data.get('is_verified', false) == false &&
+        emailVerifiedClaimOk(request.resource.data) &&
         !request.resource.data.keys().hasAny(['ban_reason', 'banned_until', 'banned_at']);
       // เจ้าของบัญชีแก้ข้อมูลของตัวเองได้ ยกเว้นฟิลด์ที่ระบบเป็นผู้ดูแล:
       // เหรียญและคะแนนรีวิวเปลี่ยนผ่าน Cloud Functions เท่านั้น ส่วน role/status/is_verified เป็นของผู้ดูแลระบบ
@@ -42,6 +50,7 @@ service cloud.firestore {
         !request.resource.data.diff(resource.data).affectedKeys().hasAny(
           ['role', 'coins_balance', 'status', 'owner_rating_scores', 'owner_rating_count', 'is_verified', 'last_rescan_at',
            'ban_reason', 'banned_until', 'banned_at']) &&
+        (resource.data.get('is_email_verified', false) == true || emailVerifiedClaimOk(request.resource.data)) &&
         (!bannedData(resource.data) ||
           request.resource.data.diff(resource.data).affectedKeys().hasOnly(['fcm_token', 'location', 'updated_at']));
       // ไม่ให้ลบเอกสารผู้ใช้เอง (ลบแล้วสมัครใหม่ = ล้างการระงับและได้เหรียญเริ่มต้นใหม่)

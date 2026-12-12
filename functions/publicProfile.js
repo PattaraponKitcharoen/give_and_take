@@ -25,6 +25,8 @@ function publicFields(u) {
     owner_rating_scores: rating,
     owner_rating_count: Number(u.owner_rating_count || 0) || 0,
     is_student: u.is_student === true,
+    // Drives the check on the avatar when others view this profile.
+    is_email_verified: u.is_email_verified === true,
     // Only "deleted" is public; whether someone is banned is not.
     status: u.status === "deleted" ? "deleted" : "active",
   };

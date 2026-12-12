@@ -3,6 +3,8 @@
 // Run it after deploying the functions and BEFORE deploying the rules that
 // make users/{uid} private, so other people's names and photos never go
 // missing in the app.
+// Safe to run again whenever publicFields gains a field (e.g.
+// is_email_verified): it rewrites every public profile from users/{uid}.
 // Uses the Firebase CLI's login (project owner), so it bypasses security
 // rules — run deliberately.
 //

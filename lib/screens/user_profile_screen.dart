@@ -132,7 +132,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                                         size: 50, color: Colors.white)
                                     : null,
                               ),
-                              const AvatarVerifiedBadge()
+                              if (userData.isEmailVerified)
+                                const AvatarVerifiedBadge()
                             ],
                           ),
                           const SizedBox(height: 16),

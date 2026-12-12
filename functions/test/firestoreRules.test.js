@@ -44,12 +44,16 @@ const mocks = [
 ];
 
 const cases = [];
-const add = (name, expectation, uid, method, docPath, before, after) => {
-  const request = { auth: uid ? { uid } : null, path: P + docPath, method };
+// `uid` is a uid string, null (signed out), or { uid, emailVerified } when
+// the case depends on the token's email_verified claim (default false).
+const add = (name, expectation, who, method, docPath, before, after) => {
+  const uid = who && typeof who === "object" ? who.uid : who;
+  const emailVerified = !!(who && typeof who === "object" && who.emailVerified);
+  const request = { auth: uid ? { uid, token: { email_verified: emailVerified } } : null, path: P + docPath, method };
   if (after !== undefined) request.resource = { data: after };
   const tc = { expectation, request, functionMocks: mocks };
   if (before !== undefined) tc.resource = { data: before };
-  cases.push({ name, tc, raw: { expectation, uid, method, docPath, before, after } });
+  cases.push({ name, tc, raw: { expectation, uid, emailVerified, method, docPath, before, after } });
 };
 const ALLOW = "ALLOW", DENY = "DENY";
 
@@ -63,7 +67,11 @@ add("users: create someone else's doc", DENY, A, "create", `/users/${B}`, undefi
 add("users: edit profile fields (app: updateUser)", ALLOW, A, "update", `/users/${A}`, u, { ...u, name: "New", bio: "hi", tel: "08", profile_img_url: "x", faculty: "Eng", academic_year: "3", is_student: true, updated_at: 1 });
 add("users: toggle wishlist (app)", ALLOW, A, "update", `/users/${A}`, u, { ...u, wishlist: ["LB"] });
 add("users: save fcm token / location (app)", ALLOW, A, "update", `/users/${A}`, u, { ...u, fcm_token: "tok", location: { district: "x" }, updated_at: 1 });
-add("users: sync is_email_verified (app)", ALLOW, A, "update", `/users/${A}`, u, { ...u, is_email_verified: true });
+add("users: sync is_email_verified after verifying (app)", ALLOW, { uid: A, emailVerified: true }, "update", `/users/${A}`, u, { ...u, is_email_verified: true });
+add("users: claim a verified email without verifying", DENY, A, "update", `/users/${A}`, u, { ...u, is_email_verified: true });
+add("users: edit profile once already verified (app)", ALLOW, A, "update", `/users/${A}`, { ...u, is_email_verified: true }, { ...u, is_email_verified: true, name: "New" });
+add("users: register already verified via Google (app)", ALLOW, { uid: A, emailVerified: true }, "create", `/users/${A}`, undefined, userDoc({ is_email_verified: true }));
+add("users: register claiming a verified email", DENY, A, "create", `/users/${A}`, undefined, userDoc({ is_email_verified: true }));
 add("users: set own coins (WAL-05)", DENY, A, "update", `/users/${A}`, u, { ...u, coins_balance: 999999 });
 add("users: set own rating", DENY, A, "update", `/users/${A}`, u, { ...u, owner_rating_scores: 5, owner_rating_count: 50 });
 add("users: unban self (ADM-09)", DENY, A, "update", `/users/${A}`, userDoc({ status: "banned" }), userDoc({ status: "active" }));
@@ -262,7 +270,7 @@ async function runOnEmulator() {
       if (raw.before !== undefined) await setDoc(target, raw.before);
       else await deleteDoc(target);
     });
-    const ctx = raw.uid ? env.authenticatedContext(raw.uid) : env.unauthenticatedContext();
+    const ctx = raw.uid ? env.authenticatedContext(raw.uid, { email_verified: raw.emailVerified }) : env.unauthenticatedContext();
     const ref = doc(ctx.firestore(), rel(raw.docPath));
     const op = raw.method === "get" ? getDoc(ref)
       : raw.method === "delete" ? deleteDoc(ref)
