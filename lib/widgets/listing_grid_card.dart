@@ -71,6 +71,26 @@ class ListingGridCard extends StatelessWidget {
     }
   }
 
+  // Small frosted label on the photo (price, distance).
+  Widget _photoPill(IconData icon, String text, {Key? key}) {
+    return Glass(
+      key: key,
+      tint: AppColors.ink,
+      opacity: 0.42,
+      blur: 12,
+      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        Icon(icon, color: Colors.white, size: 10),
+        const SizedBox(width: 3),
+        Text(text,
+            style: const TextStyle(
+                color: Colors.white,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w700)),
+      ]),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final title = item.title;
@@ -122,53 +142,41 @@ class ListingGridCard extends StatelessWidget {
                                   child: Icon(Icons.image_outlined,
                                       size: 36, color: AppColors.inkTertiary)),
                         ),
+                        // Coins left, distance right. Each pill gets half the
+                        // row and shrinks to fit, so a 5-digit price next to
+                        // "~120 กม." never overlaps.
                         Positioned(
-                          left: 8,
-                          bottom: 8,
-                          child: Glass(
-                            tint: AppColors.ink,
-                            opacity: 0.42,
-                            blur: 12,
-                            padding: const EdgeInsets.symmetric(
-                                horizontal: 8, vertical: 4),
-                            child:
-                                Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(Icons.toll_rounded,
-                                  color: Colors.white, size: 12),
-                              const SizedBox(width: 4),
-                              Text('$coins',
-                                  style: const TextStyle(
-                                      color: Colors.white,
-                                      fontSize: 12,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: 0.2))
-                            ]),
+                          left: 6,
+                          right: 6,
+                          bottom: 6,
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            crossAxisAlignment: CrossAxisAlignment.end,
+                            children: [
+                              Flexible(
+                                child: FittedBox(
+                                  fit: BoxFit.scaleDown,
+                                  alignment: Alignment.bottomLeft,
+                                  child: _photoPill(
+                                      Icons.toll_rounded, '$coins',
+                                      key: const Key('card-coins')),
+                                ),
+                              ),
+                              if (distanceLabel != null) ...[
+                                const SizedBox(width: 4),
+                                Flexible(
+                                  child: FittedBox(
+                                    fit: BoxFit.scaleDown,
+                                    alignment: Alignment.bottomRight,
+                                    child: _photoPill(
+                                        Icons.near_me_rounded, distanceLabel!,
+                                        key: const Key('card-distance')),
+                                  ),
+                                ),
+                              ],
+                            ],
                           ),
                         ),
-                        if (distanceLabel != null)
-                          Positioned(
-                            right: 8,
-                            bottom: 8,
-                            child: Glass(
-                              tint: AppColors.ink,
-                              opacity: 0.42,
-                              blur: 12,
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 7, vertical: 4),
-                              child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    const Icon(Icons.near_me_rounded,
-                                        color: Colors.white, size: 11),
-                                    const SizedBox(width: 3),
-                                    Text(distanceLabel!,
-                                        style: const TextStyle(
-                                            color: Colors.white,
-                                            fontSize: 11,
-                                            fontWeight: FontWeight.w600)),
-                                  ]),
-                            ),
-                          ),
                         Positioned(
                           top: 8,
                           right: 8,

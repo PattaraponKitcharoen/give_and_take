@@ -258,12 +258,17 @@ class _HomeScreenState extends State<HomeScreen> {
                 Image.asset('assets/logo.png',
                     width: 34, height: 34, fit: BoxFit.contain),
                 const SizedBox(width: 8),
-                const Text('Give & Take',
-                    style: TextStyle(
-                        color: AppColors.ink,
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: -0.5,
-                        fontSize: 21)),
+                // The font's line box reserves room for Thai marks, so a
+                // Latin-only title sits ~3pt above the logo and buttons.
+                Transform.translate(
+                  offset: const Offset(0, 3),
+                  child: const Text('Give & Take',
+                      style: TextStyle(
+                          color: AppColors.ink,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -0.5,
+                          fontSize: 21)),
+                ),
               ],
             ),
             actions: [
