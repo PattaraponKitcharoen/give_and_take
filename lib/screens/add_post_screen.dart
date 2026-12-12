@@ -78,7 +78,9 @@ class _AddPostViewState extends State<_AddPostView> {
   final _descriptionController = TextEditingController();
   final _coinsController = TextEditingController();
 
-  String _selectedCategory = 'อุปกรณ์ไอที & แก็ดเจ็ต';
+  // Empty until the user picks one, so items don't land in a default
+  // category by accident.
+  String _selectedCategory = '';
   final List<Map<String, dynamic>> _categories = [
     {'name': 'อุปกรณ์ไอที & แก็ดเจ็ต', 'icon': Icons.devices_rounded},
     {'name': 'แฟชั่น & เครื่องแต่งกาย', 'icon': Icons.checkroom_rounded},
@@ -349,6 +351,14 @@ class _AddPostViewState extends State<_AddPostView> {
       return;
     }
 
+    if (_selectedCategory.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: const Text('กรุณาเลือกหมวดหมู่'),
+          backgroundColor: AppColors.danger,
+          behavior: SnackBarBehavior.floating));
+      return;
+    }
+
     final int? coins = int.tryParse(coinsText);
     if (coins == null || coins <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
@@ -567,7 +577,7 @@ class _AddPostViewState extends State<_AddPostView> {
     _descriptionController.clear();
     _coinsController.clear();
     setState(() {
-      _selectedCategory = 'อุปกรณ์ไอที & แก็ดเจ็ต';
+      _selectedCategory = '';
       _selectedCondition = 'มือสองสภาพดี';
       _pickedImages = [];
     });
@@ -683,15 +693,26 @@ class _AddPostViewState extends State<_AddPostView> {
                   child: Row(
                     children: [
                       Icon(
-                          _categories.firstWhere((cat) =>
-                              cat['name'] == _selectedCategory)['icon'],
-                          color: primaryTeal,
+                          _categories.firstWhere(
+                              (cat) => cat['name'] == _selectedCategory,
+                              orElse: () => {
+                                    'icon': Icons.category_outlined
+                                  })['icon'],
+                          color: _selectedCategory.isEmpty
+                              ? AppColors.inkTertiary
+                              : primaryTeal,
                           size: 20),
                       const SizedBox(width: 12),
                       Expanded(
                           child: Text(
-                        _selectedCategory,
-                        style: AppText.body,
+                        _selectedCategory.isEmpty
+                            ? 'เลือกหมวดหมู่'
+                            : _selectedCategory,
+                        key: const Key('category-field'),
+                        style: _selectedCategory.isEmpty
+                            ? AppText.body
+                                .copyWith(color: AppColors.inkTertiary)
+                            : AppText.body,
                       )),
                       const Icon(Icons.keyboard_arrow_down_rounded,
                           color: AppColors.inkTertiary),

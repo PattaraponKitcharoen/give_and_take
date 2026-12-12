@@ -189,4 +189,9 @@ void main() {
 
     expect(find.text('กรุณาเพิ่มรูปสินค้าอย่างน้อย 1 รูป'), findsOneWidget);
   });
+
+  testWidgets('no category is picked for the user', (tester) async {
+    await openPage(tester);
+    expect(find.text('เลือกหมวดหมู่'), findsOneWidget);
+  });
 }
