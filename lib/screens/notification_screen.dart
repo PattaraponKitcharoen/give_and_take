@@ -5,6 +5,7 @@ import '../repositories/chat_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/empty_state.dart';
 
 class NotificationScreen extends StatefulWidget {
   const NotificationScreen({super.key});
@@ -203,20 +204,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
                 }).toList();
 
                 if (notiDocs.isEmpty) {
-                  return Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.notifications_off_outlined,
-                            size: 56, color: AppColors.inkTertiary),
-                        const SizedBox(height: 16),
-                        Text('No notifications',
-                            style: TextStyle(
-                                color: AppColors.inkTertiary,
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600)),
-                      ],
-                    ),
+                  return const EmptyState(
+                    icon: Icons.notifications_none_rounded,
+                    title: 'ยังไม่มีการแจ้งเตือน',
+                    message:
+                        'ข้อเสนอใหม่ การตอบรับ และความคืบหน้าของดีลจะแจ้งที่นี่',
                   );
                 }
 

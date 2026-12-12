@@ -21,6 +21,8 @@ import '../repositories/chat_repository.dart';
 import '../models/user_model.dart';
 import '../widgets/listing_grid_card.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/empty_state.dart';
+import 'add_post_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -933,20 +935,20 @@ class _HomeScreenState extends State<HomeScreen> {
             final filteredDocs = state.filteredItems;
 
             if (state.allItems.isEmpty) {
-              return const SliverToBoxAdapter(
-                  child: Center(
-                      child: Padding(
-                          padding: EdgeInsets.all(20),
-                          child: Text('ยังไม่มีสิ่งของให้แลกเปลี่ยนในขณะนี้',
-                              style: TextStyle(color: AppColors.inkTertiary)))));
+              return SliverToBoxAdapter(
+                  child: EmptyState(
+                      icon: Icons.inventory_2_outlined,
+                      title: 'ยังไม่มีของให้แลกตอนนี้',
+                      message: 'เริ่มเป็นคนแรก ลงของที่ไม่ได้ใช้แล้วให้คนอื่นเห็น',
+                      actionLabel: 'ลงของ',
+                      onAction: () => AddPostScreen.open(context)));
             }
             if (filteredDocs.isEmpty) {
               return const SliverToBoxAdapter(
-                  child: Center(
-                      child: Padding(
-                          padding: EdgeInsets.all(40.0),
-                          child: Text('ไม่พบสิ่งของในหมวดหมู่นี้',
-                              style: TextStyle(color: AppColors.inkTertiary)))));
+                  child: EmptyState(
+                      icon: Icons.search_off_rounded,
+                      title: 'ไม่พบของในหมวดนี้',
+                      message: 'ลองเลือกหมวดอื่น หรือปรับตัวกรอง'));
             }
 
             return SliverGrid.builder(

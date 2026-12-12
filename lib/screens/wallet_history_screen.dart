@@ -6,6 +6,7 @@ import '../models/wallet_entry.dart';
 import '../repositories/auth_repository.dart';
 import '../repositories/wallet_repository.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/empty_state.dart';
 import 'chat_screen.dart';
 
 class WalletHistoryScreen extends StatelessWidget {
@@ -47,10 +48,11 @@ class WalletHistoryScreen extends StatelessWidget {
 
                   final entries = (state as WalletHistoryLoaded).entries;
                   if (entries.isEmpty) {
-                    return const Center(
-                      child: Text('ยังไม่มีประวัติการทำธุรกรรม',
-                          style: TextStyle(
-                              color: AppColors.inkTertiary, fontSize: 16)),
+                    return const EmptyState(
+                      icon: Icons.receipt_long_outlined,
+                      title: 'ยังไม่มีประวัติเหรียญ',
+                      message:
+                          'เหรียญที่ได้รับหรือใช้ไปตอนแลกของจะแสดงที่นี่',
                     );
                   }
 

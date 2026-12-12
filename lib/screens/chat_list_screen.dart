@@ -8,6 +8,7 @@ import '../repositories/user_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/empty_state.dart';
 
 class ChatListScreen extends StatefulWidget {
   const ChatListScreen({super.key});
@@ -214,10 +215,34 @@ class _ChatListScreenState extends State<ChatListScreen> {
                           .toList();
                     }
 
-                    if (items.isEmpty)
-                      return const Center(
-                          child: Text('ไม่พบแชทในหมวดหมู่นี้',
-                              style: TextStyle(color: AppColors.inkTertiary)));
+                    if (items.isEmpty) {
+                      if (_query.isNotEmpty) {
+                        return const EmptyState(
+                            icon: Icons.search_off_rounded,
+                            title: 'ไม่พบแชตที่ค้นหา',
+                            message: 'ลองค้นด้วยชื่อคน ชื่อของ หรือข้อความ');
+                      }
+                      return switch (_selectedFilter) {
+                        'Unread' => const EmptyState(
+                            icon: Icons.mark_chat_read_outlined,
+                            title: 'อ่านครบทุกแชตแล้ว',
+                            message: 'ไม่มีข้อความใหม่ที่ยังไม่ได้อ่าน'),
+                        'Active Trades' => const EmptyState(
+                            icon: Icons.swap_horiz_rounded,
+                            title: 'ไม่มีดีลที่กำลังคุยอยู่',
+                            message:
+                                'ยื่นข้อเสนอกับของที่สนใจ แล้วห้องแชตจะขึ้นที่นี่'),
+                        'Completed' => const EmptyState(
+                            icon: Icons.check_circle_outline_rounded,
+                            title: 'ยังไม่มีดีลที่แลกสำเร็จ',
+                            message: 'ดีลที่ส่งมอบของกันเรียบร้อยแล้วจะอยู่ตรงนี้'),
+                        _ => const EmptyState(
+                            icon: Icons.chat_bubble_outline_rounded,
+                            title: 'ยังไม่มีแชต',
+                            message:
+                                'เมื่อคุณยื่นข้อเสนอ หรือมีคนสนใจของของคุณ ห้องแชตจะขึ้นที่นี่'),
+                      };
+                    }
 
                     return ListView.builder(
                       padding: EdgeInsets.only(
