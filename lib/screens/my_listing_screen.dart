@@ -10,6 +10,7 @@ import '../models/listing_draft.dart';
 import 'add_post_screen.dart';
 import 'edit_listing_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
 
 class MyListingScreen extends StatefulWidget {
@@ -174,55 +175,17 @@ class _MyListingScreenState extends State<MyListingScreen> {
   Widget _buildFilterTabs() {
     const filters = ['All', 'Active', 'In Progress', 'Draft'];
     final draftCount = context.watch<DraftsCubit>().state.drafts.length;
-    // Equal-width segments so all four always fit on one line.
     return Padding(
       padding:
           const EdgeInsets.symmetric(horizontal: AppSpace.page, vertical: 8),
-      child: Container(
-        padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(
-          color: AppColors.surface,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: Border.all(color: AppColors.hairline),
-        ),
-        child: Row(
-          children: [
-            for (final filter in filters)
-              Expanded(
-                child: GestureDetector(
-                  key: Key('my-listings-filter-$filter'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _selectedFilter = filter),
-                  child: AnimatedContainer(
-                    duration: const Duration(milliseconds: 180),
-                    height: 36,
-                    alignment: Alignment.center,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    decoration: BoxDecoration(
-                      color: _selectedFilter == filter
-                          ? AppColors.ink
-                          : Colors.transparent,
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
-                    ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                          filter == 'Draft' && draftCount > 0
-                              ? 'Draft ($draftCount)'
-                              : filter,
-                          maxLines: 1,
-                          style: TextStyle(
-                              color: _selectedFilter == filter
-                                  ? Colors.white
-                                  : AppColors.inkSecondary,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13)),
-                    ),
-                  ),
-                ),
-              ),
-          ],
-        ),
+      child: SegmentedFilterBar(
+        filters: filters,
+        selected: _selectedFilter,
+        keyPrefix: 'my-listings-filter',
+        labelFor: (filter) => filter == 'Draft' && draftCount > 0
+            ? 'Draft ($draftCount)'
+            : filter,
+        onSelected: (filter) => setState(() => _selectedFilter = filter),
       ),
     );
   }

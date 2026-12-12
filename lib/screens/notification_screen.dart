@@ -5,6 +5,7 @@ import '../repositories/chat_repository.dart';
 import '../models/chat_room_model.dart';
 import 'chat_screen.dart';
 import '../theme/app_theme.dart';
+import '../widgets/ui/segmented_filter_bar.dart';
 import '../widgets/ui/empty_state.dart';
 
 class NotificationScreen extends StatefulWidget {
@@ -127,38 +128,11 @@ class _NotificationScreenState extends State<NotificationScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(
                 horizontal: AppSpace.page, vertical: 10),
-            child: SingleChildScrollView(
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                children: _filters.map((filter) {
-                  bool isSelected = _selectedFilter == filter;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 8),
-                    child: GestureDetector(
-                      onTap: () => setState(() => _selectedFilter = filter),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                            horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(
-                          color: isSelected ? AppColors.ink : AppColors.surface,
-                          borderRadius: BorderRadius.circular(AppRadius.pill),
-                          border: Border.all(
-                              color: isSelected
-                                  ? AppColors.ink
-                                  : AppColors.hairline),
-                        ),
-                        child: Text(
-                          filter,
-                          style: TextStyle(
-                              color: isSelected ? Colors.white : AppColors.ink,
-                              fontWeight: FontWeight.w600,
-                              fontSize: 13),
-                        ),
-                      ),
-                    ),
-                  );
-                }).toList(),
-              ),
+            child: SegmentedFilterBar(
+              filters: _filters,
+              selected: _selectedFilter,
+              keyPrefix: 'notification-filter',
+              onSelected: (filter) => setState(() => _selectedFilter = filter),
             ),
           ),
           Expanded(
