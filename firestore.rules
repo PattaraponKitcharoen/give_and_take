@@ -111,7 +111,12 @@ service cloud.firestore {
       }
       allow read: if isParty();
       // ยื่นข้อเสนอ: ในนามตัวเอง สถานะ pending ขอของของอีกฝ่ายที่ยัง active ด้วยของของตัวเองที่ยัง active
+      // ของที่ให้ฟรี (type giveaway) แลกไม่ได้ทั้งสองฝั่ง คำขอรับของฟรี (kind request)
+      // สร้างผ่าน Cloud Function requestGiveaway เท่านั้น (จำกัดจำนวนและกันขอซ้ำ)
       allow create: if request.auth != null && !isBanned() &&
+        request.resource.data.get('kind', 'trade') == 'trade' &&
+        get(/databases/$(database)/documents/listings/$(request.resource.data.target_listing_id)).data.get('type', 'item') != 'giveaway' &&
+        get(/databases/$(database)/documents/listings/$(request.resource.data.offered_listing_id)).data.get('type', 'item') != 'giveaway' &&
         request.auth.uid == request.resource.data.sender_id &&
         request.resource.data.target_user_id != request.auth.uid &&
         request.resource.data.status == 'pending' &&
@@ -122,11 +127,12 @@ service cloud.firestore {
         get(/databases/$(database)/documents/listings/$(request.resource.data.offered_listing_id)).data.owner_id == request.auth.uid &&
         get(/databases/$(database)/documents/listings/$(request.resource.data.offered_listing_id)).data.status == 'active';
       // ระหว่างเจรจา (pending) ฝ่ายที่ "ถึงตา" ทำได้ 2 อย่างเท่านั้น:
-      //  - ต่อรอง: เปลี่ยนส่วนต่างเหรียญ และต้องลงชื่อตัวเองเป็นผู้เสนอล่าสุด
+      //  - ต่อรอง: เปลี่ยนส่วนต่างเหรียญ และต้องลงชื่อตัวเองเป็นผู้เสนอล่าสุด (คำขอรับของฟรีต่อรองไม่ได้)
       //  - ปฏิเสธ: เปลี่ยนสถานะเป็น rejected
       // การตอบรับ/ปิดดีล/ยกเลิกดีลที่ตอบรับแล้ว ทำผ่าน Cloud Functions เท่านั้น
       allow update: if isParty() && !isBanned() && resource.data.status == 'pending' && lastOfferBy() != request.auth.uid && (
-        (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coin_offset', 'last_offer_by', 'updated_at']) &&
+        (resource.data.get('kind', 'trade') != 'request' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['coin_offset', 'last_offer_by', 'updated_at']) &&
           request.resource.data.last_offer_by == request.auth.uid &&
           request.resource.data.coin_offset is int) ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'updated_at']) &&

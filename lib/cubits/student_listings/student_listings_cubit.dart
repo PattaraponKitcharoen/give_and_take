@@ -6,8 +6,18 @@ import '../../repositories/listing_repository.dart';
 import '../../repositories/user_repository.dart';
 import 'student_listings_state.dart';
 
-/// Powers the "Student" banner's destination screen: active listings whose
-/// owner is a verified student, newest first.
+/// Which home banner a [StudentListingsCubit] feeds.
+enum BannerFeed {
+  /// Active listings whose owner is a verified student.
+  student,
+
+  /// Active giveaway ("ให้ฟรี") listings.
+  giveaway,
+}
+
+/// Powers the home banners' destination screens: active listings whose
+/// owner is a verified student ([BannerFeed.student]) or free items
+/// ([BannerFeed.giveaway]), newest first, never the user's own.
 ///
 /// Combines two independent streams (mirrors HomeCubit/ProfileCubit's
 /// dual-stream pattern) rather than denormalizing owner_is_student onto
@@ -17,6 +27,7 @@ class StudentListingsCubit extends Cubit<StudentListingsState> {
   final ListingRepository _listingRepository;
   final UserRepository _userRepository;
   final String currentUserId;
+  final BannerFeed feed;
 
   StreamSubscription<List<ListingModel>>? _itemsSubscription;
   StreamSubscription<Set<String>>? _studentIdsSubscription;
@@ -30,6 +41,7 @@ class StudentListingsCubit extends Cubit<StudentListingsState> {
     required ListingRepository listingRepository,
     required UserRepository userRepository,
     required this.currentUserId,
+    this.feed = BannerFeed.student,
   })  : _listingRepository = listingRepository,
         _userRepository = userRepository,
         super(StudentListingsLoading()) {
@@ -45,13 +57,19 @@ class StudentListingsCubit extends Cubit<StudentListingsState> {
       onError: (error) => emit(StudentListingsError(error.toString())),
     );
 
-    _studentIdsSubscription = _userRepository.getStudentUserIdsStream().listen(
-      (ids) {
-        _latestStudentIds = ids;
-        _emitCombined();
-      },
-      onError: (error) => emit(StudentListingsError(error.toString())),
-    );
+    if (feed == BannerFeed.giveaway) {
+      // Anyone's giveaways; the student list isn't needed.
+      _latestStudentIds = const {};
+    } else {
+      _studentIdsSubscription =
+          _userRepository.getStudentUserIdsStream().listen(
+        (ids) {
+          _latestStudentIds = ids;
+          _emitCombined();
+        },
+        onError: (error) => emit(StudentListingsError(error.toString())),
+      );
+    }
 
     if (currentUserId.isEmpty) {
       _latestWishlist = const [];
@@ -74,7 +92,10 @@ class StudentListingsCubit extends Cubit<StudentListingsState> {
 
     final filtered = items
         .where((item) =>
-            studentIds.contains(item.ownerId) && item.ownerId != currentUserId)
+            item.ownerId != currentUserId &&
+            (feed == BannerFeed.giveaway
+                ? item.isGiveaway
+                : studentIds.contains(item.ownerId)))
         .toList()
       ..sort((a, b) {
         final timeA = a.createdAt ?? DateTime.now();

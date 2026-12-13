@@ -91,6 +91,9 @@ class SystemOfferCard extends StatelessWidget {
     final offeredItem = offerData?.offeredItem;
 
     bool isSender = (msg.senderId == currentUserId);
+    // A giveaway request: one item, the requester's reason, no coins.
+    final bool isRequest = msg.type == 'system_request';
+    final Color accent = isRequest ? AppColors.giveaway : AppColors.primary;
     var myItemData = isSender ? offeredItem : targetItem;
     var theirItemData = isSender ? targetItem : offeredItem;
 
@@ -138,7 +141,7 @@ class SystemOfferCard extends StatelessWidget {
           decoration: BoxDecoration(
             color: AppColors.surface,
             borderRadius: BorderRadius.circular(AppRadius.xl),
-            border: Border.all(color: AppColors.primary.withValues(alpha: 0.18)),
+            border: Border.all(color: accent.withValues(alpha: 0.18)),
             boxShadow: AppShadows.lifted,
           ),
           child: Column(
@@ -147,13 +150,44 @@ class SystemOfferCard extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                 decoration: BoxDecoration(
-                    color: AppColors.primarySoft,
+                    color: isRequest
+                        ? AppColors.giveawaySoft
+                        : AppColors.primarySoft,
                     borderRadius: BorderRadius.circular(AppRadius.pill)),
-                child: Text(context.l10n.tradeOffer,
-                    style:
-                        AppText.label.copyWith(color: AppColors.primaryDark)),
+                child: Text(
+                    isRequest
+                        ? context.l10n.giveawayRequest
+                        : context.l10n.tradeOffer,
+                    style: AppText.label.copyWith(
+                        color: isRequest
+                            ? AppColors.giveaway
+                            : AppColors.primaryDark)),
               ),
               const SizedBox(height: 16),
+              if (isRequest) ...[
+                _buildItemThumbnail(context, targetItem),
+                const SizedBox(height: 14),
+                Container(
+                  width: double.infinity,
+                  padding: const EdgeInsets.all(14),
+                  decoration: BoxDecoration(
+                      color: AppColors.surfaceMuted,
+                      borderRadius: BorderRadius.circular(AppRadius.md)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(context.l10n.requestReason,
+                          style: AppText.caption.copyWith(
+                              color: AppColors.inkTertiary,
+                              fontWeight: FontWeight.w600)),
+                      const SizedBox(height: 4),
+                      Text(msg.content,
+                          key: const Key('request-reason-text'),
+                          style: AppText.body.copyWith(height: 1.5)),
+                    ],
+                  ),
+                ),
+              ] else ...[
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
@@ -189,8 +223,54 @@ class SystemOfferCard extends StatelessWidget {
                   ],
                 ),
               ),
+              ],
               const SizedBox(height: 16),
-              if (offerStatus == 'pending') ...[
+              if (offerStatus == 'pending' && isRequest) ...[
+                if (isSender)
+                  Column(children: [
+                    Text(context.l10n.waitingOwnerDecision,
+                        style: const TextStyle(
+                            color: AppColors.warning,
+                            fontWeight: FontWeight.w600)),
+                    const SizedBox(height: 12),
+                    SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton(
+                            key: const Key('withdraw-request'),
+                            onPressed: onCancel,
+                            style: OutlinedButton.styleFrom(
+                                foregroundColor: AppColors.danger,
+                                side:
+                                    const BorderSide(color: AppColors.danger)),
+                            child: Text(context.l10n.withdrawRequest))),
+                  ])
+                else
+                  Row(
+                    children: [
+                      Expanded(
+                          child: OutlinedButton(
+                              key: const Key('decline-request'),
+                              onPressed: onReject,
+                              style: OutlinedButton.styleFrom(
+                                  foregroundColor: AppColors.danger,
+                                  minimumSize: const Size(0, 48),
+                                  side: const BorderSide(
+                                      color: AppColors.danger)),
+                              child: Text(context.l10n.reject))),
+                      const SizedBox(width: 10),
+                      Expanded(
+                          flex: 2,
+                          child: PrimaryButton(
+                              key: const Key('give-to-this-person'),
+                              onPressed: onAccept,
+                              isLoading: isSubmitting,
+                              color: AppColors.giveaway,
+                              height: 48,
+                              icon: Icons.volunteer_activism_rounded,
+                              child: Text(context.l10n.giveToThisPerson))),
+                    ],
+                  )
+              ] else if (offerStatus == 'pending') ...[
                 if (!isMyTurn)
                   Column(children: [
                     Text(context.l10n.waitingForOther,
@@ -251,7 +331,13 @@ class SystemOfferCard extends StatelessWidget {
                     decoration: BoxDecoration(
                         color: AppColors.successSoft,
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
-                    child: Text(context.l10n.dealAgreed,
+                    child: Text(
+                        isRequest
+                            ? (isSender
+                                ? context.l10n.giveawayChosen
+                                : context.l10n.youChoseThisPerson)
+                            : context.l10n.dealAgreed,
+                        textAlign: TextAlign.center,
                         style:
                             AppText.label.copyWith(color: AppColors.success))),
                 _dealProvider(BlocBuilder<TransactionCubit, TransactionState>(
@@ -360,9 +446,13 @@ class SystemOfferCard extends StatelessWidget {
                         borderRadius: BorderRadius.circular(AppRadius.pill)),
                     child: Text(
                         offerStatus == 'completed'
-                            ? context.l10n.tradeCompleted
+                            ? (isRequest
+                                ? context.l10n.giveawayHandedOver
+                                : context.l10n.tradeCompleted)
                             : (offerStatus == 'rejected'
-                                ? context.l10n.offerDeclined
+                                ? (isRequest && isSender
+                                    ? context.l10n.requestNotChosen
+                                    : context.l10n.offerDeclined)
                                 : context.l10n.offerCancelled),
                         style: TextStyle(
                             fontWeight: FontWeight.w600,

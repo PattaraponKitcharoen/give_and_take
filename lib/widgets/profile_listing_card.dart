@@ -110,17 +110,26 @@ class ProfileListingCard extends StatelessWidget {
                           left: 8,
                           bottom: 8,
                           child: Glass(
-                            tint: AppColors.ink,
-                            opacity: 0.42,
+                            tint: item.isGiveaway
+                                ? AppColors.giveaway
+                                : AppColors.ink,
+                            opacity: item.isGiveaway ? 0.88 : 0.42,
                             blur: 12,
                             padding: const EdgeInsets.symmetric(
                                 horizontal: 8, vertical: 4),
                             child:
                                 Row(mainAxisSize: MainAxisSize.min, children: [
-                              const Icon(Icons.toll_rounded,
-                                  color: Colors.white, size: 12),
+                              Icon(
+                                  item.isGiveaway
+                                      ? Icons.volunteer_activism_rounded
+                                      : Icons.toll_rounded,
+                                  color: Colors.white,
+                                  size: 12),
                               const SizedBox(width: 4),
-                              Text('${item.estimatedCoins}',
+                              Text(
+                                  item.isGiveaway
+                                      ? context.l10n.free
+                                      : '${item.estimatedCoins}',
                                   style: const TextStyle(
                                       color: Colors.white,
                                       fontSize: 12,

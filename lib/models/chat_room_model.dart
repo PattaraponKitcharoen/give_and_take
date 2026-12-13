@@ -49,6 +49,9 @@ class ChatListItem {
   final String partnerName;
   final String partnerImg;
 
+  /// The room is about a giveaway request, not a trade.
+  final bool isRequest;
+
   ChatListItem({
     required this.room,
     required this.title,
@@ -57,5 +60,6 @@ class ChatListItem {
     required this.isUnread,
     this.partnerName = '',
     this.partnerImg = '',
+    this.isRequest = false,
   });
 }

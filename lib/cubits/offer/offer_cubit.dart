@@ -133,6 +133,28 @@ class OfferCubit extends Cubit<OfferState> {
     }
   }
 
+  /// Asks for a giveaway item with a reason; opens its chat on success.
+  Future<void> requestGiveaway(String listingId, String reason) async {
+    emit(OfferSubmitting());
+    try {
+      final roomId = await _offerRepository.requestGiveaway(listingId, reason);
+      emit(GiveawayRequestSent(roomId));
+    } catch (e) {
+      emit(OfferError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
+  /// The owner gives their giveaway item to this requester.
+  Future<void> acceptGiveawayRequest(String offerId, String roomId) async {
+    emit(OfferSubmitting());
+    try {
+      await _offerRepository.acceptGiveawayRequest(offerId, roomId);
+      emit(OfferSuccess(L10n.t.offerAcceptedDone));
+    } catch (e) {
+      emit(OfferError(e.toString().replaceAll('Exception: ', '')));
+    }
+  }
+
   @override
   Future<void> close() {
     _incomingSubscription?.cancel();

@@ -244,13 +244,22 @@ async function deleteMatchesWhere(field, value) {
   await batch.commit();
 }
 
+/**
+ * The status stored on a listing's vector. Giveaway listings are given
+ * away, not traded, so they never take part in matching: storing them as
+ * "giveaway" keeps them out of every `status == "active"` vector query.
+ */
+function matchStatus(d) {
+  return d.type === "giveaway" ? "giveaway" : (d.status || "");
+}
+
 /** Embeds a listing if its text changed; returns {vec, changed} or null. */
 async function syncListingVector(listingId, d) {
   const ref = db().collection("listing_vectors").doc(listingId);
   const text = listingText(d);
   const hash = hashOf(text);
   const cur = await ref.get();
-  const status = d.status || "";
+  const status = matchStatus(d);
   const coins = d.estimated_coins || 0;
   if (cur.exists && cur.data().hash === hash) {
     const was = cur.data();
@@ -281,12 +290,13 @@ exports.onListingWrittenForMatching = onDocumentWritten(
       await deleteMatchesWhere("listing_ids", listingId);
       return;
     }
-    if (after.status !== "active") {
-      // Traded, in a deal, or banned: no longer on offer.
+    const onOffer = matchStatus(after) === "active";
+    if (!onOffer) {
+      // Traded, in a deal, banned, or now a giveaway: no longer on offer.
       await deleteMatchesWhere("listing_ids", listingId);
     }
     const synced = await syncListingVector(listingId, after);
-    if (after.status === "active" && synced.changed && after.owner_id) {
+    if (onOffer && synced.changed && after.owner_id) {
       await matchForListing(after.owner_id, {
         id: listingId, coins: after.estimated_coins || 0, vec: synced.vec,
       });

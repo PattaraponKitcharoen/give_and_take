@@ -171,6 +171,13 @@ const check = (name, ok, detail) => { if (!ok) fail++; console.log((ok ? "PASS" 
   await written(m.onListingWrittenForMatching, "listings/LB", { listingId: "LB" });
   check("MAT-11 deal cancelled -> listing active again -> match comes back", matches().length === 1 && pushes.length === 2, matches().join());
 
+  store["listings/LB"].type = "giveaway";
+  await written(m.onListingWrittenForMatching, "listings/LB", { listingId: "LB" });
+  check("MAT-11b listing switched to a giveaway leaves matching", matches().length === 0 && store["listing_vectors/LB"].status === "giveaway", matches().join());
+  store["listings/LB"].type = "item";
+  await written(m.onListingWrittenForMatching, "listings/LB", { listingId: "LB" });
+  check("MAT-11c switched back to a trade -> match comes back", matches().length === 1, matches().join());
+
   await dropWant("WB");
   check("MAT-12 deleting a want removes its matches", matches().length === 0, matches().join());
 

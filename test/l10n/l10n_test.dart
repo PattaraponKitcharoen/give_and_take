@@ -38,6 +38,14 @@ void main() {
           en.sysOfferDeclined('Ann'));
     });
 
+    test('giveaway messages translate', () {
+      expect(chatText(en, 'Ann ตกลงให้ของชิ้นนี้แล้ว นัดส่งของกันได้เลย'),
+          en.sysGiveawayChosen('Ann'));
+      expect(chatText(en, 'เจ้าของเลือกผู้รับคนอื่นแล้ว ขอบคุณที่สนใจนะ'),
+          en.sysGiveawayTaken);
+      expect(chatText(en, 'ขอรับของฟรี'), en.sysNewRequest);
+    });
+
     test("people's own messages stay as typed", () {
       expect(chatText(en, 'ยังว่างไหมครับ'), 'ยังว่างไหมครับ');
     });

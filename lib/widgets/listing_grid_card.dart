@@ -73,11 +73,12 @@ class ListingGridCard extends StatelessWidget {
   }
 
   // Small frosted label on the photo (price, distance).
-  Widget _photoPill(IconData icon, String text, {Key? key}) {
+  Widget _photoPill(IconData icon, String text,
+      {Key? key, Color tint = AppColors.ink, double opacity = 0.42}) {
     return Glass(
       key: key,
-      tint: AppColors.ink,
-      opacity: 0.42,
+      tint: tint,
+      opacity: opacity,
       blur: 12,
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -158,9 +159,16 @@ class ListingGridCard extends StatelessWidget {
                                 child: FittedBox(
                                   fit: BoxFit.scaleDown,
                                   alignment: Alignment.bottomLeft,
-                                  child: _photoPill(
-                                      Icons.toll_rounded, '$coins',
-                                      key: const Key('card-coins')),
+                                  child: item.isGiveaway
+                                      ? _photoPill(
+                                          Icons.volunteer_activism_rounded,
+                                          context.l10n.free,
+                                          key: const Key('card-free'),
+                                          tint: AppColors.giveaway,
+                                          opacity: 0.88)
+                                      : _photoPill(
+                                          Icons.toll_rounded, '$coins',
+                                          key: const Key('card-coins')),
                                 ),
                               ),
                               if (distanceLabel != null) ...[

@@ -151,6 +151,13 @@ class AppLocalizationsTh extends AppLocalizations {
   String get bannedByAdmin => 'ถูกระงับโดยผู้ดูแลระบบ';
 
   @override
+  String get bannerGiveawayChip => 'ให้ฟรี';
+
+  @override
+  String get bannerGiveawayHeadline =>
+      'พื้นที่แห่งการให้\nของที่คุณไม่ใช้ อาจเป็นของที่ใครกำลังตามหา';
+
+  @override
   String get bannerMatchChip => 'แมตช์';
 
   @override
@@ -732,6 +739,9 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get free => 'ฟรี';
+
+  @override
   String fromReviews(int n) {
     return 'จาก $n รีวิว';
   }
@@ -750,6 +760,31 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get giveCoins => 'แถมคอยน์';
+
+  @override
+  String get giveToThisPerson => 'ให้คนนี้';
+
+  @override
+  String get giveawayChosen => 'ได้รับเลือกแล้ว นัดรับของได้เลย';
+
+  @override
+  String get giveawayHandedOver => 'ส่งมอบสำเร็จ';
+
+  @override
+  String get giveawayItems => 'ของให้ฟรี';
+
+  @override
+  String get giveawayPostHint =>
+      'ไม่ต้องใช้คอยน์ คนที่อยากได้จะส่งคำขอพร้อมเหตุผล แล้วคุณเลือกเองว่าจะให้ใคร';
+
+  @override
+  String get giveawayRequest => 'คำขอรับของฟรี';
+
+  @override
+  String get giveawayTag => 'ขอรับฟรี';
+
+  @override
+  String get giveawayValueNote => 'ของชิ้นนี้ให้ฟรี';
 
   @override
   String get gotIt => 'เข้าใจแล้ว';
@@ -1057,6 +1092,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get noGiveawayItems =>
+      'ยังไม่มีของให้ฟรีในตอนนี้ ลองลงของที่ไม่ใช้แล้วให้คนอื่นดูไหม';
+
+  @override
   String get noGoogleCredential => 'ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google';
 
   @override
@@ -1362,6 +1401,15 @@ class AppLocalizationsTh extends AppLocalizations {
   String get postItemButton => 'โพสต์สิ่งของ';
 
   @override
+  String get postMode => 'รูปแบบ';
+
+  @override
+  String get postModeGiveaway => 'ให้ฟรี';
+
+  @override
+  String get postModeTrade => 'แลกเปลี่ยน';
+
+  @override
   String postedDaysAgo(int days) {
     return 'โพสต์เมื่อ $days วันที่แล้ว';
   }
@@ -1519,6 +1567,44 @@ class AppLocalizationsTh extends AppLocalizations {
   String get reportWhat => 'ต้องการรายงานอะไร';
 
   @override
+  String get requestFailed => 'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง';
+
+  @override
+  String get requestItem => 'ขอรับ';
+
+  @override
+  String get requestLimitNote => 'ขอรับได้พร้อมกันสูงสุด 3 ชิ้น';
+
+  @override
+  String get requestNotChosen => 'ไม่ได้รับเลือก';
+
+  @override
+  String get requestReason => 'เหตุผล';
+
+  @override
+  String get requestReasonHint => 'เช่น กำลังหาอยู่พอดี เอาไปใช้เรียน';
+
+  @override
+  String get requestReasonTooShort => 'เขียนเหตุผลอย่างน้อย 5 ตัวอักษร';
+
+  @override
+  String get requestSentMessage =>
+      'คุณขอรับของชิ้นนี้แล้ว รอเจ้าของพิจารณาได้ในแชต';
+
+  @override
+  String get requestSentTitle => 'ส่งคำขอแล้ว';
+
+  @override
+  String get requestSheetSubtitle =>
+      'บอกเจ้าของหน่อยว่าอยากได้เพราะอะไร เจ้าของจะอ่านก่อนเลือกผู้รับ';
+
+  @override
+  String get requestSheetTitle => 'ขอรับของชิ้นนี้';
+
+  @override
+  String get requested => 'ส่งคำขอแล้ว';
+
+  @override
   String rescanWait(int minutes) {
     return 'ระบบหาคู่ให้อัตโนมัติอยู่แล้ว ค้นหาซ้ำได้อีกครั้งในอีก $minutes นาที';
   }
@@ -1622,6 +1708,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get sendReport => 'ส่งรายงาน';
+
+  @override
+  String get sendRequest => 'ส่งคำขอ';
 
   @override
   String get sendResetLink => 'ส่งลิงก์รีเซ็ต';
@@ -1741,6 +1830,10 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String get switchModeBlocked =>
+      'ยังมีข้อเสนอหรือคำขอรับค้างอยู่ ปฏิเสธหรือจัดการให้หมดก่อน จึงจะเปลี่ยนรูปแบบได้';
+
+  @override
   String get sysAccountDeleted => 'อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก';
 
   @override
@@ -1754,10 +1847,21 @@ class AppLocalizationsTh extends AppLocalizations {
   }
 
   @override
+  String sysGiveawayChosen(String name) {
+    return '$name ตกลงให้ของชิ้นนี้แล้ว นัดส่งของกันได้เลย';
+  }
+
+  @override
+  String get sysGiveawayTaken => 'เจ้าของเลือกผู้รับคนอื่นแล้ว ขอบคุณที่สนใจนะ';
+
+  @override
   String get sysItemDeleted => 'สิ่งของในข้อเสนอนี้ถูกลบออกจากระบบแล้ว';
 
   @override
   String get sysNewOffer => 'ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่';
+
+  @override
+  String get sysNewRequest => 'ขอรับของฟรี';
 
   @override
   String sysOfferAccepted(String name) {
@@ -2129,6 +2233,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get waitingForOther => 'รออีกฝ่ายพิจารณาข้อเสนอ...';
 
   @override
+  String get waitingOwnerDecision => 'รอเจ้าของพิจารณา...';
+
+  @override
   String get walletEntryDefault => 'ทำรายการ';
 
   @override
@@ -2199,6 +2306,9 @@ class AppLocalizationsTh extends AppLocalizations {
   String get withdrawOfferFailed => 'ยกเลิกข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง';
 
   @override
+  String get withdrawRequest => 'ยกเลิกคำขอ';
+
+  @override
   String get wrongCode => 'รหัสยืนยันไม่ถูกต้อง';
 
   @override
@@ -2234,6 +2344,9 @@ class AppLocalizationsTh extends AppLocalizations {
 
   @override
   String get yesterday => 'เมื่อวาน';
+
+  @override
+  String get youChoseThisPerson => 'คุณเลือกให้คนนี้แล้ว นัดส่งของได้เลย';
 
   @override
   String get yourCodeForOther => 'รหัสของคุณ (ให้อีกฝ่ายกรอก)';

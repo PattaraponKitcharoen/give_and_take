@@ -88,14 +88,19 @@ class ListingRepository {
             .toList());
   }
 
+  /// Active trade and giveaway listings (the home feed and its banners).
+  /// Filtered here rather than with a `type` query so both kinds come from
+  /// one listener.
   Stream<List<ListingModel>> getActiveItemsStream() {
     return _firestore
         .collection('listings')
-        .where('type', isEqualTo: 'item')
         .where('status', isEqualTo: 'active')
         .snapshots()
         .map((snapshot) => snapshot.docs
             .map((doc) => ListingModel.fromJson(doc.data(), doc.id))
+            .where((item) =>
+                item.type == kListingTypeItem ||
+                item.type == kListingTypeGiveaway)
             .toList());
   }
 

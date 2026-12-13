@@ -23,6 +23,7 @@ class AddPostCubit extends Cubit<AddPostState> {
     required String description,
     required String condition,
     required int estimatedCoins,
+    bool isGiveaway = false,
     List<ListingImageInput> images = const [],
     PlaceLocation? location,
   }) async {
@@ -32,7 +33,7 @@ class AddPostCubit extends Cubit<AddPostState> {
 
       final listing = ListingModel(
         listingId: '',
-        type: 'item',
+        type: isGiveaway ? kListingTypeGiveaway : kListingTypeItem,
         status: 'active',
         category: category,
         ownerId: owner.uid,
@@ -42,7 +43,8 @@ class AddPostCubit extends Cubit<AddPostState> {
         title: title,
         description: description,
         condition: condition,
-        estimatedCoins: estimatedCoins,
+        // A giveaway has no coin value.
+        estimatedCoins: isGiveaway ? 0 : estimatedCoins,
         thumbnailUrl: '',
         images: const [],
         createdAt: DateTime.now(),

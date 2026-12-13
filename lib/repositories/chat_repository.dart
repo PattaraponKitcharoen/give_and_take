@@ -139,7 +139,12 @@ class ChatRepository {
       String offeredId = data['offered_listing_id'] ?? '';
       String senderId = data['sender_id'] ?? '';
 
-      String itemToShowId = (currentUserId == senderId) ? targetId : offeredId;
+      // A giveaway request has no offered item: both sides see the one
+      // being given away.
+      String itemToShowId =
+          (currentUserId == senderId || data['kind'] == 'request')
+              ? targetId
+              : offeredId;
       if (itemToShowId.isNotEmpty) {
         final itemDoc = await _firestore.collection('listings').doc(itemToShowId).get();
         if (itemDoc.exists) {
@@ -148,6 +153,7 @@ class ChatRepository {
           // The deal's own status (pending / accepted / completed /
           // rejected / cancelled), as opposed to the listing's.
           itemData['offer_status'] = data['status'] ?? '';
+          itemData['offer_kind'] = data['kind'] ?? 'trade';
           return itemData;
         }
       }

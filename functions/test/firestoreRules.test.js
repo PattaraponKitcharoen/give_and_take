@@ -31,6 +31,7 @@ const world = {
   [`${P}/users/${ADMIN}`]: userDoc({ role: "admin" }),
   [`${P}/listings/LA`]: listing(A), [`${P}/listings/LB`]: listing(B), [`${P}/listings/LC`]: listing(C),
   [`${P}/listings/LB_busy`]: listing(B, { status: "in_progress" }),
+  [`${P}/listings/LB_free`]: listing(B, { type: "giveaway" }), [`${P}/listings/LA_free`]: listing(A, { type: "giveaway" }),
   // X is permanently banned (no banned_until)
   [`${P}/users/${X}`]: userDoc({ status: "banned", ban_reason: "spam" }),
   [`${P}/listings/LX`]: listing(X),
@@ -138,6 +139,14 @@ add("offers: delete an accepted offer", DENY, A, "delete", "/offers/O1", offer({
 add("offers: outsider reads an offer", DENY, C, "get", "/offers/O1", o);
 add("offers: outsider rejects an offer", DENY, C, "update", "/offers/O1", o, { ...o, status: "rejected" });
 add("offers: party reads own offer (app)", ALLOW, B, "get", "/offers/O1", o);
+// giveaways: requests come only from requestGiveaway, and free items can't be traded
+add("giveaway: app creates a request itself", DENY, A, "create", "/offers/O1", undefined, offer({ kind: "request", reason: "x", target_listing_id: "LB_free", offered_listing_id: "" }));
+add("giveaway: trade offer on a free item", DENY, A, "create", "/offers/O1", undefined, offer({ target_listing_id: "LB_free" }));
+add("giveaway: offering a free item in a trade", DENY, A, "create", "/offers/O1", undefined, offer({ offered_listing_id: "LA_free" }));
+add("giveaway: owner counters a request", DENY, B, "update", "/offers/O1", offer({ kind: "request", offered_listing_id: "" }), offer({ kind: "request", offered_listing_id: "", coin_offset: 10, last_offer_by: B, updated_at: 1 }));
+add("giveaway: owner declines a request (app)", ALLOW, B, "update", "/offers/O1", offer({ kind: "request", offered_listing_id: "" }), offer({ kind: "request", offered_listing_id: "", status: "rejected", updated_at: 1 }));
+add("giveaway: requester withdraws a pending request (app)", ALLOW, A, "delete", "/offers/O1", offer({ kind: "request", offered_listing_id: "" }));
+add("giveaway: owner switches own listing to giveaway (app)", ALLOW, A, "update", "/listings/LA", l, { ...l, type: "giveaway", estimated_coins: 0, updated_at: 1 });
 
 // ---------------------------------------------------------------- transactions
 const t = tx();

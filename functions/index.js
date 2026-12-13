@@ -92,6 +92,13 @@ exports.acceptTradeOffer = onCall(withLocalizedErrors(async (request) => {
           "ข้อเสนอนี้ถูกดำเนินการไปแล้ว"
         );
       }
+      // Giveaway requests have no offered item; giveaway.js accepts them.
+      if (offer.kind === "request") {
+        throw new HttpsError(
+          "failed-precondition",
+          "ข้อเสนอนี้เป็นคำขอรับของฟรี"
+        );
+      }
 
       const senderId = offer.sender_id;
       const targetUserId = offer.target_user_id;
@@ -404,9 +411,12 @@ exports.confirmHandoverOtp = onCall(withLocalizedErrors(async (request) => {
         transaction.update(db.collection("listings").doc(targetItemId), {
           status: "completed",
         });
-        transaction.update(db.collection("listings").doc(offeredItemId), {
-          status: "completed",
-        });
+        // Empty for a giveaway (giveaway.js): only one item changes hands.
+        if (offeredItemId) {
+          transaction.update(db.collection("listings").doc(offeredItemId), {
+            status: "completed",
+          });
+        }
 
         if (receiverRef && escrowCoins > 0) {
           transaction.update(receiverRef, { coins_balance: newBalance });
@@ -538,9 +548,12 @@ exports.cancelAcceptedTrade = onCall(withLocalizedErrors(async (request) => {
       transaction.update(db.collection("listings").doc(targetItemId), {
         status: "active",
       });
-      transaction.update(db.collection("listings").doc(offeredItemId), {
-        status: "active",
-      });
+      // Empty for a giveaway (giveaway.js): only one item changes hands.
+      if (offeredItemId) {
+        transaction.update(db.collection("listings").doc(offeredItemId), {
+          status: "active",
+        });
+      }
 
       if (payerRef && escrowCoins > 0) {
         transaction.update(payerRef, { coins_balance: newBalance });
@@ -843,14 +856,15 @@ exports.onNewOfferCreated = onDocumentCreated(
       ? senderSnap.data().name || WORDS.user[lang]
       : WORDS.user[lang];
     const listingTitle = listing.title || WORDS.yourItem[lang];
+    const isRequest = offer.kind === "request";
 
     const message = {
       token: fcmToken,
-      notification: pushText("new_offer", lang, {
+      notification: pushText(isRequest ? "new_request" : "new_offer", lang, {
         sender: senderName, item: listingTitle,
       }),
       data: {
-        type: "new_offer",
+        type: isRequest ? "new_request" : "new_offer",
         offer_id: offerId,
         listing_id: listingId,
       },
@@ -925,3 +939,8 @@ exports.onUserProfileCreated = account.onUserProfileCreated;
 
 // Public profile mirror (what other users may see): publicProfile.js
 exports.onUserWrittenSyncPublic = require("./publicProfile").onUserWrittenSyncPublic;
+
+// Giveaway mode: request a free item, owner picks who gets it.
+const giveaway = require("./giveaway");
+exports.requestGiveaway = giveaway.requestGiveaway;
+exports.acceptGiveawayRequest = giveaway.acceptGiveawayRequest;

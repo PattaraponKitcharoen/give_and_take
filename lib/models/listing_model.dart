@@ -34,6 +34,9 @@ class ListingImage {
   Map<String, dynamic> toMap() => {'url': url, 'isCamera': isFromCamera};
 }
 
+const kListingTypeItem = 'item';
+const kListingTypeGiveaway = 'giveaway';
+
 class ListingModel {
   final String listingId;
   final String type;
@@ -138,6 +141,10 @@ class ListingModel {
       if (location != null) 'location': location!.toMap(),
     };
   }
+
+  /// Given away for free ("ให้ฟรี") instead of traded: no coin value,
+  /// people request it and the owner picks who gets it.
+  bool get isGiveaway => type == kListingTypeGiveaway;
 
   ListingModel copyWith({
     String? listingId,

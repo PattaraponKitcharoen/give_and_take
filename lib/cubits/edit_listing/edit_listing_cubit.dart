@@ -18,17 +18,20 @@ class EditListingCubit extends Cubit<EditListingState> {
     required String category,
     required String condition,
     required int estimatedCoins,
+    bool? isGiveaway,
     required List<ListingImageInput> images,
     PlaceLocation? location,
   }) async {
     emit(EditListingSubmitting());
     try {
+      final giveaway = isGiveaway ?? originalListing.isGiveaway;
       final updated = originalListing.copyWith(
+        type: giveaway ? kListingTypeGiveaway : kListingTypeItem,
         title: title,
         description: description,
         category: category,
         condition: condition,
-        estimatedCoins: estimatedCoins,
+        estimatedCoins: giveaway ? 0 : estimatedCoins,
         updatedAt: DateTime.now(),
         location: location,
       );

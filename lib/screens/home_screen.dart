@@ -6,6 +6,7 @@ import 'item_search_delegate.dart';
 import 'notification_screen.dart';
 import 'profile_screen.dart';
 import 'student_listings_screen.dart';
+import '../cubits/student_listings/student_listings_cubit.dart' show BannerFeed;
 import 'match_screen.dart';
 import '../cubits/match/match_badge_cubit.dart';
 import '../repositories/match_repository.dart';
@@ -46,7 +47,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   final PageController _bannerPageController = PageController();
   int _currentBannerPage = 0;
-  static const int _bannerCount = 2;
+  static const int _bannerCount = 3;
   // Auto-advances the banner carousel; restarted whenever the page changes
   // so a manual swipe gets a full 5 s before the next automatic move.
   Timer? _bannerTimer;
@@ -704,9 +705,40 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
+  // Warm terracotta for "พื้นที่แห่งการให้": free items only.
+  Widget _buildGiveawayBanner() {
+    return GestureDetector(
+      key: const Key('banner-giveaway'),
+      onTap: () {
+        Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) =>
+                    const StudentListingsScreen(feed: BannerFeed.giveaway)));
+      },
+      child: _bannerShell(
+        color: AppColors.giveaway,
+        chipIcon: Icons.volunteer_activism_rounded,
+        chip: context.l10n.bannerGiveawayChip,
+        headline: context.l10n.bannerGiveawayHeadline,
+        footer: Row(mainAxisSize: MainAxisSize.min, children: [
+          Text(context.l10n.seeAll,
+              style: TextStyle(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w600)),
+          const SizedBox(width: 4),
+          const Icon(Icons.arrow_forward_rounded,
+              color: Colors.white, size: 15),
+        ]),
+      ),
+    );
+  }
+
   Widget _buildBannerCarousel() {
     final banners = [
       _buildMatchBanner(),
+      _buildGiveawayBanner(),
       _buildStudentBanner(),
     ];
     return Padding(

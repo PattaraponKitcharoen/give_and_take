@@ -16,6 +16,8 @@ class AppColors {
   static const student = Color(0xFF4C3A8F); // muted plum, student market
   static const studentSoft = Color(0xFFEEEBF7);
   static const gold = Color(0xFFB8913F); // ratings / premium accents
+  static const giveaway = Color(0xFFB4532A); // terracotta, free items
+  static const giveawaySoft = Color(0xFFF8ECE5);
 
   // Neutrals
   static const background = Color(0xFFF6F6F3);

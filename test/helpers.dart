@@ -14,10 +14,11 @@ ListingModel listing(
   PlaceLocation? location,
   String? title,
   String description = '',
+  String type = 'item',
 }) =>
     ListingModel(
       listingId: id,
-      type: 'item',
+      type: type,
       status: status,
       category: category,
       ownerId: owner,

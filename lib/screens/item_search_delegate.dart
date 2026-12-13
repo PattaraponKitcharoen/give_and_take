@@ -170,13 +170,23 @@ class ItemSearchDelegate extends SearchDelegate<String> {
                           Row(
                             mainAxisAlignment: MainAxisAlignment.end,
                             children: [
-                              Icon(Icons.monetization_on,
-                                  size: 14, color: tealColor),
+                              Icon(
+                                  item.isGiveaway
+                                      ? Icons.volunteer_activism_rounded
+                                      : Icons.monetization_on,
+                                  size: 14,
+                                  color: item.isGiveaway
+                                      ? AppColors.giveaway
+                                      : tealColor),
                               const SizedBox(width: 4),
                               Text(
-                                context.l10n.coinsCount('$coins'),
+                                item.isGiveaway
+                                    ? context.l10n.free
+                                    : context.l10n.coinsCount('$coins'),
                                 style: TextStyle(
-                                    color: tealColor,
+                                    color: item.isGiveaway
+                                        ? AppColors.giveaway
+                                        : tealColor,
                                     fontWeight: FontWeight.bold,
                                     fontSize: 12),
                               ),

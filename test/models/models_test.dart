@@ -2,6 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:give_and_take/models/listing_model.dart';
 import 'package:give_and_take/models/match_model.dart';
+import 'package:give_and_take/models/offer_model.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../helpers.dart';
@@ -131,6 +132,25 @@ void main() {
 
     test('a user with no side gets nothing', () {
       expect(MatchModel.fromDoc(doc(data), 'C'), isNull);
+    });
+  });
+
+  group('Giveaway', () {
+    test('listing type giveaway is a giveaway, item is not', () {
+      expect(listing('g', type: 'giveaway').isGiveaway, isTrue);
+      expect(listing('t').isGiveaway, isFalse);
+    });
+    test('offer kind and reason read from Firestore; trades default', () {
+      final req = OfferModel.fromJson({
+        'sender_id': 'a', 'target_user_id': 'b', 'target_listing_id': 'g',
+        'offered_listing_id': '', 'kind': 'request', 'reason': 'ใช้เรียน',
+      }, 'o1');
+      expect(req.isRequest, isTrue);
+      expect(req.reason, 'ใช้เรียน');
+      expect(req.toJson()['kind'], 'request');
+      final trade = OfferModel.fromJson({'sender_id': 'a'}, 'o2');
+      expect(trade.isRequest, isFalse);
+      expect(trade.toJson().containsKey('kind'), isFalse);
     });
   });
 }

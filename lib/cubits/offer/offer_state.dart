@@ -32,6 +32,15 @@ class OfferSuccess extends OfferState {
   List<Object?> get props => [message];
 }
 
+/// A giveaway request went through; [roomId] is its new chat.
+class GiveawayRequestSent extends OfferState {
+  final String roomId;
+  const GiveawayRequestSent(this.roomId);
+
+  @override
+  List<Object?> get props => [roomId];
+}
+
 class OfferError extends OfferState {
   final String error;
   const OfferError(this.error);

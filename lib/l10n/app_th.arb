@@ -70,6 +70,8 @@
   "askCoins": "ขอคอยน์เพิ่ม",
   "balanceTrade": "ปรับสมดุลการแลก",
   "bannedByAdmin": "ถูกระงับโดยผู้ดูแลระบบ",
+  "bannerGiveawayChip": "ให้ฟรี",
+  "bannerGiveawayHeadline": "พื้นที่แห่งการให้\nของที่คุณไม่ใช้ อาจเป็นของที่ใครกำลังตามหา",
   "bannerMatchChip": "แมตช์",
   "bannerMatchHeadline": "แลกตามความต้องการ\nบอกสิ่งที่อยากได้ เราหาคู่แลกให้",
   "bannerStudentChip": "นักศึกษา",
@@ -314,6 +316,7 @@
       }
     }
   },
+  "free": "ฟรี",
   "fromReviews": "จาก {n} รีวิว",
   "@fromReviews": {
     "placeholders": {
@@ -327,6 +330,14 @@
   "gallery": "คลังภาพ",
   "getStarted": "เริ่มเลย",
   "giveCoins": "แถมคอยน์",
+  "giveToThisPerson": "ให้คนนี้",
+  "giveawayChosen": "ได้รับเลือกแล้ว นัดรับของได้เลย",
+  "giveawayHandedOver": "ส่งมอบสำเร็จ",
+  "giveawayItems": "ของให้ฟรี",
+  "giveawayPostHint": "ไม่ต้องใช้คอยน์ คนที่อยากได้จะส่งคำขอพร้อมเหตุผล แล้วคุณเลือกเองว่าจะให้ใคร",
+  "giveawayRequest": "คำขอรับของฟรี",
+  "giveawayTag": "ขอรับฟรี",
+  "giveawayValueNote": "ของชิ้นนี้ให้ฟรี",
   "gotIt": "เข้าใจแล้ว",
   "gpsOff": "กรุณาเปิดบริการตำแหน่ง (GPS) ในเครื่องของคุณ",
   "handoverMessage": "ขอรหัส 6 หลักจากอีกฝ่ายตอนได้รับของแล้ว",
@@ -468,6 +479,7 @@
       }
     }
   },
+  "noGiveawayItems": "ยังไม่มีของให้ฟรีในตอนนี้ ลองลงของที่ไม่ใช้แล้วให้คนอื่นดูไหม",
   "noGoogleCredential": "ไม่ได้รับข้อมูลยืนยันตัวตนจาก Google",
   "noInProgress": "ยังไม่มีของที่กำลังแลก",
   "noInProgressHint": "เมื่อตอบรับข้อเสนอแล้ว ของชิ้นนั้นจะย้ายมาอยู่ตรงนี้",
@@ -624,6 +636,9 @@
   "postFirstItem": "ลงของชิ้นแรก",
   "postItem": "ลงของ",
   "postItemButton": "โพสต์สิ่งของ",
+  "postMode": "รูปแบบ",
+  "postModeGiveaway": "ให้ฟรี",
+  "postModeTrade": "แลกเปลี่ยน",
   "postedDaysAgo": "โพสต์เมื่อ {days} วันที่แล้ว",
   "@postedDaysAgo": {
     "placeholders": {
@@ -694,6 +709,18 @@
   "reportSentTitle": "ส่งรายงานแล้ว",
   "reportUserTitle": "รายงานผู้ใช้นี้",
   "reportWhat": "ต้องการรายงานอะไร",
+  "requestFailed": "ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "requestItem": "ขอรับ",
+  "requestLimitNote": "ขอรับได้พร้อมกันสูงสุด 3 ชิ้น",
+  "requestNotChosen": "ไม่ได้รับเลือก",
+  "requestReason": "เหตุผล",
+  "requestReasonHint": "เช่น กำลังหาอยู่พอดี เอาไปใช้เรียน",
+  "requestReasonTooShort": "เขียนเหตุผลอย่างน้อย 5 ตัวอักษร",
+  "requestSentMessage": "คุณขอรับของชิ้นนี้แล้ว รอเจ้าของพิจารณาได้ในแชต",
+  "requestSentTitle": "ส่งคำขอแล้ว",
+  "requestSheetSubtitle": "บอกเจ้าของหน่อยว่าอยากได้เพราะอะไร เจ้าของจะอ่านก่อนเลือกผู้รับ",
+  "requestSheetTitle": "ขอรับของชิ้นนี้",
+  "requested": "ส่งคำขอแล้ว",
   "rescanWait": "ระบบหาคู่ให้อัตโนมัติอยู่แล้ว ค้นหาซ้ำได้อีกครั้งในอีก {minutes} นาที",
   "@rescanWait": {
     "placeholders": {
@@ -741,6 +768,7 @@
   "sendEmailFailed": "ส่งอีเมลไม่สำเร็จ ลองใหม่อีกครั้ง",
   "sendMessageFailed": "ส่งข้อความไม่สำเร็จ ลองใหม่อีกครั้ง",
   "sendReport": "ส่งรายงาน",
+  "sendRequest": "ส่งคำขอ",
   "sendResetLink": "ส่งลิงก์รีเซ็ต",
   "sending": "กำลังส่ง...",
   "sendingOffer": "กำลังส่งข้อเสนอ...",
@@ -801,6 +829,7 @@
       }
     }
   },
+  "switchModeBlocked": "ยังมีข้อเสนอหรือคำขอรับค้างอยู่ ปฏิเสธหรือจัดการให้หมดก่อน จึงจะเปลี่ยนรูปแบบได้",
   "sysAccountDeleted": "อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก",
   "sysCounterAsk": "{name} เสนอต่อรอง: ขอรับเพิ่ม {amount} คอยน์",
   "@sysCounterAsk": {
@@ -824,8 +853,18 @@
       }
     }
   },
+  "sysGiveawayChosen": "{name} ตกลงให้ของชิ้นนี้แล้ว นัดส่งของกันได้เลย",
+  "@sysGiveawayChosen": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "sysGiveawayTaken": "เจ้าของเลือกผู้รับคนอื่นแล้ว ขอบคุณที่สนใจนะ",
   "sysItemDeleted": "สิ่งของในข้อเสนอนี้ถูกลบออกจากระบบแล้ว",
   "sysNewOffer": "ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่",
+  "sysNewRequest": "ขอรับของฟรี",
   "sysOfferAccepted": "{name} ได้ตกลงรับข้อเสนอแลกเปลี่ยนแล้ว",
   "@sysOfferAccepted": {
     "placeholders": {
@@ -997,6 +1036,7 @@
   "viewMatches": "ดูแมตช์",
   "violatedTerms": "ละเมิดข้อกำหนดการใช้งาน",
   "waitingForOther": "รออีกฝ่ายพิจารณาข้อเสนอ...",
+  "waitingOwnerDecision": "รอเจ้าของพิจารณา...",
   "walletEntryDefault": "ทำรายการ",
   "walletEscrowHold": "หักคอยน์เข้ากองกลางสำหรับข้อเสนอแลกเปลี่ยน",
   "walletEscrowReceived": "ได้รับคอยน์จากกองกลาง (แลกเปลี่ยนสำเร็จ)",
@@ -1025,6 +1065,7 @@
   "wishSheetHint": "พิมพ์สั้นๆ ว่าเป็นของอะไร ใส่รุ่นหรือการใช้งานได้ ระบบจะหาของที่ใกล้เคียงให้",
   "withdrawOffer": "ยกเลิกข้อเสนอ",
   "withdrawOfferFailed": "ยกเลิกข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง",
+  "withdrawRequest": "ยกเลิกคำขอ",
   "wrongCode": "รหัสยืนยันไม่ถูกต้อง",
   "wrongEmailOrPassword": "อีเมลหรือรหัสผ่านไม่ถูกต้อง",
   "wrongGoogleAccount": "กรุณาเลือกบัญชี Google เดียวกับที่ใช้เข้าสู่ระบบอยู่",
@@ -1037,6 +1078,7 @@
   "yearMaster": "ปริญญาโท",
   "yearPhd": "ปริญญาเอก",
   "yesterday": "เมื่อวาน",
+  "youChoseThisPerson": "คุณเลือกให้คนนี้แล้ว นัดส่งของได้เลย",
   "yourCodeForOther": "รหัสของคุณ (ให้อีกฝ่ายกรอก)",
   "yourLocation": "ตำแหน่งของคุณ",
   "yourLocationNote": "คนอื่นเห็นแค่ระยะทางโดยประมาณ (~1 กม.) ไม่เห็นตำแหน่งจริง",

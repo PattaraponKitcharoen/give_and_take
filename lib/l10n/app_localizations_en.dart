@@ -155,6 +155,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get bannedByAdmin => 'Suspended by an admin';
 
   @override
+  String get bannerGiveawayChip => 'Giveaway';
+
+  @override
+  String get bannerGiveawayHeadline =>
+      'A place for giving\nWhat you don\'t use may be what someone needs';
+
+  @override
   String get bannerMatchChip => 'Match';
 
   @override
@@ -743,6 +750,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get free => 'Free';
+
+  @override
   String fromReviews(int n) {
     return 'from $n reviews';
   }
@@ -761,6 +771,31 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get giveCoins => 'Give Coins';
+
+  @override
+  String get giveToThisPerson => 'Give to this person';
+
+  @override
+  String get giveawayChosen => 'You were chosen. Arrange the pickup';
+
+  @override
+  String get giveawayHandedOver => 'Handed over';
+
+  @override
+  String get giveawayItems => 'Free items';
+
+  @override
+  String get giveawayPostHint =>
+      'No coins needed. People send a request with a reason, and you choose who gets it';
+
+  @override
+  String get giveawayRequest => 'Free item request';
+
+  @override
+  String get giveawayTag => 'Free request';
+
+  @override
+  String get giveawayValueNote => 'This item is free';
 
   @override
   String get gotIt => 'Got it';
@@ -1077,6 +1112,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get noGiveawayItems =>
+      'No free items right now. Got something you don\'t use? Give it away';
+
+  @override
   String get noGoogleCredential => 'Google didn\'t return sign-in details';
 
   @override
@@ -1384,6 +1423,15 @@ class AppLocalizationsEn extends AppLocalizations {
   String get postItemButton => 'Post item';
 
   @override
+  String get postMode => 'Type';
+
+  @override
+  String get postModeGiveaway => 'Give away';
+
+  @override
+  String get postModeTrade => 'Trade';
+
+  @override
   String postedDaysAgo(int days) {
     return 'Posted $days days ago';
   }
@@ -1544,6 +1592,45 @@ class AppLocalizationsEn extends AppLocalizations {
   String get reportWhat => 'What do you want to report?';
 
   @override
+  String get requestFailed => 'Couldn\'t send the request. Please try again';
+
+  @override
+  String get requestItem => 'Request';
+
+  @override
+  String get requestLimitNote => 'You can have up to 3 open requests';
+
+  @override
+  String get requestNotChosen => 'Not chosen';
+
+  @override
+  String get requestReason => 'Reason';
+
+  @override
+  String get requestReasonHint =>
+      'e.g. I\'ve been looking for one, I need it for class';
+
+  @override
+  String get requestReasonTooShort => 'Write at least 5 characters';
+
+  @override
+  String get requestSentMessage =>
+      'You\'ve requested this item. The owner will reply in chat';
+
+  @override
+  String get requestSentTitle => 'Request sent';
+
+  @override
+  String get requestSheetSubtitle =>
+      'Tell the owner why you\'d like it. They read requests before choosing';
+
+  @override
+  String get requestSheetTitle => 'Request this item';
+
+  @override
+  String get requested => 'Requested';
+
+  @override
   String rescanWait(int minutes) {
     return 'We already look for matches automatically. You can search again in $minutes min.';
   }
@@ -1648,6 +1735,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sendReport => 'Send report';
+
+  @override
+  String get sendRequest => 'Send request';
 
   @override
   String get sendResetLink => 'Send reset link';
@@ -1767,6 +1857,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get switchModeBlocked =>
+      'There are still open offers or requests. Decline or finish them before changing the type';
+
+  @override
   String get sysAccountDeleted =>
       'The other person deleted their account. This offer was cancelled.';
 
@@ -1781,10 +1875,22 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String sysGiveawayChosen(String name) {
+    return '$name agreed to give this item. Arrange the handover.';
+  }
+
+  @override
+  String get sysGiveawayTaken =>
+      'The owner chose someone else. Thanks for your interest';
+
+  @override
   String get sysItemDeleted => 'An item in this offer was deleted';
 
   @override
   String get sysNewOffer => 'New trade offer';
+
+  @override
+  String get sysNewRequest => 'Asked for a free item';
 
   @override
   String sysOfferAccepted(String name) {
@@ -2165,6 +2271,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get waitingForOther => 'Waiting for the other person…';
 
   @override
+  String get waitingOwnerDecision => 'Waiting for the owner...';
+
+  @override
   String get walletEntryDefault => 'Transaction';
 
   @override
@@ -2238,6 +2347,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t withdraw the offer. Please try again.';
 
   @override
+  String get withdrawRequest => 'Withdraw request';
+
+  @override
   String get wrongCode => 'Wrong code';
 
   @override
@@ -2273,6 +2385,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get yesterday => 'Yesterday';
+
+  @override
+  String get youChoseThisPerson =>
+      'You chose this person. Arrange the handover';
 
   @override
   String get yourCodeForOther => 'Your code (for the other person to enter)';

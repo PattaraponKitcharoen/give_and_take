@@ -116,6 +116,10 @@ class _ChatScreenState extends State<ChatScreen> {
         .acceptOffer(offerId, widget.roomId, currentUserId);
   }
 
+  Future<void> _acceptRequest(String offerId) async {
+    context.read<OfferCubit>().acceptGiveawayRequest(offerId, widget.roomId);
+  }
+
   Future<void> _cancelAcceptedDeal(String offerId, String reason) async {
     context
         .read<TransactionCubit>()
@@ -481,15 +485,17 @@ class _ChatScreenState extends State<ChatScreen> {
                                 );
                               }
 
-                              if (type == 'system_offer') {
+                              if (type == 'system_offer' ||
+                                  type == 'system_request') {
                                 return SystemOfferCard(
                                   msg: msg,
                                   activeOfferId: activeOfferId,
                                   currentUserId: currentUserId,
                                   onCancel: () => _cancelOffer(activeOfferId!),
                                   onReject: () => _rejectOffer(activeOfferId!),
-                                  onAccept: () =>
-                                      _acceptOffer(context, activeOfferId!),
+                                  onAccept: () => type == 'system_request'
+                                      ? _acceptRequest(activeOfferId!)
+                                      : _acceptOffer(context, activeOfferId!),
                                   onCounter: (offerData) =>
                                       _showCounterOfferDialog(
                                           context, activeOfferId!, offerData),

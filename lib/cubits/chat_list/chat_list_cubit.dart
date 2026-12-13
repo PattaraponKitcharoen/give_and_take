@@ -50,6 +50,7 @@ class ChatListCubit extends Cubit<ChatListState> {
             String title = L10n.t.privateChat;
             String status = '';
             String thumbnail = '';
+            bool isRequest = false;
             
             if (room.activeOfferId != null && room.activeOfferId!.isNotEmpty) {
               try {
@@ -60,6 +61,7 @@ class ChatListCubit extends Cubit<ChatListState> {
                   // Status of the deal in this room, not of the listing:
                   // a listing goes back to active when a deal is cancelled.
                   status = itemData['offer_status'] ?? itemData['status'] ?? '';
+                  isRequest = itemData['offer_kind'] == 'request';
                 } else {
                   title = L10n.t.chatNotFound;
                 }
@@ -84,6 +86,7 @@ class ChatListCubit extends Cubit<ChatListState> {
               isUnread: isUnread,
               partnerName: partner?.name ?? '',
               partnerImg: partner?.profileImgUrl ?? '',
+              isRequest: isRequest,
             ));
           }
           if (!isClosed) emit(ChatListLoaded(items));

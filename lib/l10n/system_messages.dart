@@ -26,10 +26,15 @@ String chatText(AppLocalizations t, String content) {
       null) {
     return t.sysTradeCancelled(r!.group(1)!);
   }
+  if ((r = m(r'^(.+) ตกลงให้ของชิ้นนี้แล้ว นัดส่งของกันได้เลย$')) != null) {
+    return t.sysGiveawayChosen(r!.group(1)!);
+  }
   return switch (content) {
     'สิ่งของในข้อเสนอนี้ถูกลบออกจากระบบแล้ว' => t.sysItemDeleted,
     'อีกฝ่ายลบบัญชีแล้ว ข้อเสนอนี้ถูกยกเลิก' => t.sysAccountDeleted,
     'ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่' => t.sysNewOffer,
+    'ขอรับของฟรี' => t.sysNewRequest,
+    'เจ้าของเลือกผู้รับคนอื่นแล้ว ขอบคุณที่สนใจนะ' => t.sysGiveawayTaken,
     _ => content,
   };
 }

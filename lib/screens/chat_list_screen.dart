@@ -323,6 +323,7 @@ class _ChatListScreenState extends State<ChatListScreen> {
                               status: status,
                               thumbnail: thumbnail,
                               isUnread: isUnread,
+                              isRequest: item.isRequest,
                               isLast: index == items.length - 1,
                             ),
                           ),
@@ -368,11 +369,14 @@ class _ChatListScreenState extends State<ChatListScreen> {
   /// Deal status as a small round badge on the item photo's top-right
   /// corner: yellow ⇄ while the deal is open, green ✓ when traded, red ✕
   /// when it was rejected or cancelled. None for rooms without a deal.
-  Widget? _statusBadge(String status) {
+  /// Open giveaway requests get a terracotta hand instead of ⇄.
+  Widget? _statusBadge(String status, {bool isRequest = false}) {
     if (status.isEmpty) return null;
     final (IconData icon, Color color) = switch (status) {
       'completed' => (Icons.check_rounded, AppColors.success),
       'rejected' || 'cancelled' => (Icons.close_rounded, AppColors.danger),
+      _ when isRequest =>
+        (Icons.volunteer_activism_rounded, AppColors.giveaway),
       _ => (Icons.swap_horiz_rounded, const Color(0xFFE0A100)),
     };
     return Container(
@@ -398,9 +402,10 @@ class _ChatListScreenState extends State<ChatListScreen> {
     required String thumbnail,
     required bool isUnread,
     required bool isLast,
+    bool isRequest = false,
   }) {
     const double thumbSize = 64;
-    final statusBadge = _statusBadge(status);
+    final statusBadge = _statusBadge(status, isRequest: isRequest);
     final name = partnerName.isEmpty ? context.l10n.chatPartner : partnerName;
     return Material(
       color: AppColors.background,
@@ -477,6 +482,23 @@ class _ChatListScreenState extends State<ChatListScreen> {
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis),
                           ),
+                          if (isRequest) ...[
+                            const SizedBox(width: 6),
+                            Container(
+                              key: const Key('chat-request-tag'),
+                              padding: const EdgeInsets.symmetric(
+                                  horizontal: 7, vertical: 2),
+                              decoration: BoxDecoration(
+                                  color: AppColors.giveawaySoft,
+                                  borderRadius:
+                                      BorderRadius.circular(AppRadius.pill)),
+                              child: Text(context.l10n.giveawayTag,
+                                  style: AppText.caption.copyWith(
+                                      color: AppColors.giveaway,
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w700)),
+                            ),
+                          ],
                           const SizedBox(width: 8),
                           Text(timeString,
                               style: AppText.caption.copyWith(

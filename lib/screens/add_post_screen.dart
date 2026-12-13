@@ -7,6 +7,7 @@ import '../widgets/pickup_location_tile.dart';
 import '../cubits/add_post/add_post_cubit.dart';
 import '../cubits/add_post/add_post_state.dart';
 import '../cubits/listing_estimate/listing_estimate_cubit.dart';
+import '../widgets/listing_mode_toggle.dart';
 import '../cubits/listing_estimate/listing_estimate_state.dart';
 import '../models/listing_estimate.dart';
 import '../repositories/ai_repository.dart';
@@ -113,6 +114,9 @@ class _AddPostViewState extends State<_AddPostView> {
 
   List<PickedImageEntry> _pickedImages = [];
 
+  // "ให้ฟรี": no coin value; people request it and the owner picks.
+  bool _isGiveaway = false;
+
   /// The form as it was when the page opened; leaving with anything
   /// different asks whether to keep it as a draft.
   late String _initialSignature;
@@ -150,6 +154,7 @@ class _AddPostViewState extends State<_AddPostView> {
         _coinsController.text.trim(),
         _selectedCategory,
         _selectedCondition,
+        '$_isGiveaway',
         ..._localImageFiles.map((f) => f.path),
       ].join('\u0000');
 
@@ -310,7 +315,9 @@ class _AddPostViewState extends State<_AddPostView> {
     final description = _descriptionController.text.trim();
     final coinsText = _coinsController.text.trim();
 
-    if (title.isEmpty || description.isEmpty || coinsText.isEmpty) {
+    if (title.isEmpty ||
+        description.isEmpty ||
+        (!_isGiveaway && coinsText.isEmpty)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(context.l10n.fillAllInfo),
           backgroundColor: AppColors.danger,
@@ -335,8 +342,8 @@ class _AddPostViewState extends State<_AddPostView> {
       return;
     }
 
-    final int? coins = int.tryParse(coinsText);
-    if (coins == null || coins <= 0) {
+    final int? coins = _isGiveaway ? 0 : int.tryParse(coinsText);
+    if (coins == null || (!_isGiveaway && coins <= 0)) {
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
           content: Text(context.l10n.valueMustBeNumber),
           backgroundColor: AppColors.danger,
@@ -363,6 +370,7 @@ class _AddPostViewState extends State<_AddPostView> {
           description: description,
           condition: _selectedCondition,
           estimatedCoins: coins,
+          isGiveaway: _isGiveaway,
           images: imageInputs,
           // Pickup point = where the user is now (already ~1 km coarse).
           location: context.read<LocationCubit>().state.location,
@@ -646,6 +654,11 @@ class _AddPostViewState extends State<_AddPostView> {
                 ),
               ),
               CoachTarget(id: 'post.ai', child: _buildAiAssist()),
+              _buildSectionTitle(context.l10n.postMode),
+              ListingModeToggle(
+                isGiveaway: _isGiveaway,
+                onChanged: (value) => setState(() => _isGiveaway = value),
+              ),
               _buildSectionTitle(context.l10n.itemDetails),
               TextField(
                   controller: _titleController,
@@ -748,22 +761,24 @@ class _AddPostViewState extends State<_AddPostView> {
                   ],
                 ),
               ),
-              _buildSectionTitle(context.l10n.estimatedValue),
-              CoachTarget(
-                id: 'post.value',
-                child: TextField(
-                  controller: _coinsController,
-                  keyboardType: TextInputType.number,
-                  decoration: _buildInputDecoration(
-                      context.l10n.estimatedValueCoins,
-                      Icons.monetization_on_outlined),
+              if (!_isGiveaway) ...[
+                _buildSectionTitle(context.l10n.estimatedValue),
+                CoachTarget(
+                  id: 'post.value',
+                  child: TextField(
+                    controller: _coinsController,
+                    keyboardType: TextInputType.number,
+                    decoration: _buildInputDecoration(
+                        context.l10n.estimatedValueCoins,
+                        Icons.monetization_on_outlined),
+                  ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 8, left: 4),
-                child: Text(context.l10n.estimatedValueHint,
-                    style: AppText.caption),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(context.l10n.estimatedValueHint,
+                      style: AppText.caption),
+                ),
+              ],
               _buildSectionTitle(context.l10n.pickupLocation),
               BlocBuilder<LocationCubit, LocationState>(
                 builder: (context, loc) => PickupLocationTile(

@@ -6,6 +6,8 @@ import '../cubits/location/location_cubit.dart';
 import '../models/place_location.dart';
 import '../widgets/pickup_location_tile.dart';
 import '../repositories/listing_repository.dart';
+import '../repositories/offer_repository.dart';
+import '../widgets/listing_mode_toggle.dart';
 import '../models/listing_model.dart';
 import '../widgets/multi_image_picker.dart';
 import '../widgets/ui/primary_button.dart';
@@ -53,6 +55,8 @@ class _EditListingViewState extends State<_EditListingView> {
   // Pickup point; only changes when the owner taps "ย้ายมาตำแหน่งปัจจุบัน".
   PlaceLocation? _pickup;
   bool _locating = false;
+  late bool _isGiveaway;
+  bool _checkingMode = false;
 
   final Color tealColor = AppColors.primary;
 
@@ -84,10 +88,13 @@ class _EditListingViewState extends State<_EditListingView> {
     super.initState();
     _titleController = TextEditingController(text: widget.itemData.title);
     _descController = TextEditingController(text: widget.itemData.description);
-    _coinsController =
-        TextEditingController(text: widget.itemData.estimatedCoins.toString());
+    _coinsController = TextEditingController(
+        text: widget.itemData.estimatedCoins > 0
+            ? widget.itemData.estimatedCoins.toString()
+            : '');
 
     _pickup = widget.itemData.location;
+    _isGiveaway = widget.itemData.isGiveaway;
     _selectedCategory = widget.itemData.category;
     if (!_categories.contains(_selectedCategory)) {
       _categories.add(_selectedCategory);
@@ -139,7 +146,54 @@ class _EditListingViewState extends State<_EditListingView> {
     ));
   }
 
-  void _updateListing() {
+  /// Switching between trade and giveaway is refused while anyone is
+  /// still waiting on this item (an open offer or request), so nobody is
+  /// left with a deal for an item that changed under them.
+  Future<bool> _canSwitchMode() async {
+    try {
+      final busy = await context.read<OfferRepository>().hasOpenRequestsOrOffers(
+          widget.itemData.listingId, widget.itemData.ownerId);
+      if (busy && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text(context.l10n.switchModeBlocked),
+          behavior: SnackBarBehavior.floating,
+          backgroundColor: AppColors.danger,
+        ));
+      }
+      return !busy;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _onModeChanged(bool giveaway) async {
+    if (giveaway == _isGiveaway || _checkingMode) return;
+    // Going back to how it was saved needs no check.
+    if (giveaway != widget.itemData.isGiveaway) {
+      setState(() => _checkingMode = true);
+      final ok = await _canSwitchMode();
+      if (!mounted) return;
+      setState(() => _checkingMode = false);
+      if (!ok) return;
+    }
+    setState(() => _isGiveaway = giveaway);
+  }
+
+  Future<void> _updateListing() async {
+    final coins = int.tryParse(_coinsController.text.trim()) ?? 0;
+    if (!_isGiveaway && coins <= 0) {
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(context.l10n.valueMustBeNumber),
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: AppColors.danger,
+      ));
+      return;
+    }
+    // Checked again on save: an offer may have arrived since the toggle.
+    if (_isGiveaway != widget.itemData.isGiveaway && !await _canSwitchMode()) {
+      return;
+    }
+    if (!mounted) return;
     final imageInputs = _images
         .map<ListingImageInput>((entry) => switch (entry) {
               LocalPickedImage(:final file, :final isFromCamera) =>
@@ -155,7 +209,8 @@ class _EditListingViewState extends State<_EditListingView> {
           description: _descController.text.trim(),
           category: _selectedCategory,
           condition: _selectedCondition,
-          estimatedCoins: int.tryParse(_coinsController.text.trim()) ?? 0,
+          estimatedCoins: coins,
+          isGiveaway: _isGiveaway,
           images: imageInputs,
           location: _pickup,
         );
@@ -307,20 +362,33 @@ class _EditListingViewState extends State<_EditListingView> {
                 ),
                 const SizedBox(height: 20),
 
-                // 🟢 SECTION: ราคา
-                Text(context.l10n.estimatedValueCoins,
+                Text(context.l10n.postMode,
                     style:
                         AppText.label.copyWith(color: AppColors.inkSecondary)),
                 const SizedBox(height: 8),
-                TextField(
-                  controller: _coinsController,
-                  keyboardType: TextInputType.number,
-                  style: AppText.body,
-                  decoration: const InputDecoration(
-                    prefixIcon: Icon(Icons.toll_rounded, color: AppColors.gold),
-                  ),
+                ListingModeToggle(
+                  isGiveaway: _isGiveaway,
+                  onChanged: _onModeChanged,
                 ),
                 const SizedBox(height: 20),
+
+                // 🟢 SECTION: ราคา
+                if (!_isGiveaway) ...[
+                  Text(context.l10n.estimatedValueCoins,
+                      style: AppText.label
+                          .copyWith(color: AppColors.inkSecondary)),
+                  const SizedBox(height: 8),
+                  TextField(
+                    controller: _coinsController,
+                    keyboardType: TextInputType.number,
+                    style: AppText.body,
+                    decoration: const InputDecoration(
+                      prefixIcon:
+                          Icon(Icons.toll_rounded, color: AppColors.gold),
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                ],
 
                 Text(context.l10n.pickupLocation,
                     style:

@@ -59,4 +59,37 @@ void main() {
     expect(coinsRight, lessThanOrEqualTo(distanceLeft));
     expect(coins.bottom, closeTo(distance.bottom, 1));
   });
+
+  testWidgets('a giveaway shows a free pill instead of coins', (tester) async {
+    tester.view.physicalSize = const Size(375, 812);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final users = MockUserRepository();
+    when(() => users.getPublicProfileStream(any()))
+        .thenAnswer((_) => Stream.value(null));
+    await tester.pumpWidget(RepositoryProvider<UserRepository>.value(
+        value: users,
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                child: GridView(
+                  gridDelegate: ListingGridCard.gridDelegate(context),
+                  children: [
+                    ListingGridCard(
+                      item: listing('g1', type: 'giveaway', coins: 0),
+                      isWishlisted: false,
+                      onToggleWishlist: (_) async {},
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        )));
+    await tester.pump();
+    expect(find.byKey(const Key('card-free')), findsOneWidget);
+    expect(find.byKey(const Key('card-coins')), findsNothing);
+  });
 }

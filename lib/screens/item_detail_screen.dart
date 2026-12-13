@@ -19,6 +19,7 @@ import '../cubits/offer/offer_state.dart';
 import 'chat_screen.dart';
 import 'user_profile_screen.dart';
 import '../widgets/email_verification_dialog.dart';
+import '../widgets/giveaway_request_sheet.dart';
 import '../widgets/ui/glass.dart';
 import '../theme/app_theme.dart';
 import '../widgets/ui/app_sheet.dart';
@@ -113,6 +114,16 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     }
   }
 
+  void _showRequestedDialog(BuildContext context) {
+    showNoticeDialog(
+      context,
+      icon: Icons.volunteer_activism_rounded,
+      title: context.l10n.requestSentTitle,
+      message: context.l10n.requestSentMessage,
+      color: AppColors.giveaway,
+    );
+  }
+
   void _showInTradeDialog(BuildContext context) {
     showNoticeDialog(
       context,
@@ -155,6 +166,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
     final String description = listing.description;
     final String category = listing.category;
     final int coins = listing.estimatedCoins;
+    final bool isFree = listing.isGiveaway;
+    final Color priceColor = isFree ? AppColors.giveaway : coinGreen;
+    // The main button: request a free item, or offer a trade.
+    final Color actionColor = isFree ? AppColors.giveaway : tealColor;
 
     final String condition = listing.condition.isEmpty
         ? context.l10n.conditionUnknown
@@ -435,17 +450,25 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                             horizontal: 16, vertical: 8),
                                         decoration: BoxDecoration(
                                             gradient:
-                                                AppGradients.of(coinGreen),
+                                                AppGradients.of(priceColor),
                                             boxShadow:
-                                                AppShadows.glow(coinGreen),
+                                                AppShadows.glow(priceColor),
                                             borderRadius: BorderRadius.circular(
                                                 AppRadius.pill)),
                                         child: Row(
                                           children: [
-                                            const Icon(Icons.toll_rounded,
-                                                color: Colors.white, size: 16),
+                                            Icon(
+                                                isFree
+                                                    ? Icons
+                                                        .volunteer_activism_rounded
+                                                    : Icons.toll_rounded,
+                                                color: Colors.white,
+                                                size: 16),
                                             const SizedBox(width: 4),
-                                            Text('$coins',
+                                            Text(
+                                                isFree
+                                                    ? context.l10n.free
+                                                    : '$coins',
                                                 style: const TextStyle(
                                                     fontSize: 18,
                                                     fontWeight: FontWeight.bold,
@@ -454,7 +477,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                         ),
                                       ),
                                       const SizedBox(height: 6),
-                                      Text(context.l10n.coinValue,
+                                      Text(
+                                          isFree
+                                              ? context.l10n.giveawayValueNote
+                                              : context.l10n.coinValue,
                                           style: AppText.caption
                                               .copyWith(fontSize: 11)),
                                     ],
@@ -635,16 +661,19 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                           borderRadius: BorderRadius.circular(
                                               AppRadius.md),
                                           gradient: canOffer
-                                              ? AppGradients.of(tealColor)
+                                              ? AppGradients.of(actionColor)
                                               : null,
                                           boxShadow: canOffer
-                                              ? AppShadows.glow(tealColor)
+                                              ? AppShadows.glow(actionColor)
                                               : [],
                                         ),
                                         child: ElevatedButton(
                                             onPressed: isActive && inTrade
-                                                ? () =>
-                                                    _showInTradeDialog(context)
+                                                ? () => isFree
+                                                    ? _showRequestedDialog(
+                                                        context)
+                                                    : _showInTradeDialog(
+                                                        context)
                                                 : isActive
                                                     ? () async {
                                                         bool isVerified = await context
@@ -687,7 +716,13 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                           }
                                                           return;
                                                         }
-                                                        if (context.mounted) {
+                                                        if (!context.mounted) {
+                                                          return;
+                                                        }
+                                                        if (isFree) {
+                                                          showGiveawayRequestSheet(
+                                                              context, listing);
+                                                        } else {
                                                           _showOfferBottomSheet(
                                                               context,
                                                               tealColor,
@@ -720,8 +755,11 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                     inTrade
                                                         ? Icons
                                                             .hourglass_top_rounded
-                                                        : Icons
-                                                            .swap_horiz_rounded,
+                                                        : isFree
+                                                            ? Icons
+                                                                .volunteer_activism_rounded
+                                                            : Icons
+                                                                .swap_horiz_rounded,
                                                     color: canOffer
                                                         ? Colors.white
                                                         : AppColors
@@ -729,11 +767,17 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                                                 const SizedBox(width: 8),
                                                 Text(
                                                     inTrade
-                                                        ? context
-                                                            .l10n.inTradeNow
-                                                        : isActive
+                                                        ? (isFree
                                                             ? context
-                                                                .l10n.makeOffer
+                                                                .l10n.requested
+                                                            : context
+                                                                .l10n.inTradeNow)
+                                                        : isActive
+                                                            ? (isFree
+                                                                ? context.l10n
+                                                                    .requestItem
+                                                                : context.l10n
+                                                                    .makeOffer)
                                                             : context.l10n
                                                                 .itemUnavailable,
                                                     style: AppText.subtitle
@@ -1052,7 +1096,10 @@ class _ItemDetailScreenState extends State<ItemDetailScreen> {
                               return const Center(
                                   child: CircularProgressIndicator());
                             }
-                            var items = snapshot.data!;
+                            // Giveaway items are given, not traded.
+                            var items = snapshot.data!
+                                .where((item) => !item.isGiveaway)
+                                .toList();
 
                             if (items.isEmpty) {
                               return Container(

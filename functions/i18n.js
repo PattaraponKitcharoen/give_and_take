@@ -16,6 +16,10 @@ const PUSH = {
     th: (p) => ({ title: "มีข้อเสนอใหม่! 🎉", body: `${p.sender} ยื่นข้อเสนอแลกเปลี่ยนสำหรับ "${p.item}" ของคุณ` }),
     en: (p) => ({ title: "New offer! 🎉", body: `${p.sender} made an offer on your "${p.item}"` }),
   },
+  new_request: {
+    th: (p) => ({ title: "มีคนขอรับของของคุณ", body: `${p.sender} อยากได้ "${p.item}" ที่คุณให้ฟรี` }),
+    en: (p) => ({ title: "Someone wants your item", body: `${p.sender} asked for your free "${p.item}"` }),
+  },
   new_match: {
     th: (p) => ({ title: "เจอคู่แลกแล้ว!", body: `มีคนมี "${p.want}" ที่คุณอยากได้ และเขาก็อยากได้ของของคุณ` }),
     en: (p) => ({ title: "Match found!", body: `Someone has the "${p.want}" you want, and they want something of yours` }),
@@ -57,6 +61,15 @@ const ERRORS_EN = {
   "กรุณาเข้าสู่ระบบ": "Please sign in",
   "ต้องระบุ userId": "userId is required",
   "ต้องระบุ offerId": "offerId is required",
+  "ต้องระบุ listingId": "listingId is required",
+  "กรุณาเขียนเหตุผลที่อยากได้ของชิ้นนี้": "Please write why you'd like this item",
+  "เหตุผลยาวเกินไป": "Your reason is too long",
+  "ของชิ้นนี้ไม่ได้ให้ฟรี": "This item isn't a giveaway",
+  "ของชิ้นนี้ไม่พร้อมให้แล้ว": "This item is no longer available",
+  "ขอรับของของตัวเองไม่ได้": "You can't request your own item",
+  "คุณขอรับของชิ้นนี้ไปแล้ว": "You've already requested this item",
+  "ข้อเสนอนี้ไม่ใช่คำขอรับของฟรี": "This isn't a giveaway request",
+  "ข้อเสนอนี้เป็นคำขอรับของฟรี": "This is a giveaway request",
   "ต้องระบุ transactionId": "transactionId is required",
   "ต้องระบุ revieweeId": "revieweeId is required",
   "ต้องระบุ listingId": "listingId is required",
@@ -100,6 +113,8 @@ function errorEn(message) {
   if (ERRORS_EN[message]) return ERRORS_EN[message];
   const m = /^ส่งรูปได้สูงสุด (\d+) รูป$/.exec(message);
   if (m) return `Up to ${m[1]} photos`;
+  const r = /^ขอรับได้พร้อมกันสูงสุด (\d+) ชิ้น$/.exec(message);
+  if (r) return `You can have up to ${r[1]} open requests at a time`;
   return message;
 }
 

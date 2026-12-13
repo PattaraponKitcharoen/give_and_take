@@ -356,6 +356,18 @@ abstract class AppLocalizations {
   /// **'ถูกระงับโดยผู้ดูแลระบบ'**
   String get bannedByAdmin;
 
+  /// No description provided for @bannerGiveawayChip.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้ฟรี'**
+  String get bannerGiveawayChip;
+
+  /// No description provided for @bannerGiveawayHeadline.
+  ///
+  /// In th, this message translates to:
+  /// **'พื้นที่แห่งการให้\nของที่คุณไม่ใช้ อาจเป็นของที่ใครกำลังตามหา'**
+  String get bannerGiveawayHeadline;
+
   /// No description provided for @bannerMatchChip.
   ///
   /// In th, this message translates to:
@@ -1442,6 +1454,12 @@ abstract class AppLocalizations {
   /// **'เจอ {n} แมตช์'**
   String foundMatches(int n);
 
+  /// No description provided for @free.
+  ///
+  /// In th, this message translates to:
+  /// **'ฟรี'**
+  String get free;
+
   /// No description provided for @fromReviews.
   ///
   /// In th, this message translates to:
@@ -1477,6 +1495,54 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'แถมคอยน์'**
   String get giveCoins;
+
+  /// No description provided for @giveToThisPerson.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้คนนี้'**
+  String get giveToThisPerson;
+
+  /// No description provided for @giveawayChosen.
+  ///
+  /// In th, this message translates to:
+  /// **'ได้รับเลือกแล้ว นัดรับของได้เลย'**
+  String get giveawayChosen;
+
+  /// No description provided for @giveawayHandedOver.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งมอบสำเร็จ'**
+  String get giveawayHandedOver;
+
+  /// No description provided for @giveawayItems.
+  ///
+  /// In th, this message translates to:
+  /// **'ของให้ฟรี'**
+  String get giveawayItems;
+
+  /// No description provided for @giveawayPostHint.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ต้องใช้คอยน์ คนที่อยากได้จะส่งคำขอพร้อมเหตุผล แล้วคุณเลือกเองว่าจะให้ใคร'**
+  String get giveawayPostHint;
+
+  /// No description provided for @giveawayRequest.
+  ///
+  /// In th, this message translates to:
+  /// **'คำขอรับของฟรี'**
+  String get giveawayRequest;
+
+  /// No description provided for @giveawayTag.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรับฟรี'**
+  String get giveawayTag;
+
+  /// No description provided for @giveawayValueNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ของชิ้นนี้ให้ฟรี'**
+  String get giveawayValueNote;
 
   /// No description provided for @gotIt.
   ///
@@ -2029,6 +2095,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ไม่พบแอปอีเมล ส่งมาที่ {email} ได้เลย'**
   String noEmailApp(String email);
+
+  /// No description provided for @noGiveawayItems.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังไม่มีของให้ฟรีในตอนนี้ ลองลงของที่ไม่ใช้แล้วให้คนอื่นดูไหม'**
+  String get noGiveawayItems;
 
   /// No description provided for @noGoogleCredential.
   ///
@@ -2588,6 +2660,24 @@ abstract class AppLocalizations {
   /// **'โพสต์สิ่งของ'**
   String get postItemButton;
 
+  /// No description provided for @postMode.
+  ///
+  /// In th, this message translates to:
+  /// **'รูปแบบ'**
+  String get postMode;
+
+  /// No description provided for @postModeGiveaway.
+  ///
+  /// In th, this message translates to:
+  /// **'ให้ฟรี'**
+  String get postModeGiveaway;
+
+  /// No description provided for @postModeTrade.
+  ///
+  /// In th, this message translates to:
+  /// **'แลกเปลี่ยน'**
+  String get postModeTrade;
+
   /// No description provided for @postedDaysAgo.
   ///
   /// In th, this message translates to:
@@ -2882,6 +2972,78 @@ abstract class AppLocalizations {
   /// **'ต้องการรายงานอะไร'**
   String get reportWhat;
 
+  /// No description provided for @requestFailed.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอไม่สำเร็จ ลองใหม่อีกครั้ง'**
+  String get requestFailed;
+
+  /// No description provided for @requestItem.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรับ'**
+  String get requestItem;
+
+  /// No description provided for @requestLimitNote.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรับได้พร้อมกันสูงสุด 3 ชิ้น'**
+  String get requestLimitNote;
+
+  /// No description provided for @requestNotChosen.
+  ///
+  /// In th, this message translates to:
+  /// **'ไม่ได้รับเลือก'**
+  String get requestNotChosen;
+
+  /// No description provided for @requestReason.
+  ///
+  /// In th, this message translates to:
+  /// **'เหตุผล'**
+  String get requestReason;
+
+  /// No description provided for @requestReasonHint.
+  ///
+  /// In th, this message translates to:
+  /// **'เช่น กำลังหาอยู่พอดี เอาไปใช้เรียน'**
+  String get requestReasonHint;
+
+  /// No description provided for @requestReasonTooShort.
+  ///
+  /// In th, this message translates to:
+  /// **'เขียนเหตุผลอย่างน้อย 5 ตัวอักษร'**
+  String get requestReasonTooShort;
+
+  /// No description provided for @requestSentMessage.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณขอรับของชิ้นนี้แล้ว รอเจ้าของพิจารณาได้ในแชต'**
+  String get requestSentMessage;
+
+  /// No description provided for @requestSentTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอแล้ว'**
+  String get requestSentTitle;
+
+  /// No description provided for @requestSheetSubtitle.
+  ///
+  /// In th, this message translates to:
+  /// **'บอกเจ้าของหน่อยว่าอยากได้เพราะอะไร เจ้าของจะอ่านก่อนเลือกผู้รับ'**
+  String get requestSheetSubtitle;
+
+  /// No description provided for @requestSheetTitle.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรับของชิ้นนี้'**
+  String get requestSheetTitle;
+
+  /// No description provided for @requested.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอแล้ว'**
+  String get requested;
+
   /// No description provided for @rescanWait.
   ///
   /// In th, this message translates to:
@@ -3079,6 +3241,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ส่งรายงาน'**
   String get sendReport;
+
+  /// No description provided for @sendRequest.
+  ///
+  /// In th, this message translates to:
+  /// **'ส่งคำขอ'**
+  String get sendRequest;
 
   /// No description provided for @sendResetLink.
   ///
@@ -3296,6 +3464,12 @@ abstract class AppLocalizations {
   /// **'ใช้งานได้อีกครั้งหลัง {date}'**
   String suspendedUntil(String date);
 
+  /// No description provided for @switchModeBlocked.
+  ///
+  /// In th, this message translates to:
+  /// **'ยังมีข้อเสนอหรือคำขอรับค้างอยู่ ปฏิเสธหรือจัดการให้หมดก่อน จึงจะเปลี่ยนรูปแบบได้'**
+  String get switchModeBlocked;
+
   /// No description provided for @sysAccountDeleted.
   ///
   /// In th, this message translates to:
@@ -3314,6 +3488,18 @@ abstract class AppLocalizations {
   /// **'{name} เสนอต่อรอง: ยินดีจ่ายเพิ่ม {amount} คอยน์'**
   String sysCounterPay(String name, String amount);
 
+  /// No description provided for @sysGiveawayChosen.
+  ///
+  /// In th, this message translates to:
+  /// **'{name} ตกลงให้ของชิ้นนี้แล้ว นัดส่งของกันได้เลย'**
+  String sysGiveawayChosen(String name);
+
+  /// No description provided for @sysGiveawayTaken.
+  ///
+  /// In th, this message translates to:
+  /// **'เจ้าของเลือกผู้รับคนอื่นแล้ว ขอบคุณที่สนใจนะ'**
+  String get sysGiveawayTaken;
+
   /// No description provided for @sysItemDeleted.
   ///
   /// In th, this message translates to:
@@ -3325,6 +3511,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'ยื่นข้อเสนอแลกเปลี่ยนสิ่งของใหม่'**
   String get sysNewOffer;
+
+  /// No description provided for @sysNewRequest.
+  ///
+  /// In th, this message translates to:
+  /// **'ขอรับของฟรี'**
+  String get sysNewRequest;
 
   /// No description provided for @sysOfferAccepted.
   ///
@@ -3974,6 +4166,12 @@ abstract class AppLocalizations {
   /// **'รออีกฝ่ายพิจารณาข้อเสนอ...'**
   String get waitingForOther;
 
+  /// No description provided for @waitingOwnerDecision.
+  ///
+  /// In th, this message translates to:
+  /// **'รอเจ้าของพิจารณา...'**
+  String get waitingOwnerDecision;
+
   /// No description provided for @walletEntryDefault.
   ///
   /// In th, this message translates to:
@@ -4100,6 +4298,12 @@ abstract class AppLocalizations {
   /// **'ยกเลิกข้อเสนอไม่สำเร็จ ลองใหม่อีกครั้ง'**
   String get withdrawOfferFailed;
 
+  /// No description provided for @withdrawRequest.
+  ///
+  /// In th, this message translates to:
+  /// **'ยกเลิกคำขอ'**
+  String get withdrawRequest;
+
   /// No description provided for @wrongCode.
   ///
   /// In th, this message translates to:
@@ -4171,6 +4375,12 @@ abstract class AppLocalizations {
   /// In th, this message translates to:
   /// **'เมื่อวาน'**
   String get yesterday;
+
+  /// No description provided for @youChoseThisPerson.
+  ///
+  /// In th, this message translates to:
+  /// **'คุณเลือกให้คนนี้แล้ว นัดส่งของได้เลย'**
+  String get youChoseThisPerson;
 
   /// No description provided for @yourCodeForOther.
   ///

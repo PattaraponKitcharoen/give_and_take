@@ -14,7 +14,9 @@ import '../l10n/l10n.dart';
 /// whose owner is a verified student (UserModel.isStudent), for people who
 /// only want to trade with fellow students.
 class StudentListingsScreen extends StatelessWidget {
-  const StudentListingsScreen({super.key});
+  /// Also the destination of the "ให้ฟรี" banner, with [BannerFeed.giveaway].
+  final BannerFeed feed;
+  const StudentListingsScreen({super.key, this.feed = BannerFeed.student});
 
   @override
   Widget build(BuildContext context) {
@@ -25,10 +27,13 @@ class StudentListingsScreen extends StatelessWidget {
         listingRepository: context.read<ListingRepository>(),
         userRepository: context.read<UserRepository>(),
         currentUserId: currentUserId,
+        feed: feed,
       ),
       child: Scaffold(
         appBar: AppBar(
-          title: Text(context.l10n.studentItems),
+          title: Text(feed == BannerFeed.giveaway
+              ? context.l10n.giveawayItems
+              : context.l10n.studentItems),
           centerTitle: true,
         ),
         body: BlocBuilder<StudentListingsCubit, StudentListingsState>(
@@ -47,7 +52,9 @@ class StudentListingsScreen extends StatelessWidget {
                     child: Padding(
                   padding: const EdgeInsets.all(24.0),
                   child: Text(
-                    context.l10n.noStudentItems,
+                    feed == BannerFeed.giveaway
+                        ? context.l10n.noGiveawayItems
+                        : context.l10n.noStudentItems,
                     textAlign: TextAlign.center,
                     style: AppText.bodySecondary,
                   ),

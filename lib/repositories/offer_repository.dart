@@ -348,6 +348,63 @@ class OfferRepository {
     }
   }
 
+  /// Asks for a giveaway item (requestGiveaway Cloud Function, which
+  /// enforces the open-request limit and no duplicates). Returns the new
+  /// chat room's id.
+  Future<String> requestGiveaway(String listingId, String reason) async {
+    try {
+      final result = await _functions
+          .httpsCallable('requestGiveaway')
+          .call(<String, dynamic>{'listingId': listingId, 'reason': reason});
+      final data = Map<String, dynamic>.from(result.data as Map);
+      return data['roomId'] as String;
+    } on FirebaseFunctionsException catch (e) {
+      throw Exception(e.message ?? L10n.t.requestFailed);
+    } catch (e) {
+      throw Exception(L10n.t.requestFailed);
+    }
+  }
+
+  /// The owner picks this requester (acceptGiveawayRequest Cloud Function):
+  /// opens the handover and closes the item's other requests.
+  Future<void> acceptGiveawayRequest(String offerId, String roomId) async {
+    try {
+      await _functions
+          .httpsCallable('acceptGiveawayRequest')
+          .call(<String, dynamic>{'offerId': offerId, 'roomId': roomId});
+    } on FirebaseFunctionsException catch (e) {
+      throw Exception(_describeFunctionsError(e));
+    } catch (e) {
+      throw Exception(L10n.t.acceptOfferFailed);
+    }
+  }
+
+  /// Whether anyone is still waiting on [listingId] (an open offer or
+  /// giveaway request on it, or the owner offering it in a trade). Used to
+  /// stop switching between trade and giveaway mid-deal.
+  Future<bool> hasOpenRequestsOrOffers(String listingId, String ownerId) async {
+    final snap = await _firestore
+        .collection('offers')
+        .where('target_user_id', isEqualTo: ownerId)
+        .where('target_listing_id', isEqualTo: listingId)
+        .get();
+    if (snap.docs.any((d) {
+      final s = d.data()['status'];
+      return s == 'pending' || s == 'accepted';
+    })) {
+      return true;
+    }
+    final offered = await _firestore
+        .collection('offers')
+        .where('sender_id', isEqualTo: ownerId)
+        .where('offered_listing_id', isEqualTo: listingId)
+        .get();
+    return offered.docs.any((d) {
+      final s = d.data()['status'];
+      return s == 'pending' || s == 'accepted';
+    });
+  }
+
   String _describeFunctionsError(FirebaseFunctionsException e) {
     switch (e.code) {
       case 'unauthenticated':

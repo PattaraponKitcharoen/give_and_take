@@ -493,15 +493,21 @@ class _MyListingScreenState extends State<MyListingScreen> {
                         padding: const EdgeInsets.symmetric(
                             horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(
-                            gradient: AppGradients.primary,
+                            gradient: item.isGiveaway
+                                ? AppGradients.of(AppColors.giveaway)
+                                : AppGradients.primary,
                             borderRadius:
                                 BorderRadius.circular(AppRadius.pill)),
                         child: Row(
                           children: [
-                            const Icon(Icons.toll_rounded,
-                                color: Colors.white, size: 12),
+                            Icon(
+                                item.isGiveaway
+                                    ? Icons.volunteer_activism_rounded
+                                    : Icons.toll_rounded,
+                                color: Colors.white,
+                                size: 12),
                             const SizedBox(width: 4),
-                            Text('$coins',
+                            Text(item.isGiveaway ? context.l10n.free : '$coins',
                                 style: const TextStyle(
                                     color: Colors.white,
                                     fontSize: 11,
@@ -509,10 +515,12 @@ class _MyListingScreenState extends State<MyListingScreen> {
                           ],
                         ),
                       ),
-                      const SizedBox(width: 6),
-                      Text(context.l10n.coinsUnit,
-                          style: const TextStyle(
-                              color: AppColors.inkSecondary, fontSize: 12)),
+                      if (!item.isGiveaway) ...[
+                        const SizedBox(width: 6),
+                        Text(context.l10n.coinsUnit,
+                            style: const TextStyle(
+                                color: AppColors.inkSecondary, fontSize: 12)),
+                      ],
                     ],
                   ),
                 ],
