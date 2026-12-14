@@ -45,9 +45,14 @@ class _HomeScreenState extends State<HomeScreen> {
 
   String? get currentUserId => context.read<AuthRepository>().currentUser?.uid;
 
-  final PageController _bannerPageController = PageController();
-  int _currentBannerPage = 0;
+  // The carousel loops: the PageView has a huge page count and starts in
+  // the middle, so swiping past the last banner shows the first again (and
+  // back from the first shows the last). Real banner = page % _bannerCount.
   static const int _bannerCount = 3;
+  static const int _bannerLoopStart = _bannerCount * 1000;
+  final PageController _bannerPageController =
+      PageController(initialPage: _bannerLoopStart);
+  int _currentBannerPage = 0;
   // Auto-advances the banner carousel; restarted whenever the page changes
   // so a manual swipe gets a full 5 s before the next automatic move.
   Timer? _bannerTimer;
@@ -62,8 +67,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _bannerTimer?.cancel();
     _bannerTimer = Timer.periodic(const Duration(seconds: 5), (_) {
       if (!_bannerPageController.hasClients) return;
-      _bannerPageController.animateToPage(
-        (_currentBannerPage + 1) % _bannerCount,
+      _bannerPageController.nextPage(
         duration: const Duration(milliseconds: 450),
         curve: Curves.easeInOutCubic,
       );
@@ -753,14 +757,14 @@ class _HomeScreenState extends State<HomeScreen> {
             child: PageView.builder(
               clipBehavior: Clip.none,
               controller: _bannerPageController,
-              itemCount: banners.length,
+              itemCount: _bannerLoopStart * 2,
               onPageChanged: (index) {
-                setState(() => _currentBannerPage = index);
+                setState(() => _currentBannerPage = index % banners.length);
                 _restartBannerTimer();
               },
               itemBuilder: (context, index) => Padding(
                   padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
-                  child: banners[index]),
+                  child: banners[index % banners.length]),
             ),
           ),
           Row(
