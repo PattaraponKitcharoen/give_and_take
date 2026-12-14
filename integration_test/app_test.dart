@@ -10,7 +10,9 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:give_and_take/cubits/onboarding/onboarding_cubit.dart';
 import 'package:give_and_take/main.dart';
+import 'package:give_and_take/repositories/onboarding_store.dart';
 import 'package:give_and_take/screens/main_layout.dart';
 import 'package:give_and_take/services/firebase_setup.dart';
 import 'package:integration_test/integration_test.dart';
@@ -18,6 +20,8 @@ import 'package:integration_test/integration_test.dart';
 const password = 'test-password-123';
 const bobsListing = 'หูฟังบลูทูธ JBL';
 const alicesListing = 'เสื่อโยคะ หนา 6mm';
+const makeOffer = 'ยื่นข้อเสนอ';
+const confirmOffer = 'ยืนยันและเริ่มแชต';
 
 /// Pumps until [finder] shows up. The app has spinners and a carousel that
 /// never settle, so pumpAndSettle can't be used.
@@ -57,7 +61,7 @@ Future<void> startAs(WidgetTester tester, String email) async {
 
 Future<void> openBobsListing(WidgetTester tester) async {
   await waitFor(tester, find.text(bobsListing));
-  await tapAndWait(tester, find.text(bobsListing), find.text('Make an Offer'));
+  await tapAndWait(tester, find.text(bobsListing), find.text(makeOffer));
 }
 
 void main() {
@@ -67,6 +71,11 @@ void main() {
     expect(useFirebaseEmulator, isTrue,
         reason: 'Run with --dart-define=USE_FIREBASE_EMULATOR=true');
     await configureFirebase();
+    // The welcome pages and first-time tours would cover the screens under
+    // test: mark them seen for every seeded account (uid = email name).
+    for (final uid in ['alice', 'bob', 'carol', 'banned', 'admin']) {
+      await OnboardingStore().write(uid, Guide.all.toSet());
+    }
   });
 
   testWidgets('Home shows other people\'s listings, not your own',
@@ -95,7 +104,7 @@ void main() {
     await tester.tap(find.text('ของปลอม / ละเมิดลิขสิทธิ์'));
     await tester.pump();
     await tapAndWait(tester, find.text('ส่งรายงาน'), find.text('ส่งรายงานแล้ว'));
-    await tapAndWait(tester, find.text('ปิด'), find.text('Make an Offer'));
+    await tapAndWait(tester, find.text('ปิด'), find.text(makeOffer));
 
     // Second time: the sheet says it's already been reported.
     await tapAndWait(tester, find.byIcon(Icons.more_horiz_rounded),
@@ -107,9 +116,12 @@ void main() {
   testWidgets('deleting an account removes it and signs out', (tester) async {
     await startAs(tester, 'carol@test.dev');
     await tapAndWait(tester, find.bySemanticsLabel('โปรไฟล์'),
-        find.byIcon(Icons.more_horiz_rounded));
-    await tapAndWait(tester, find.byIcon(Icons.more_horiz_rounded),
-        find.text('ลบบัญชี'));
+        find.byIcon(Icons.settings_outlined));
+    await tapAndWait(tester, find.byIcon(Icons.settings_outlined),
+        find.text('ตั้งค่า'));
+    // Delete account is at the bottom of the Settings list.
+    await tester.scrollUntilVisible(find.text('ลบบัญชี'), 300,
+        scrollable: find.byType(Scrollable).last);
     await tapAndWait(tester, find.text('ลบบัญชี'),
         find.byKey(const Key('delete-confirm')));
 
@@ -179,11 +191,11 @@ void main() {
     await startAs(tester, 'alice@test.dev');
     await openBobsListing(tester);
 
-    await tapAndWait(tester, find.text('Make an Offer'),
-        find.text('Confirm & Start Chat'));
+    await tapAndWait(tester, find.text(makeOffer),
+        find.text(confirmOffer));
     // The sheet preselects one of Alice's items once they've loaded.
     await waitFor(tester, find.textContaining('เสื่อโยคะ'));
-    await tapAndWait(tester, find.text('Confirm & Start Chat'),
+    await tapAndWait(tester, find.text(confirmOffer),
         find.byIcon(Icons.more_vert_rounded)); // the chat's report menu
 
     final offers = await FirebaseFirestore.instance
