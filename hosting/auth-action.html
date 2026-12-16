@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Give &amp; Take</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+  .action { max-width: 440px; margin: 0 auto; padding: 48px 0; }
+  .action form { display: grid; gap: 12px; margin-top: 16px; }
+  .action input {
+    font: inherit; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+  }
+  .action button {
+    font: inherit; font-weight: 600; padding: 12px 14px; border: 0;
+    border-radius: 10px; background: var(--primary); color: #fff; cursor: pointer;
+  }
+  .action button:disabled { opacity: .6; cursor: default; }
+  .action .error { color: #c0392b; }
+  .action form[hidden] { display: none; }
+</style>
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="brand" href="/">Give &amp; Take</a>
+</div></header>
+
+<main><div class="wrap action">
+  <h1 id="title">กำลังดำเนินการ…</h1>
+  <p id="message" class="muted">Working…</p>
+  <form id="reset" hidden>
+    <input id="password" type="password" autocomplete="new-password"
+           minlength="6" required placeholder="รหัสผ่านใหม่ (อย่างน้อย 6 ตัว) · New password">
+    <button id="save" type="submit">ตั้งรหัสผ่านใหม่ · Save</button>
+  </form>
+</div></main>
+
+<script>
+// Firebase Auth email links (verify email, reset password) land here instead
+// of the default firebaseapp.com handler. The links carry the API key of the
+// app that asked for them, and the iOS/Android keys only work from those
+// apps, so this page uses the web key, which allows this site.
+(function () {
+  var KEY = 'AIzaSyAtY8SluJCh8DgPQOc_Vh6q9xynE3kNP40';
+  var API = 'https://identitytoolkit.googleapis.com/v1/accounts:';
+  var params = new URLSearchParams(location.search);
+  var mode = params.get('mode');
+  var code = params.get('oobCode');
+  var title = document.getElementById('title');
+  var message = document.getElementById('message');
+
+  function show(t, m, isError) {
+    title.textContent = t;
+    message.textContent = m;
+    message.className = isError ? 'error' : 'muted';
+  }
+
+  function call(method, body) {
+    return fetch(API + method + '?key=' + KEY, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body)
+    }).then(function (r) {
+      return r.json().then(function (data) {
+        if (!r.ok) throw new Error((data.error && data.error.message) || 'ERROR');
+        return data;
+      });
+    });
+  }
+
+  function failed(err) {
+    var msg = String(err && err.message || '');
+    if (msg.indexOf('INVALID_OOB_CODE') === 0 || msg.indexOf('EXPIRED_OOB_CODE') === 0) {
+      show('ลิงก์หมดอายุหรือถูกใช้ไปแล้ว',
+        'ขอลิงก์ใหม่จากในแอป แล้วกดลิงก์ในอีเมลฉบับล่าสุด · ' +
+        'This link has expired or was already used. Request a new one in the app.', true);
+    } else if (msg.indexOf('WEAK_PASSWORD') === 0) {
+      show('รหัสผ่านสั้นเกินไป', 'ใช้อย่างน้อย 6 ตัวอักษร · Use at least 6 characters.', true);
+      document.getElementById('reset').hidden = false;
+    } else {
+      show('เกิดข้อผิดพลาด', 'ลองใหม่อีกครั้ง · Something went wrong, please try again.', true);
+    }
+  }
+
+  if (!code) {
+    show('ลิงก์ไม่ถูกต้อง', 'Invalid link.', true);
+    return;
+  }
+
+  if (mode === 'verifyEmail' || mode === 'recoverEmail') {
+    call('update', { oobCode: code }).then(function () {
+      if (mode === 'verifyEmail') {
+        show('ยืนยันอีเมลเรียบร้อย ✓',
+          'กลับไปที่แอป Give & Take ได้เลย · Your email is verified. You can go back to the app.');
+      } else {
+        show('กู้คืนอีเมลเรียบร้อย ✓',
+          'อีเมลของบัญชีกลับเป็นอีเมลเดิมแล้ว แนะนำให้เปลี่ยนรหัสผ่านด้วย · ' +
+          'Your account email has been restored.');
+      }
+    }, failed);
+  } else if (mode === 'resetPassword') {
+    // Checks the code without using it, so an expired link says so up front.
+    call('resetPassword', { oobCode: code }).then(function (data) {
+      show('ตั้งรหัสผ่านใหม่', 'สำหรับ ' + (data.email || 'บัญชีของคุณ') + ' · For ' + (data.email || 'your account'));
+      document.getElementById('reset').hidden = false;
+    }, failed);
+    document.getElementById('reset').addEventListener('submit', function (e) {
+      e.preventDefault();
+      var save = document.getElementById('save');
+      save.disabled = true;
+      call('resetPassword', {
+        oobCode: code,
+        newPassword: document.getElementById('password').value
+      }).then(function () {
+        document.getElementById('reset').hidden = true;
+        show('เปลี่ยนรหัสผ่านเรียบร้อย ✓',
+          'กลับไปเข้าสู่ระบบในแอปด้วยรหัสผ่านใหม่ · Password changed. Sign in with your new password.');
+      }, function (err) {
+        save.disabled = false;
+        failed(err);
+      });
+    });
+  } else {
+    show('ลิงก์ไม่ถูกต้อง', 'Invalid link.', true);
+  }
+})();
+</script>
+</body>
+</html>

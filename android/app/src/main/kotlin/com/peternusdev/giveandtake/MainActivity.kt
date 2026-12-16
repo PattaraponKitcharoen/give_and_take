@@ -1,4 +1,4 @@
-package com.giveandtake
+package com.peternusdev.giveandtake
 
 import android.os.Build
 import android.view.View

@@ -61,7 +61,9 @@ class NotificationService {
       await _listenForTaps();
 
       // 5. รับและบันทึก FCM Token ของเครื่องนี้ลงฐานข้อมูล
-      await saveDeviceToken();
+      // Not awaited: a slow or failing token fetch must not hold the app
+      // on the splash screen.
+      unawaited(saveDeviceToken());
     }
   }
 

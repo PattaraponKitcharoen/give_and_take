@@ -15,7 +15,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.giveandtake"
+    namespace = "com.peternusdev.giveandtake"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
@@ -32,7 +32,7 @@ android {
     defaultConfig {
         // Play Store id: permanent once published. Firebase's Android app
         // (google-services.json) is registered under the same name.
-        applicationId = "com.giveandtake"
+        applicationId = "com.peternusdev.giveandtake"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdkVersion = flutter.minSdkVersion

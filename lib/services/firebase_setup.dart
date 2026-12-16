@@ -32,8 +32,17 @@ Future<void> configureFirebase() async {
     return;
   }
   if (!useFirebaseEmulator) {
-    await Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform);
+    try {
+      await Firebase.initializeApp(
+          options: DefaultFirebaseOptions.currentPlatform);
+    } on FirebaseException catch (e) {
+      // Android sets up the default app from google-services.json before
+      // Dart runs. If that file's options differ from firebase_options.dart
+      // (e.g. another API key), initializeApp throws duplicate-app; the
+      // native app is the same project, so keep it rather than hang on the
+      // splash screen.
+      if (e.code != 'duplicate-app') rethrow;
+    }
     return;
   }
   try {
